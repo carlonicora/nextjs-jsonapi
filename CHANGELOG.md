@@ -1,3 +1,9 @@
+## [6.48.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.47.0...v6.48.0) (2026-11-30)
+
+### 🚀 Features
+
+* **auth:** with configureAuth renewPath set, a browser call refused with "Token expired" renews the token through a GET of that path and is resent once; the socket renews an expiring token before each connect and reconnect; a sign-in that is over, or a sign-out in another tab, reloads the page once so the user lands on login. Without renewPath nothing changes ([10edf8b](https://github.com/carlonicora/nextjs-jsonapi/commit/10edf8b3f39b53ad3bc5cf43cf74925747db8fdc))
+
 ## [6.47.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.46.0...v6.47.0) (2026-11-28)
 
 ### 🚀 Features
