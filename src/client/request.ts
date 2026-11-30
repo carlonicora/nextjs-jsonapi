@@ -4,6 +4,15 @@ import { ApiData } from "../core/interfaces/ApiData";
 import { isOfflineConfigured } from "../offline/config";
 import { getOfflineState, reachesNetworkWhileOffline, setOfflineState } from "../offline/state";
 import { OFFLINE_REPLAY_HEADER } from "../offline/types";
+import {
+  TOKEN_EXPIRED_MESSAGE,
+  getClientToken,
+  getRenewPath,
+  hasSentSignedInRequest,
+  noteSignedInRequest,
+  reloadForSignIn,
+  renewClientToken,
+} from "./token";
 
 export interface DirectFetchParams {
   method: string;
@@ -34,7 +43,7 @@ export async function directFetch(params: DirectFetchParams): Promise<ApiData> {
     return answerLocally(params);
   }
 
-  const response = await fetchFromApi(params);
+  const response = await fetchWithRenewal(params);
 
   if (offline && response.networkError) {
     setOfflineState({ online: false });
@@ -43,6 +52,43 @@ export async function directFetch(params: DirectFetchParams): Promise<ApiData> {
   if (offline && response.ok && params.method.toUpperCase() !== "GET") {
     const { writeThrough } = await import("../offline/write-through");
     await writeThrough({ method: params.method, url: params.url }, response);
+  }
+
+  return response;
+}
+
+/**
+ * Sends the call once. With `renewPath` configured, a 401 "Token expired" on a call that carried
+ * the cookie token is resent at most once: with a newer cookie token if another call already
+ * renewed it, else after one shared renewal. A 403 on a call without a token after this page had
+ * sent the cookie token means the session ended: the page reloads to the sign-in.
+ */
+async function fetchWithRenewal(params: DirectFetchParams): Promise<ApiData> {
+  const cookieToken = await getClientToken();
+  const sentCookie = !!params.token && params.token === cookieToken;
+  if (sentCookie) noteSignedInRequest();
+
+  const response = await fetchFromApi(params);
+  const renewPath = getRenewPath();
+
+  if (renewPath && sentCookie && response.status === 401 && response.data?.message === TOKEN_EXPIRED_MESSAGE) {
+    const current = await getClientToken();
+    if (current && current !== params.token) {
+      return fetchFromApi({ ...params, token: current });
+    }
+
+    const result = await renewClientToken();
+    if (result === "renewed") {
+      return fetchFromApi({ ...params, token: await getClientToken() });
+    }
+    if (result === "signedOut") {
+      reloadForSignIn();
+    }
+    return response;
+  }
+
+  if (renewPath && !params.token && response.status === 403 && hasSentSignedInRequest()) {
+    reloadForSignIn();
   }
 
   return response;

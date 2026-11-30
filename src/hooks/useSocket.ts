@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import io from "socket.io-client";
 import { ENV } from "../core/env";
+import { getRenewPath, resolveSocketToken } from "../client/token";
 import { Modules, rehydrate } from "../core";
 import { NotificationInterface } from "../features/notification/data";
 
@@ -89,7 +90,15 @@ export function useSocket({ token, paused = false }: UseSocketOptions): UseSocke
 
       try {
         currentSocket = io(ENV.API_URL, {
-          auth: { token },
+          // With renewal configured, socket.io calls this on every connect and reconnect,
+          // so each handshake carries a fresh token instead of the one from mount.
+          auth: getRenewPath()
+            ? (cb: (data: { token: string }) => void) => {
+                void resolveSocketToken(token)
+                  .then((t) => cb({ token: t }))
+                  .catch(() => cb({ token }));
+              }
+            : { token },
           transports: ["websocket"],
           timeout: 20000,
         });

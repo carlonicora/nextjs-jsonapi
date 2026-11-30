@@ -1,4 +1,5 @@
 import { getCookie } from "cookies-next";
+import { fetchSameOrigin } from "../../client/token";
 import { getI18nDefaultLocale, getI18nSupportedLocales } from "../../i18n/config";
 import { getOfflineConfig } from "../config";
 
@@ -17,15 +18,12 @@ export type SessionRefreshResult = "ok" | "expired" | "unreachable";
  * cookie; the shell path is public, so the proxy never redirects it. The sign-in has expired
  * when the `token` cookie is absent after the request.
  *
- * This is the one `fetch` of the offline layer: a request to the web app itself, not the API
- * (Carlo's decision, 2026-11-01).
+ * The request is a call to the web app itself, not the API (Carlo's decision, 2026-11-01); the
+ * `fetch` lives in `client/token.ts` `fetchSameOrigin`, shared with the browser-side renewal.
  */
 export async function refreshSession(): Promise<SessionRefreshResult> {
-  try {
-    await fetch(getOfflineConfig().shellPath(currentLocale()), { cache: "no-store", credentials: "same-origin" });
-  } catch {
-    return "unreachable";
-  }
+  const answered = await fetchSameOrigin(getOfflineConfig().shellPath(currentLocale()));
+  if (!answered) return "unreachable";
 
   const token = await getCookie("token");
   return token ? "ok" : "expired";

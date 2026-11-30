@@ -17,6 +17,8 @@ export interface TokenParams {
 export interface TokenHandler {
   updateToken: (params: TokenParams) => Promise<void>;
   removeToken: () => Promise<void>;
+  /** Locale-free public same-origin path the app's middleware passes; enables browser-side renewal. */
+  renewPath?: string;
 }
 
 // Private storage for the injected token handler
