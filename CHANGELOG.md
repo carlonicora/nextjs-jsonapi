@@ -1,3 +1,9 @@
+## [6.49.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.48.0...v6.49.0) (2026-12-02)
+
+### 🚀 Features
+
+* **ai-connection:** the admin AI connections page shows a Decisions card, last, for the new decision connection type; each type card carries data-testid ai-connection-type-<type>; usage labels and descriptions for the decision and document AI usage types, in English and Italian ([c7c2299](https://github.com/carlonicora/nextjs-jsonapi/commit/c7c22992ff1422af76b289353e958123253c5cb8))
+
 ## [6.48.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.47.0...v6.48.0) (2026-11-30)
 
 ### 🚀 Features
