@@ -1,3 +1,9 @@
+## [6.49.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.49.0...v6.49.1) (2026-12-02)
+
+### ♻️ Chores
+
+* **deps:** @types/node is now ^24.19.4, so the types match the Node 24 runtime instead of offering Node 26 APIs ([74c056f](https://github.com/carlonicora/nextjs-jsonapi/commit/74c056f5f1f3eab8faa0f22614057055a3d779df))
+
 ## [6.49.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.48.0...v6.49.0) (2026-12-02)
 
 ### 🚀 Features
