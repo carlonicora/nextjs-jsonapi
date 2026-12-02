@@ -28,6 +28,7 @@ export const AI_CONNECTIONS_I18N_KEYS = [
   "ai_connections.admin.types.embedder",
   "ai_connections.admin.types.transcriber",
   "ai_connections.admin.types.documentAi",
+  "ai_connections.admin.types.decision",
   "ai_connections.admin.fields.name",
   "ai_connections.admin.fields.provider",
   "ai_connections.admin.fields.model",

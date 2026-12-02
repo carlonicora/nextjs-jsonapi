@@ -182,7 +182,7 @@ export function AiConnectionTypeCard({ connectionType }: AiConnectionTypeCardPro
   );
 
   return (
-    <Card>
+    <Card data-testid={`ai-connection-type-${connectionType}`}>
       <CardHeader>
         <SectionHeader>{typeLabel}</SectionHeader>
         <CardAction>

@@ -84,8 +84,15 @@ describe("AiConnectionsContainer company picker", () => {
     render(<AiConnectionsContainer />);
 
     expect(screen.getByTestId("picked")).toHaveTextContent("ai_connections.admin.scope.global");
-    expect(screen.getAllByTestId("card")).toHaveLength(9);
+    expect(screen.getAllByTestId("card")).toHaveLength(10);
     expect(CompanyService.findOne).not.toHaveBeenCalled();
+  });
+
+  it("renders the decision card last", () => {
+    render(<AiConnectionsContainer />);
+
+    const cards = screen.getAllByTestId("card");
+    expect(cards[cards.length - 1]).toHaveTextContent("decision");
   });
 
   it("the picker searches companies on the server, a page at a time, by name", async () => {
