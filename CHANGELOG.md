@@ -1,3 +1,9 @@
+## [6.50.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.49.1...v6.50.0) (2026-12-03)
+
+### 🚀 Features
+
+* **company:** the company page and editor no longer show or edit fiscal data; the Company model drops fiscal_data, and FiscalDataDisplay, ItalianFiscalData, ItalianFiscalDataDisplay, parseFiscalData and their fiscal field messages are removed ([9bae48e](https://github.com/carlonicora/nextjs-jsonapi/commit/9bae48e5a0d3125a8dbc79daaac0d89cd3ddc1dc))
+
 ## [6.49.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.49.0...v6.49.1) (2026-12-02)
 
 ### ♻️ Chores
