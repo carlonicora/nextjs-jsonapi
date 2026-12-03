@@ -190,11 +190,6 @@ export function ReferralWidget({
     ? `${baseUrl}${config.referralPath}?${config.urlParamName}=${stats.referralCode}`
     : "";
 
-  // Check feature flag AFTER hooks
-  if (!isReferralEnabled()) {
-    return null;
-  }
-
   const handleCopyLink = useCallback(async () => {
     if (!referralUrl) return;
 
@@ -254,6 +249,11 @@ export function ReferralWidget({
     },
     [handleSendInvite, sending],
   );
+
+  // Check feature flag AFTER hooks
+  if (!isReferralEnabled()) {
+    return null;
+  }
 
   // Loading state
   if (loading) {
