@@ -1,3 +1,9 @@
+## [6.51.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.50.1...v6.51.0) (2026-12-03)
+
+### 🚀 Features
+
+* **assistant:** the approval card shows a link to a record not created yet as a "new" chip that is never looked up or clickable, and shows read-only rich-text rows as documents with their links instead of markup; BlockNoteEditor and ProposedTextField take pendingMentionLabel, and AssistantAction.documentAttributes parses proposal attributes into documents ([4d2c11e](https://github.com/carlonicora/nextjs-jsonapi/commit/4d2c11ed7900bf03be06247015c619b7fedf6642))
+
 ## [6.50.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.50.0...v6.50.1) (2026-12-03)
 
 ### 🐛 Bug Fixes
