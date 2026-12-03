@@ -212,3 +212,28 @@ describe("AssistantActionService", () => {
     expect(call.input).toBeUndefined();
   });
 });
+
+describe("AssistantAction.documentAttributes", () => {
+  const document = [{ type: "paragraph", content: [{ type: "text", text: "Hi", styles: {} }] }];
+
+  it("returns the blocks of every attribute that is a serialised BlockNote document", () => {
+    expect(
+      AssistantAction.documentAttributes({
+        description: JSON.stringify(document),
+        name: "Mara",
+        count: 3,
+      }),
+    ).toEqual({ description: document });
+  });
+
+  it("skips empty arrays, arrays of non-blocks, invalid JSON and a missing map", () => {
+    expect(
+      AssistantAction.documentAttributes({
+        empty: "[]",
+        numbers: "[1,2]",
+        broken: "[not json",
+      }),
+    ).toEqual({});
+    expect(AssistantAction.documentAttributes(undefined)).toEqual({});
+  });
+});

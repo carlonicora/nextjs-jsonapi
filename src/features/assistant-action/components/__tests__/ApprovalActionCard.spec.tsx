@@ -90,6 +90,7 @@ function makeAction(overrides: Record<string, unknown> = {}) {
 describe("ApprovalActionCard", () => {
   beforeEach(() => {
     for (const key of Object.keys(messages)) delete messages[key];
+    for (const key of Object.keys(editors)) delete editors[key];
     findOne.mockReset();
     approve.mockReset();
     deny.mockReset();
@@ -132,7 +133,7 @@ describe("ApprovalActionCard", () => {
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 
-  it("renders the plain text of a BlockNote document value", async () => {
+  it("renders a BlockNote document value through the read-only editor", async () => {
     const document = JSON.stringify([
       { id: "1", type: "paragraph", content: [{ type: "text", text: "First line" }], children: [] },
       {
@@ -150,8 +151,9 @@ describe("ApprovalActionCard", () => {
 
     render(<ApprovalActionCard actionId="act-1" />);
 
-    // identity normalizer: the default one collapses the newline the reducer emits
-    expect(await screen.findByText("First line\nSecond line", { normalizer: (text) => text })).toBeInTheDocument();
+    expect(await screen.findByTestId("approval-value-description")).toBeInTheDocument();
+    expect(editors["approval-act-1-description"].initialContent).toEqual(JSON.parse(document));
+    expect(editors["approval-act-1-description"].onChange).toBeUndefined();
   });
 
   it("skips null, undefined and empty attribute rows", async () => {
@@ -442,9 +444,13 @@ describe("ApprovalActionCard — editable create proposal", () => {
     render(<ApprovalActionCard actionId="act-1" />);
 
     expect(await screen.findByText("Marcus")).toBeInTheDocument();
-    expect(screen.getByText("Runs the docks")).toBeInTheDocument();
+    expect(screen.getByTestId("approval-value-description")).toBeInTheDocument();
+    expect(screen.queryByTestId("approval-field-description")).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
-    expect(Object.keys(editors)).toHaveLength(0);
+    expect(Object.keys(editors)).toEqual([EDITOR_ID]);
+    expect(editors[EDITOR_ID].initialContent).toEqual(DESCRIPTION_BLOCKS);
+    expect(editors[EDITOR_ID].onChange).toBeUndefined();
+    expect(editors[EDITOR_ID].bordered).toBeUndefined();
   });
 
   it("keeps an update card read-only", async () => {
@@ -582,7 +588,9 @@ describe("ApprovalActionCard — editable create proposal", () => {
     expect(await screen.findByText("features.assistant.approval.status.executed")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.getByText("Marco")).toBeInTheDocument();
-    expect(screen.getByText("Owns the docks")).toBeInTheDocument();
+    expect(screen.getByTestId("approval-value-description")).toBeInTheDocument();
+    expect(editors[EDITOR_ID].initialContent).toEqual(EDITED_BLOCKS);
+    expect(editors[EDITOR_ID].onChange).toBeUndefined();
     expect(screen.getByText("A nerd with bouts of rage")).toBeInTheDocument();
     expect(screen.queryByText("Marcus")).toBeNull();
   });
@@ -622,5 +630,124 @@ describe("ApprovalActionCard — editable create proposal", () => {
       mentionResolveFn,
       mentionSearchParams,
     });
+  });
+
+  it("passes the pending mention label to the editable rich-text editor", async () => {
+    messages["features.assistant.approval.proposal.new"] = "new";
+    findOne.mockResolvedValue(makeAction({ proposal: EDITABLE_PROPOSAL }));
+
+    render(<ApprovalActionCard actionId="act-1" />);
+    await screen.findByTestId("approval-field-description");
+
+    expect(editors[EDITOR_ID]).toMatchObject({ pendingMentionLabel: "new", bordered: true });
+  });
+});
+
+describe("ApprovalActionCard — read-only rich text", () => {
+  const MENTION = { type: "mention", props: { id: "new:1a2b3c4d:lantern", entityType: "npcs", alias: "Lantern" } };
+  const DESCRIPTION_BLOCKS = [
+    { id: "b1", type: "paragraph", content: [{ type: "text", text: "Meets " }, MENTION], children: [] },
+  ];
+  const EDITOR_ID = "approval-act-1-description";
+
+  beforeEach(() => {
+    for (const key of Object.keys(messages)) delete messages[key];
+    for (const key of Object.keys(editors)) delete editors[key];
+    messages["features.assistant.approval.proposal.new"] = "new";
+    findOne.mockReset();
+  });
+
+  it("renders an executed create's description through the read-only editor, with the mention props", async () => {
+    findOne.mockResolvedValue(
+      makeAction({
+        status: "executed",
+        proposal: JSON.stringify({
+          type: "npcs",
+          attributes: { name: "Marcus", description: JSON.stringify(DESCRIPTION_BLOCKS) },
+          editable: { name: "text", description: "richtext" },
+        }),
+      }),
+    );
+    const mentionResolveFn = vi.fn();
+    const mentionNameResolver = vi.fn();
+
+    render(
+      <ApprovalActionCard
+        actionId="act-1"
+        mentionResolveFn={mentionResolveFn}
+        mentionNameResolver={mentionNameResolver}
+      />,
+    );
+
+    const value = await screen.findByTestId("approval-value-description");
+    expect(value).toContainElement(screen.getByTestId(`editor-${EDITOR_ID}`));
+    expect(editors[EDITOR_ID]).toMatchObject({
+      initialContent: DESCRIPTION_BLOCKS,
+      pendingMentionLabel: "new",
+      mentionResolveFn,
+      mentionNameResolver,
+      enableMentions: true,
+    });
+    expect(editors[EDITOR_ID].onChange).toBeUndefined();
+    expect(screen.getByText("Marcus")).toBeInTheDocument();
+  });
+
+  it("renders an update card's BlockNote description through the same read-only editor", async () => {
+    findOne.mockResolvedValue(
+      makeAction({
+        toolName: "update_entity",
+        proposal: JSON.stringify({
+          type: "npcs",
+          target: { id: "t1", type: "npcs", label: "Marcus" },
+          attributes: { description: JSON.stringify(DESCRIPTION_BLOCKS) },
+        }),
+      }),
+    );
+
+    render(<ApprovalActionCard actionId="act-1" />);
+
+    expect(await screen.findByTestId("approval-value-description")).toBeInTheDocument();
+    expect(editors[EDITOR_ID]).toMatchObject({ initialContent: DESCRIPTION_BLOCKS, pendingMentionLabel: "new" });
+    expect(editors[EDITOR_ID].onChange).toBeUndefined();
+  });
+
+  it("still renders a non-document string as plain text", async () => {
+    findOne.mockResolvedValue(
+      makeAction({
+        toolName: "update_entity",
+        proposal: JSON.stringify({
+          type: "npcs",
+          target: { id: "t1", type: "npcs", label: "Marcus" },
+          attributes: { description: "Just words" },
+        }),
+      }),
+    );
+
+    render(<ApprovalActionCard actionId="act-1" />);
+
+    expect(await screen.findByText("Just words")).toBeInTheDocument();
+    expect(screen.queryByTestId("approval-value-description")).toBeNull();
+    expect(Object.keys(editors)).toHaveLength(0);
+  });
+
+  it("renders the row for a description whose only content is a mention, and none for an empty document", async () => {
+    const mentionOnly = [{ id: "b1", type: "paragraph", content: [MENTION], children: [] }];
+    const empty = [{ id: "b2", type: "paragraph", content: [], children: [] }];
+    findOne.mockResolvedValue(
+      makeAction({
+        status: "executed",
+        proposal: JSON.stringify({
+          type: "npcs",
+          attributes: { name: "Marcus", description: JSON.stringify(mentionOnly), notes: JSON.stringify(empty) },
+        }),
+      }),
+    );
+
+    render(<ApprovalActionCard actionId="act-1" />);
+
+    expect(await screen.findByTestId("approval-value-description")).toBeInTheDocument();
+    expect(editors[EDITOR_ID].initialContent).toEqual(mentionOnly);
+    expect(screen.queryByTestId("approval-value-notes")).toBeNull();
+    expect(screen.queryByText("Notes")).toBeNull();
   });
 });

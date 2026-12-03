@@ -1434,6 +1434,7 @@
         "error": "Could not resume this action — please re-ask.",
         "proposal": {
           "heading": "Proposed {entity}",
+          "new": "new",
           "no": "No",
           "records": "Records",
           "relationship": "Relationship",

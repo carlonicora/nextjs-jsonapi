@@ -98,4 +98,32 @@ describe("ProposedTextField", () => {
     expect(editor.props.bordered).toBeUndefined();
     expect(editor.props.enableMentions).toBe(false);
   });
+
+  it("passes the pending mention label to the editor, read-only and editable", () => {
+    const { unmount } = render(
+      <ProposedTextField
+        id="desc"
+        variant="richtext"
+        type="npcs"
+        initialContent={BLOCKS}
+        readOnly
+        pendingMentionLabel="new"
+      />,
+    );
+    expect(editor.props.pendingMentionLabel).toBe("new");
+    unmount();
+
+    render(
+      <ProposedTextField
+        id="desc"
+        variant="richtext"
+        type="npcs"
+        initialContent={BLOCKS}
+        onChange={vi.fn()}
+        pendingMentionLabel="new"
+      />,
+    );
+    expect(editor.props.pendingMentionLabel).toBe("new");
+    expect(editor.props.bordered).toBe(true);
+  });
 });

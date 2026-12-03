@@ -2,6 +2,29 @@ import { AbstractApiData, JsonApiHydratedDataInterface, Modules } from "../../..
 import { AssistantActionInput, AssistantActionInterface, AssistantActionStatus } from "./AssistantActionInterface";
 
 export class AssistantAction extends AbstractApiData implements AssistantActionInterface {
+  /**
+   * The attributes of a proposal whose value is a serialised BlockNote document (a
+   * non-empty array of `{ type }` blocks), as blocks, by attribute key. The proposal
+   * carries rich text as JSON strings; this is the one place they become blocks.
+   */
+  static documentAttributes(attributes: Record<string, unknown> | undefined): Record<string, unknown[]> {
+    const documents: Record<string, unknown[]> = {};
+    for (const [key, value] of Object.entries(attributes ?? {})) {
+      if (typeof value !== "string" || !value.trimStart().startsWith("[")) continue;
+      try {
+        const parsed: unknown = JSON.parse(value);
+        if (!Array.isArray(parsed) || parsed.length === 0) continue;
+        const everyBlock = parsed.every(
+          (block) => !!block && typeof block === "object" && typeof (block as { type?: unknown }).type === "string",
+        );
+        if (everyBlock) documents[key] = parsed;
+      } catch {
+        continue;
+      }
+    }
+    return documents;
+  }
+
   private _status?: AssistantActionStatus;
   private _toolName?: string;
   private _toolArgs?: string;

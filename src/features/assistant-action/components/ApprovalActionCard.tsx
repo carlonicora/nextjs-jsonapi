@@ -9,6 +9,7 @@ import { MicroLabel } from "../../../components/typography";
 import { Badge, Button } from "../../../shadcnui";
 import type { AssistantMessageInterface } from "../../assistant-message/data/AssistantMessageInterface";
 import type { AssistantActionStatus } from "../data/AssistantActionInterface";
+import { AssistantAction } from "../data/AssistantAction";
 import { AssistantActionService } from "../data/AssistantActionService";
 
 /**
@@ -113,6 +114,10 @@ interface ProposalRow {
   value: string;
   /** Set on an editable attribute of a pending create: the row renders a field. */
   field?: EditableField;
+  /** A non-editable BlockNote value: the row renders the read-only rich text. */
+  blocks?: unknown[];
+  /** The bare attribute key (`key` is `attribute:<key>`). */
+  attributeKey?: string;
 }
 
 /**
@@ -199,50 +204,7 @@ function entityName(t: LooseTranslate, type: string): string {
   return translateIfPresent(t, `entities.${type}`, { count: 1 }) ?? humaniseType(type);
 }
 
-/**
- * Plain text of a BlockNote document, without importing BlockNote: walk the
- * blocks, concatenate the text runs of each block's `content`, recurse into
- * `children`, and join the blocks with newlines.
- */
-function blockNoteText(blocks: unknown[]): string {
-  const lines: string[] = [];
-  const walk = (nodes: unknown[]) => {
-    for (const node of nodes) {
-      if (!node || typeof node !== "object") continue;
-      const block = node as { content?: unknown; children?: unknown };
-      const runs = Array.isArray(block.content)
-        ? block.content
-            .map((run) =>
-              run && typeof run === "object" && typeof (run as { text?: unknown }).text === "string"
-                ? (run as { text: string }).text
-                : "",
-            )
-            .join("")
-        : "";
-      if (runs.trim()) lines.push(runs);
-      if (Array.isArray(block.children)) walk(block.children);
-    }
-  };
-  walk(blocks);
-  return lines.join("\n");
-}
-
-/** Returns the blocks when `value` parses as a BlockNote document (an array of `{ type }` blocks). */
-function asBlockNoteDocument(value: string): unknown[] | undefined {
-  if (!value.trimStart().startsWith("[")) return undefined;
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (!Array.isArray(parsed) || parsed.length === 0) return undefined;
-    const everyBlock = parsed.every(
-      (block) => !!block && typeof block === "object" && typeof (block as { type?: unknown }).type === "string",
-    );
-    return everyBlock ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/** Renders one attribute value as text. `undefined` means "skip this row". */
+/** Renders one non-document attribute value as text. `undefined` means "skip this row". */
 function formatAttribute(value: unknown, yes: string, no: string): string | undefined {
   if (value === null || value === undefined) return undefined;
   if (typeof value === "boolean") return value ? yes : no;
@@ -257,11 +219,8 @@ function formatAttribute(value: unknown, yes: string, no: string): string | unde
     return joined === "" ? undefined : joined;
   }
   if (typeof value === "string") {
-    if (value.trim() === "") return undefined;
-    const document = asBlockNoteDocument(value);
-    if (!document) return value;
-    const text = blockNoteText(document);
-    return text.trim() === "" ? undefined : text;
+    // A BlockNote document never gets here: its row renders the read-only rich text.
+    return value.trim() === "" ? undefined : value;
   }
   if (typeof value === "object") {
     const serialised = JSON.stringify(value);
@@ -359,7 +318,10 @@ function isEmptyDocumentString(value: string): boolean {
  * The editable attributes of a create proposal, by key. A key whose proposed
  * value is not a string (or absent) is not editable: it renders as today.
  */
-function buildEditableFields(proposal: OperatorActionProposal | undefined): Map<string, EditableField> {
+function buildEditableFields(
+  proposal: OperatorActionProposal | undefined,
+  documents: Record<string, unknown[]>,
+): Map<string, EditableField> {
   const fields = new Map<string, EditableField>();
   if (!proposal?.editable) return fields;
   for (const [key, kind] of Object.entries(proposal.editable)) {
@@ -373,7 +335,7 @@ function buildEditableFields(proposal: OperatorActionProposal | undefined): Map<
       fields.set(key, { key, kind: "richtext", original: value, blocks: [], filled: false });
       continue;
     }
-    const blocks = asBlockNoteDocument(value);
+    const blocks = documents[key];
     if (blocks) {
       fields.set(key, { key, kind: "richtext", original: value, blocks, filled: !isDocumentEmpty(blocks) });
       continue;
@@ -497,9 +459,14 @@ export function ApprovalActionCard({
   const entityLabel = entityName(loose, entityType);
   const targetLabel = presented?.target?.label ?? "";
   // Only a pending create with `editable` shows fields; everything else renders as before.
+  // Rich-text attributes as blocks; the model owns the string → blocks conversion.
+  const documents = useMemo(
+    () => AssistantAction.documentAttributes(presented?.attributes ?? legacy?.attributes),
+    [presented, legacy],
+  );
   const editableFields = useMemo(
-    () => (status === "pending" ? buildEditableFields(presented) : new Map<string, EditableField>()),
-    [status, presented],
+    () => (status === "pending" ? buildEditableFields(presented, documents) : new Map<string, EditableField>()),
+    [status, presented, documents],
   );
 
   const rows = useMemo<ProposalRow[]>(() => {
@@ -509,6 +476,19 @@ export function ApprovalActionCard({
     const attributeRows = Object.entries(attributes ?? {}).flatMap<ProposalRow>(([key, value]) => {
       const field = editableFields.get(key);
       if (field) return [{ key: `attribute:${key}`, label: fieldLabel(loose, entityType, key), value: "", field }];
+      const blocks = documents[key];
+      if (blocks)
+        return isDocumentEmpty(blocks)
+          ? []
+          : [
+              {
+                key: `attribute:${key}`,
+                label: fieldLabel(loose, entityType, key),
+                value: "",
+                blocks,
+                attributeKey: key,
+              },
+            ];
       const text = formatAttribute(value, yes, no);
       return text === undefined
         ? []
@@ -543,7 +523,7 @@ export function ApprovalActionCard({
     }
 
     return [...attributeRows, ...relationshipRows, ...linkRows];
-  }, [presented, legacy, t, loose, entityType, hiddenRelationshipKeys, editableFields]);
+  }, [presented, legacy, t, loose, entityType, hiddenRelationshipKeys, editableFields, documents]);
 
   const hasProposal = rows.length > 0;
 
@@ -618,6 +598,8 @@ export function ApprovalActionCard({
     onWarmMentions,
   };
 
+  const pendingMentionLabel = t("features.assistant.approval.proposal.new");
+
   /** One editable proposed value: a one-line field, a plain box, or the rich-text editor. */
   const renderField = (field: EditableField, label: string): ReactNode => {
     const common = {
@@ -633,6 +615,7 @@ export function ApprovalActionCard({
           variant="richtext"
           type={entityType}
           initialContent={field.blocks}
+          pendingMentionLabel={pendingMentionLabel}
           onChange={(blocks, isEmpty) => {
             setRichDrafts((drafts) => ({ ...drafts, [field.key]: blocks }));
             setRichEmpty((empty) => ({ ...empty, [field.key]: isEmpty }));
@@ -680,6 +663,22 @@ export function ApprovalActionCard({
                   <dt className="text-muted-foreground text-xs leading-relaxed break-words sm:text-sm">{row.label}</dt>
                   <dd className="text-foreground min-w-0 text-sm leading-relaxed">
                     {renderField(row.field, row.label)}
+                  </dd>
+                </Fragment>
+              ) : row.blocks ? (
+                <Fragment key={row.key}>
+                  <dt className="text-muted-foreground text-xs leading-relaxed break-words sm:text-sm">{row.label}</dt>
+                  <dd className="text-foreground min-w-0 text-sm leading-relaxed">
+                    <ProposedTextField
+                      variant="richtext"
+                      readOnly
+                      id={`approval-${actionId}-${row.attributeKey}`}
+                      data-testid={`approval-value-${row.attributeKey}`}
+                      type={entityType}
+                      initialContent={row.blocks}
+                      pendingMentionLabel={pendingMentionLabel}
+                      {...mentions}
+                    />
                   </dd>
                 </Fragment>
               ) : (

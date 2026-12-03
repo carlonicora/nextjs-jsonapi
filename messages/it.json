@@ -1434,6 +1434,7 @@
         "error": "Impossibile riprendere questa azione: richiedila di nuovo.",
         "proposal": {
           "heading": "Proposta: {entity}",
+          "new": "nuovo",
           "no": "No",
           "records": "Elementi",
           "relationship": "Relazione",

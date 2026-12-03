@@ -62,6 +62,7 @@ import {
   type MentionResolveFn,
 } from "./BlockNoteEditorMentionInlineContent";
 import { BlockNoteEditorMentionSuggestionMenu } from "./BlockNoteEditorSuggestionMenuController";
+import { withoutPendingMentions } from "./pendingMentions";
 
 /**
  * Lets app code trigger a whole-document AI action from OUTSIDE the editor
@@ -118,6 +119,11 @@ export type BlockNoteEditorProps = {
   suggestionMenuComponent?: React.FC<SuggestionMenuProps<DefaultReactSuggestionItem>>;
   mentionNameResolver?: MentionNameResolver;
   onWarmMentions?: (blocks: PartialBlock[]) => void;
+  /**
+   * Set: a mention whose id starts with `new:` (a record not created yet) renders as a chip with
+   * this label, and is left out of the blocks handed to `onWarmMentions`.
+   */
+  pendingMentionLabel?: string;
   aiConfig?: BlockNoteAiConfig;
   // When the editor is inside a bounded flex column (parent gives it a real
   // height via flex-1+min-h-0), set this so `.bn-container` shrinks to that
@@ -434,6 +440,7 @@ export default function BlockNoteEditor({
   suggestionMenuComponent,
   mentionNameResolver,
   onWarmMentions,
+  pendingMentionLabel,
   aiConfig,
   stretch,
   aiEnabled = true,
@@ -501,8 +508,8 @@ export default function BlockNoteEditor({
   );
 
   const mentionSpec = useMemo(
-    () => createMentionInlineContentSpec(mentionResolveFn, disableMentions, mentionNameResolver),
-    [disableMentions, mentionResolveFn, mentionNameResolver],
+    () => createMentionInlineContentSpec(mentionResolveFn, disableMentions, mentionNameResolver, pendingMentionLabel),
+    [disableMentions, mentionResolveFn, mentionNameResolver, pendingMentionLabel],
   );
 
   const schema = useMemo(
@@ -962,8 +969,8 @@ export default function BlockNoteEditor({
 
   useEffect(() => {
     if (!onWarmMentions || !initialContent || !Array.isArray(initialContent) || initialContent.length === 0) return;
-    onWarmMentions(initialContent);
-  }, [onWarmMentions, initialContent]);
+    onWarmMentions(pendingMentionLabel ? (withoutPendingMentions(initialContent) as PartialBlock[]) : initialContent);
+  }, [onWarmMentions, initialContent, pendingMentionLabel]);
 
   useEffect(() => {
     docRef.current.getDoc = () => editor?.document ?? [];

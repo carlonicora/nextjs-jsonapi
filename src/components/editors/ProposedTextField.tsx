@@ -57,6 +57,8 @@ export type ProposedTextFieldRichTextProps = ProposedTextFieldCommonProps & {
   /** Each edit: the blocks and whether the editor holds no text. Not called on mount. */
   onChange?: (blocks: unknown[], isEmpty: boolean) => void;
   readOnly?: boolean;
+  /** Label of the chip a mention to a not-yet-created record (`new:` id) renders as. */
+  pendingMentionLabel?: string;
 };
 
 export type ProposedTextFieldProps = ProposedTextFieldTextProps | ProposedTextFieldRichTextProps;
@@ -115,7 +117,7 @@ export function ProposedTextField(props: ProposedTextFieldProps) {
     mentionNameResolver,
     onWarmMentions,
   };
-  const { onChange } = props;
+  const { onChange, pendingMentionLabel } = props;
 
   if (props.readOnly)
     return (
@@ -125,6 +127,7 @@ export function ProposedTextField(props: ProposedTextFieldProps) {
           type={props.type}
           initialContent={props.initialContent as PartialBlock[]}
           className={PROPOSED_READ_ONLY_TEXT_CLASS}
+          pendingMentionLabel={pendingMentionLabel}
           {...mentions}
         />
       </div>
@@ -141,6 +144,7 @@ export function ProposedTextField(props: ProposedTextFieldProps) {
         bordered
         disableUploads
         className={PROPOSED_EDITABLE_TEXT_CLASS}
+        pendingMentionLabel={pendingMentionLabel}
         {...mentions}
       />
     </div>

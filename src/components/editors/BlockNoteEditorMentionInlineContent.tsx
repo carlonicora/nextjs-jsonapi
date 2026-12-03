@@ -48,10 +48,19 @@ export const parseMentionElement = (
   return { id, entityType, alias };
 };
 
+/** Id prefix of a mention to a record the assistant has not created yet. */
+const PENDING_MENTION_PREFIX = "new:";
+
+/**
+ * `pendingMentionLabel`: when set, a mention whose id starts with `new:` (a record proposed but not
+ * created yet) renders as a plain chip with this label instead of a link: no hover card, and
+ * `resolveFn` is never called for it.
+ */
 export const createMentionInlineContentSpec = (
   resolveFn?: MentionResolveFn,
   disableMention?: boolean,
   nameResolver?: MentionNameResolver,
+  pendingMentionLabel?: string,
 ) => {
   const MentionExternalHTML = (props: MentionRenderProps) => {
     const displayName = nameResolver?.(props.id, props.entityType, props.alias) ?? props.alias;
@@ -64,6 +73,14 @@ export const createMentionInlineContentSpec = (
 
   const Mention = React.memo(function Mention(props: MentionRenderProps) {
     const displayName = nameResolver?.(props.id, props.entityType, props.alias) ?? props.alias;
+
+    if (pendingMentionLabel && props.id.startsWith(PENDING_MENTION_PREFIX))
+      return (
+        <span data-pending-mention="true" className="text-primary">
+          @{displayName}
+          <span className="text-muted-foreground text-xs"> · {pendingMentionLabel}</span>
+        </span>
+      );
 
     if (disableMention) {
       const resolved = resolveFn?.(props.id, props.entityType, displayName);
