@@ -1146,33 +1146,10 @@
       "valid_url": "Please enter a valid URL"
     },
     "fields": {
-      "codice_fiscale": {
-        "error": "Invalid fiscal code",
-        "label": "Fiscal Code",
-        "placeholder": "Enter fiscal code"
-      },
       "email": {
         "error": "The email address is required",
         "label": "Email",
         "placeholder": "Add email address"
-      },
-      "partita_iva": {
-        "error": "Invalid partita IVA",
-        "label": "Partita IVA",
-        "placeholder": "Enter partita IVA"
-      },
-      "pec": {
-        "error": "Please enter a valid email address",
-        "label": "PEC",
-        "placeholder": "Enter PEC address"
-      },
-      "rea": {
-        "label": "REA",
-        "placeholder": "Enter REA number"
-      },
-      "sdi": {
-        "label": "SDI",
-        "placeholder": "Enter SDI code"
       }
     },
     "hide_password": "Hide Password",
@@ -1232,11 +1209,9 @@
         "label": "Street Number"
       }
     },
-    "fiscal_data_invalid": "Fiscal data validation failed",
     "logo_alt": "Company Logo",
     "sections": {
-      "address_details": "Address Details",
-      "fiscal_data": "Fiscal Data"
+      "address_details": "Address Details"
     }
   },
   "content": {

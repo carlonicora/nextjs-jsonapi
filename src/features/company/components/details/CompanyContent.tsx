@@ -6,7 +6,6 @@ import Image from "next/image";
 import { ReactNode } from "react";
 import { AttributeElement } from "../../../../components";
 import { MicroLabel } from "../../../../components/typography";
-import { FiscalDataDisplay } from "../../../../components/fiscal/FiscalDataDisplay";
 import { isRemoteImageSrc } from "../../../../utils";
 import { CompanyInterface } from "../../data";
 
@@ -72,14 +71,6 @@ export function CompanyContent({ company, actions }: CompanyContentProps) {
           </div>
         </div>
       </div>
-
-      {/* Fiscal Data Section */}
-      {company.fiscal_data && (
-        <div className="flex flex-col gap-y-3">
-          <MicroLabel>{t("company.sections.fiscal_data")}</MicroLabel>
-          <FiscalDataDisplay fiscalData={company.fiscal_data} />
-        </div>
-      )}
 
       {/* Address Details Section */}
       {hasAddressDetails(company) && (

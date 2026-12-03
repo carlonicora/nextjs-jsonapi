@@ -134,3 +134,17 @@ describe("Company subscription attributes", () => {
     expect(payload.data.attributes).not.toHaveProperty("subscriptionNextAt");
   });
 });
+
+describe("Company fiscal_data is gone (tax data lives in the app's InvoiceDetail)", () => {
+  it("has no fiscal_data getter, even when the API still sends the attribute", () => {
+    const company = new Company().rehydrate({
+      jsonApi: { attributes: { name: "Acme", fiscal_data: '{"partita_iva":"01234567890"}' } },
+    } as any);
+    expect("fiscal_data" in company).toBe(false);
+  });
+
+  it("never sends fiscal_data from createJsonApi", () => {
+    const payload = new Company().createJsonApi({ id: "c1", name: "Acme", fiscal_data: "{}" } as any);
+    expect(payload.data.attributes).not.toHaveProperty("fiscal_data");
+  });
+});

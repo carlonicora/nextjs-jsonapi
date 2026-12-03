@@ -40,7 +40,6 @@ export class Company extends AbstractApiData implements CompanyInterface {
   private _postcode?: string;
   private _country?: string;
   private _country_code?: string;
-  private _fiscal_data?: string;
 
   get name(): string {
     if (this._name === undefined) throw new Error("Name is not defined");
@@ -159,10 +158,6 @@ export class Company extends AbstractApiData implements CompanyInterface {
     return this._country_code;
   }
 
-  get fiscal_data(): string | undefined {
-    return this._fiscal_data;
-  }
-
   rehydrate(data: JsonApiHydratedDataInterface): this {
     super.rehydrate(data);
 
@@ -204,7 +199,6 @@ export class Company extends AbstractApiData implements CompanyInterface {
     this._postcode = data.jsonApi.attributes.postcode;
     this._country = data.jsonApi.attributes.country;
     this._country_code = data.jsonApi.attributes.country_code;
-    this._fiscal_data = data.jsonApi.attributes.fiscal_data;
 
     this._features = this._readIncluded<FeatureInterface>(data, "features", Modules.Feature) as FeatureInterface[];
     this._modules = this._readIncluded<ModuleInterface>(data, "modules", Modules.Module) as ModuleInterface[];
@@ -243,7 +237,6 @@ export class Company extends AbstractApiData implements CompanyInterface {
     if (data.postcode !== undefined) response.data.attributes.postcode = data.postcode;
     if (data.country !== undefined) response.data.attributes.country = data.country;
     if (data.country_code !== undefined) response.data.attributes.country_code = data.country_code;
-    if (data.fiscal_data !== undefined) response.data.attributes.fiscal_data = data.fiscal_data;
 
     if (data.featureIds && data.featureIds.length > 0) {
       response.data.relationships.features = {

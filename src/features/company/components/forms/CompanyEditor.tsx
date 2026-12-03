@@ -16,11 +16,7 @@ import {
   FormFeatures,
   FormInput,
   FormPlaceAutocomplete,
-  ItalianFiscalData,
-  parseFiscalData,
 } from "../../../../components";
-import type { FiscalDataHandle } from "../../../../components";
-import { SectionHeader } from "../../../../components/typography";
 import { ENV } from "../../../../core/env";
 import { Modules } from "../../../../core";
 import { useI18nRouter } from "../../../../i18n";
@@ -65,7 +61,6 @@ function CompanyEditorInternal({
   const [files, setFiles] = useState<File[] | null>(null);
   const [contentType, setContentType] = useState<string | null>(null);
   const t = useTranslations();
-  const fiscalRef = useRef<FiscalDataHandle>(null);
   const addressComponentsRef = useRef<Record<string, string>>({});
 
   const canAccessFeatures =
@@ -181,10 +176,6 @@ function CompanyEditorInternal({
           }
         }
 
-        if (fiscalRef.current && !fiscalRef.current.validate()) {
-          throw new Error(t("company.fiscal_data_invalid"));
-        }
-
         const payload: CompanyInput = {
           id: company?.id ?? v4(),
           name: values.name,
@@ -193,7 +184,6 @@ function CompanyEditorInternal({
           moduleIds: values.moduleIds,
           legal_address: values.legal_address,
           ...addressComponentsRef.current,
-          fiscal_data: fiscalRef.current ? JSON.stringify(fiscalRef.current.getData()) : undefined,
         };
 
         const updatedCompany = company ? await CompanyService.update(payload) : await CompanyService.create(payload);
@@ -264,8 +254,6 @@ function CompanyEditorInternal({
               }
             }}
           />
-          <SectionHeader className="mt-2">{t(`company.sections.fiscal_data`)}</SectionHeader>
-          <ItalianFiscalData ref={fiscalRef} initialData={parseFiscalData(company?.fiscal_data)} />
         </div>
         {canAccessFeatures && (
           <div className="flex w-96 flex-col justify-start gap-y-4">

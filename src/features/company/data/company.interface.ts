@@ -25,7 +25,6 @@ export type CompanyInput = {
   postcode?: string;
   country?: string;
   country_code?: string;
-  fiscal_data?: string;
 };
 
 export interface CompanyInterface extends ApiDataInterface {
@@ -85,5 +84,4 @@ export interface CompanyInterface extends ApiDataInterface {
   get postcode(): string | undefined;
   get country(): string | undefined;
   get country_code(): string | undefined;
-  get fiscal_data(): string | undefined;
 }

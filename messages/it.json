@@ -1146,33 +1146,10 @@
       "valid_url": "Inserisci un URL valido"
     },
     "fields": {
-      "codice_fiscale": {
-        "error": "Codice fiscale non valido",
-        "label": "Codice fiscale",
-        "placeholder": "Inserisci il codice fiscale"
-      },
       "email": {
         "error": "L'indirizzo email è obbligatorio",
         "label": "Email",
         "placeholder": "Inserisci l'indirizzo email"
-      },
-      "partita_iva": {
-        "error": "Partita IVA non valida",
-        "label": "Partita IVA",
-        "placeholder": "Inserisci la partita IVA"
-      },
-      "pec": {
-        "error": "Inserisci un indirizzo email valido",
-        "label": "PEC",
-        "placeholder": "Inserisci l'indirizzo PEC"
-      },
-      "rea": {
-        "label": "REA",
-        "placeholder": "Inserisci il numero REA"
-      },
-      "sdi": {
-        "label": "SDI",
-        "placeholder": "Inserisci il codice SDI"
       }
     },
     "hide_password": "Nascondi password",
@@ -1232,11 +1209,9 @@
         "label": "Numero civico"
       }
     },
-    "fiscal_data_invalid": "I dati fiscali non sono validi",
     "logo_alt": "Logo dell'azienda",
     "sections": {
-      "address_details": "Indirizzo",
-      "fiscal_data": "Dati fiscali"
+      "address_details": "Indirizzo"
     }
   },
   "content": {

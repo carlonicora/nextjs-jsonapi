@@ -51,4 +51,10 @@ describe("CompanyContent", () => {
     render(<CompanyContent company={ACME} />);
     expect(screen.queryAllByRole("heading", { name: "Acme" })).toHaveLength(0);
   });
+
+  it("renders no fiscal-data section, even if the API still sends fiscal_data", () => {
+    render(<CompanyContent company={{ ...ACME, fiscal_data: '{"partita_iva":"01234567890"}' }} />);
+    expect(screen.queryByText("company.sections.fiscal_data")).toBeNull();
+    expect(screen.queryByText("01234567890")).toBeNull();
+  });
 });
