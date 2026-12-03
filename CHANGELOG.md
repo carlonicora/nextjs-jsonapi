@@ -1,3 +1,9 @@
+## [6.50.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.50.0...v6.50.1) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* **referral:** ReferralWidget no longer crashes when referral is switched on or off while it is on screen; it now checks the setting after its last hook ([621fe8d](https://github.com/carlonicora/nextjs-jsonapi/commit/621fe8d09c175de55fc517a20d17c970112c4160))
+
 ## [6.50.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.49.1...v6.50.0) (2026-12-03)
 
 ### 🚀 Features
