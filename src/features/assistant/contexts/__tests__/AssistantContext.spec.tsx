@@ -94,7 +94,7 @@ describe("AssistantContext", () => {
     });
 
     expect(AssistantService.create).toHaveBeenCalledWith({ firstMessage: "first question" });
-    expect(AssistantMessageService.findByAssistant).toHaveBeenCalledWith({ assistantId: "a-1" });
+    expect(AssistantMessageService.findByAssistant).toHaveBeenCalledWith({ assistantId: "a-1", next: {} });
     expect(result.current.assistant?.id).toBe("a-1");
     expect(result.current.messages).toHaveLength(2);
     expect(replaceState).toHaveBeenCalledWith(null, "", "/assistants/a-1");
@@ -130,10 +130,73 @@ describe("AssistantContext", () => {
       await result.current.selectThread("a-3");
     });
     expect(AssistantService.findOne).toHaveBeenCalledWith({ id: "a-3" });
-    expect(AssistantMessageService.findByAssistant).toHaveBeenCalledWith({ assistantId: "a-3" });
+    expect(AssistantMessageService.findByAssistant).toHaveBeenCalledWith({ assistantId: "a-3", next: {} });
     expect(result.current.assistant?.id).toBe("a-3");
     expect(result.current.messages).toHaveLength(1);
     expect(replaceState).toHaveBeenCalledWith(null, "", "/assistants/a-3");
+  });
+
+  it("selectThread flags older messages when the newest page has a next link", async () => {
+    AssistantService.findOne = vi.fn().mockResolvedValue(buildAssistantStub({ id: "a-long" }));
+    AssistantMessageService.findByAssistant = vi.fn().mockImplementation(async (params: any) => {
+      params.next.next = "http://api/assistants/a-long/assistant-messages?page[offset]=25";
+      return [buildMessageStub({ role: "user" })];
+    });
+    vi.spyOn(window.history, "replaceState").mockImplementation(() => {});
+    const { result } = renderHook(() => useAssistantContext(), { wrapper });
+    await act(async () => {
+      await result.current.selectThread("a-long");
+    });
+    expect(result.current.hasOlderMessages).toBe(true);
+  });
+
+  it("loadOlderMessages reads from the count of held messages and prepends the page", async () => {
+    const held = [
+      { ...buildMessageStub({ role: "user", content: "newer q" }), position: 2 },
+      { ...buildMessageStub({ role: "assistant", content: "newer a" }), position: 3 },
+    ];
+    const older = [
+      { ...buildMessageStub({ role: "assistant", content: "older a" }), position: 1 },
+      { ...buildMessageStub({ role: "user", content: "older q" }), position: 0 },
+    ];
+    AssistantService.findOne = vi.fn().mockResolvedValue(buildAssistantStub({ id: "a-page" }));
+    AssistantMessageService.findByAssistant = vi
+      .fn()
+      .mockImplementationOnce(async (params: any) => {
+        params.next.next = "older-page";
+        return held;
+      })
+      .mockImplementationOnce(async () => older);
+    vi.spyOn(window.history, "replaceState").mockImplementation(() => {});
+    const { result } = renderHook(() => useAssistantContext(), { wrapper });
+    await act(async () => {
+      await result.current.selectThread("a-page");
+    });
+    await act(async () => {
+      await result.current.loadOlderMessages();
+    });
+    expect(AssistantMessageService.findByAssistant).toHaveBeenLastCalledWith({
+      assistantId: "a-page",
+      next: {},
+      offset: 2,
+    });
+    expect(result.current.messages.map((m) => m.content)).toEqual(["older a", "older q", "newer q", "newer a"]);
+    expect(result.current.hasOlderMessages).toBe(false);
+    expect(result.current.loadingOlderMessages).toBe(false);
+  });
+
+  it("loadOlderMessages does nothing when the thread has no older messages", async () => {
+    AssistantService.findOne = vi.fn().mockResolvedValue(buildAssistantStub({ id: "a-short" }));
+    AssistantMessageService.findByAssistant = vi.fn().mockResolvedValue([buildMessageStub({ role: "user" })]);
+    vi.spyOn(window.history, "replaceState").mockImplementation(() => {});
+    const { result } = renderHook(() => useAssistantContext(), { wrapper });
+    await act(async () => {
+      await result.current.selectThread("a-short");
+    });
+    await act(async () => {
+      await result.current.loadOlderMessages();
+    });
+    expect(AssistantMessageService.findByAssistant).toHaveBeenCalledTimes(1);
   });
 
   it("selectThread on an operator thread enables operatorMode and routes follow-ups to the operator endpoint", async () => {

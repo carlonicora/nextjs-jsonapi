@@ -6,7 +6,14 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { SharedProvider } from "../../../contexts";
 import { Button } from "../../../shadcnui";
 import { useSocketContext } from "../../../contexts/SocketContext";
-import { BreadcrumbItemData, JsonApiHydratedDataInterface, Modules, rehydrate, rehydrateList } from "../../../core";
+import {
+  BreadcrumbItemData,
+  JsonApiHydratedDataInterface,
+  Modules,
+  NextRef,
+  rehydrate,
+  rehydrateList,
+} from "../../../core";
 import { ModuleRegistry } from "../../../core/registry/ModuleRegistry";
 import { usePageUrlGenerator } from "../../../hooks";
 import { AssistantMessage } from "../../assistant-message/data/AssistantMessage";
@@ -20,6 +27,12 @@ import { SkillService } from "../../skill/data/SkillService";
 interface AssistantContextValue {
   assistant?: AssistantInterface;
   messages: AssistantMessageInterface[];
+  /** True while the open thread has saved messages older than the ones loaded. */
+  hasOlderMessages: boolean;
+  /** True while a page of older messages is being read. */
+  loadingOlderMessages: boolean;
+  /** Reads the next page of older messages of the open thread and prepends it. */
+  loadOlderMessages(): Promise<void>;
   threads: AssistantInterface[];
   threadsLoading: boolean;
   sending: boolean;
@@ -64,6 +77,12 @@ interface Props {
   children: React.ReactNode;
   dehydratedAssistant?: JsonApiHydratedDataInterface;
   dehydratedMessages?: JsonApiHydratedDataInterface[];
+  /**
+   * Whether the open thread has messages older than `dehydratedMessages` (the
+   * page read with `AssistantMessageService.findByAssistant` returned a
+   * `next` link). The reader loads them by scrolling up.
+   */
+  dehydratedHasOlderMessages?: boolean;
   /**
    * When `true` (default), the provider mutates the browser URL on
    * create/selectThread/startNew (e.g. `/assistants/{id}`). Set to `false`
@@ -142,6 +161,7 @@ export function AssistantProvider({
   children,
   dehydratedAssistant,
   dehydratedMessages,
+  dehydratedHasOlderMessages = false,
   manageUrl = true,
   titleOverride,
   breadcrumbsOverride,
@@ -166,6 +186,15 @@ export function AssistantProvider({
   const [messages, setMessages] = useState<AssistantMessageInterface[]>(() =>
     dehydratedMessages ? rehydrateList<AssistantMessageInterface>(Modules.AssistantMessage, dehydratedMessages) : [],
   );
+  const [hasOlderMessages, setHasOlderMessages] = useState<boolean>(dehydratedHasOlderMessages);
+  const [loadingOlderMessages, setLoadingOlderMessages] = useState<boolean>(false);
+  // Read after an await: a page that arrives once the reader switched thread is dropped,
+  // and the offset counts the saved messages held at the moment of the call.
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  const openThreadIdRef = useRef<string | undefined>(assistant?.id);
+  openThreadIdRef.current = assistant?.id;
+  const loadingOlderRef = useRef(false);
   const [threads, setThreads] = useState<AssistantInterface[]>([]);
   const [threadsLoading, setThreadsLoading] = useState<boolean>(true);
   const [sending, setSending] = useState<boolean>(false);
@@ -262,9 +291,11 @@ export function AssistantProvider({
           const created = operatorMode
             ? await AssistantService.createOperator(input)
             : await AssistantService.create(input);
-          const msgs = await AssistantMessageService.findByAssistant({ assistantId: created.id });
+          const createdNext: NextRef = {};
+          const msgs = await AssistantMessageService.findByAssistant({ assistantId: created.id, next: createdNext });
           setAssistant(created);
           setMessages(msgs);
+          setHasOlderMessages(!!createdNext.next);
           setThreads((prev) =>
             prev.some((row) => row.id === created.id)
               ? prev.map((row) => (row.id === created.id ? created : row))
@@ -344,12 +375,14 @@ export function AssistantProvider({
 
   const selectThread = useCallback(
     async (id: string) => {
+      const next: NextRef = {};
       const [target, msgs] = await Promise.all([
         AssistantService.findOne({ id }),
-        AssistantMessageService.findByAssistant({ assistantId: id }),
+        AssistantMessageService.findByAssistant({ assistantId: id, next }),
       ]);
       setAssistant(target);
       setMessages(msgs);
+      setHasOlderMessages(!!next.next);
       // Route follow-up sends by the thread's persisted engine: operator
       // threads stay on the operator endpoints, everything else (engine
       // absent) keeps the default responder flow.
@@ -361,6 +394,27 @@ export function AssistantProvider({
     [manageUrl, resolveThreadUrl],
   );
 
+  const loadOlderMessages = useCallback(async () => {
+    const threadId = openThreadIdRef.current;
+    if (!threadId || !hasOlderMessages || loadingOlderRef.current) return;
+    loadingOlderRef.current = true;
+    setLoadingOlderMessages(true);
+    try {
+      const next: NextRef = {};
+      const offset = messagesRef.current.filter((m) => !m.isOptimistic).length;
+      const older = await AssistantMessageService.findByAssistant({ assistantId: threadId, next, offset });
+      if (openThreadIdRef.current !== threadId) return;
+      setMessages((prev) => {
+        const held = new Set(prev.map((m) => m.id));
+        return [...older.filter((m) => !held.has(m.id)), ...prev];
+      });
+      setHasOlderMessages(!!next.next);
+    } finally {
+      loadingOlderRef.current = false;
+      setLoadingOlderMessages(false);
+    }
+  }, [hasOlderMessages]);
+
   const renameThread = useCallback(async (id: string, title: string) => {
     await AssistantService.rename({ id, title });
     setAssistant((prev) => (prev && prev.id === id ? withPatchedTitle(prev, title) : prev));
@@ -370,6 +424,7 @@ export function AssistantProvider({
   const startNew = useCallback(() => {
     setAssistant(undefined);
     setMessages([]);
+    setHasOlderMessages(false);
     setFailedMessageIds(new Set());
     setOperatorMode(defaultOperatorMode);
     setPendingScope(scope);
@@ -407,6 +462,7 @@ export function AssistantProvider({
     setAssistant((prev) => {
       if (prev?.id === id) {
         setMessages([]);
+        setHasOlderMessages(false);
         return undefined;
       }
       return prev;
@@ -459,6 +515,9 @@ export function AssistantProvider({
     () => ({
       assistant,
       messages,
+      hasOlderMessages,
+      loadingOlderMessages,
+      loadOlderMessages,
       threads,
       threadsLoading,
       sending,
@@ -481,6 +540,9 @@ export function AssistantProvider({
     [
       assistant,
       messages,
+      hasOlderMessages,
+      loadingOlderMessages,
+      loadOlderMessages,
       threads,
       threadsLoading,
       sending,

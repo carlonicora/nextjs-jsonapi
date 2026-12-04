@@ -60,12 +60,32 @@ describe("AssistantThread", () => {
     ];
     render(<AssistantThread messages={msgs} sending={false} onSelectFollowUp={vi.fn()} />);
 
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "smooth" });
+    // Opening a thread jumps there at once, so the top of the thread is out of
+    // view before the older-page loader starts watching it.
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "auto" });
 
     // …and it must be the LAST message element that scrolled, not a trailing spacer
     expect(scrollTargets).toHaveLength(1);
     expect(scrollTargets[0].textContent).toContain("newest answer");
     expect(scrollTargets[0].textContent).not.toContain("older question");
+  });
+
+  it("scrolls smoothly to a newer message, and not at all when older messages are prepended", () => {
+    const middle = buildMessageStub({ role: "user", content: "middle question", position: 2 });
+    const { rerender } = render(
+      <AssistantThread messages={[middle]} sending={false} onSelectFollowUp={vi.fn()} />,
+    );
+    scrollIntoView.mockClear();
+    scrollTargets.length = 0;
+
+    const older = buildMessageStub({ role: "assistant", content: "older answer", position: 1 });
+    rerender(<AssistantThread messages={[older, middle]} sending={false} onSelectFollowUp={vi.fn()} />);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    const newest = buildMessageStub({ role: "assistant", content: "newest answer", position: 3 });
+    rerender(<AssistantThread messages={[older, middle, newest]} sending={false} onSelectFollowUp={vi.fn()} />);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "smooth" });
+    expect(scrollTargets.at(-1)?.textContent).toContain("newest answer");
   });
 
   it("renderAfterMessage is called after each message with its neighbours and its output follows the message", () => {
