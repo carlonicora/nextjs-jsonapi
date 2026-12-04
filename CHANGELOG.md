@@ -1,3 +1,9 @@
+## [6.53.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.53.0...v6.53.1) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **tests:** simplify render call in AssistantThread test for smoother readability ([c92c7fb](https://github.com/carlonicora/nextjs-jsonapi/commit/c92c7fbc0d1088bb8f4969c1eeb8f2b29082a490))
+
 ## [6.53.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.52.0...v6.53.0) (2026-12-04)
 
 ### 🚀 Features
