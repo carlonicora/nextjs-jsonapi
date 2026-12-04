@@ -1,3 +1,9 @@
+## [6.52.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.51.0...v6.52.0) (2026-12-04)
+
+### 🚀 Features
+
+* **assistant:** the approval card shows a link proposal's relationship, its records and the record it replaces, lets the user edit text stored on the link before approving, and shows a delete as a "<Type> to delete" box naming the record; the server's English summary line shows only on a card with no details box ([765528f](https://github.com/carlonicora/nextjs-jsonapi/commit/765528ffcec282491f3f4600a80bf8b1802aa6d3))
+
 ## [6.51.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.50.1...v6.51.0) (2026-12-03)
 
 ### 🚀 Features
