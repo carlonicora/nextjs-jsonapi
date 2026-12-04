@@ -1,3 +1,9 @@
+## [6.53.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.52.0...v6.53.0) (2026-12-04)
+
+### 🚀 Features
+
+* **assistant:** a reopened thread shows its newest messages instead of only the first 25, and scrolling to the top loads older ones page by page without moving the message being read; AssistantMessageService.findByAssistant reads newest first and takes an offset, AssistantProvider takes dehydratedHasOlderMessages and exposes hasOlderMessages, loadingOlderMessages and loadOlderMessages, and opening a thread jumps to its newest message instead of scrolling smoothly ([363ef71](https://github.com/carlonicora/nextjs-jsonapi/commit/363ef713f7d1b71c093b7edd5e8c5e3e839a8ad4))
+
 ## [6.52.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.51.0...v6.52.0) (2026-12-04)
 
 ### 🚀 Features
