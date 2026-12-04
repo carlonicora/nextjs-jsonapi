@@ -101,10 +101,10 @@ describe("ApprovalActionCard", () => {
 
     render(<ApprovalActionCard actionId="act-1" />);
 
-    // summary still renders
-    expect(await screen.findByText('Create a new npcs record named "Marcus".')).toBeInTheDocument();
     // attributes
     expect(await screen.findByText("Marcus")).toBeInTheDocument();
+    // the proposal box replaces the server summary (English, internal keys)
+    expect(screen.queryByText('Create a new npcs record named "Marcus".')).not.toBeInTheDocument();
     expect(screen.getByText("A nerd with bouts of rage")).toBeInTheDocument();
     expect(screen.getByText("Name")).toBeInTheDocument();
     // relationships: humanised key + the resolved display names, never ids
@@ -245,6 +245,27 @@ describe("ApprovalActionCard", () => {
 
     expect(await screen.findByText("Zoe")).toBeInTheDocument();
     expect(screen.getByText("features.assistant.approval.proposal.records")).toBeInTheDocument();
+    expect(screen.queryByText(UUID_LIKE)).toBeNull();
+  });
+
+  it("names the record to delete in a box and hides the server summary", async () => {
+    findOne.mockResolvedValue(
+      makeAction({
+        toolName: "delete_entity",
+        toolArgs: JSON.stringify({ type: "npcs", id: "9d3c4f0a-1a2b-4c4d-9a6c-042ec3199d3c" }),
+        summary: 'Delete the npcs record "Marcus".',
+        proposal: JSON.stringify({
+          type: "npcs",
+          target: { id: "9d3c4f0a-1a2b-4c4d-9a6c-042ec3199d3c", type: "npcs", label: "Marcus" },
+        }),
+      }),
+    );
+
+    render(<ApprovalActionCard actionId="act-1" />);
+
+    expect(await screen.findByText("features.assistant.approval.proposal.deleteHeading")).toBeInTheDocument();
+    expect(screen.getByText("Marcus")).toBeInTheDocument();
+    expect(screen.queryByText('Delete the npcs record "Marcus".')).not.toBeInTheDocument();
     expect(screen.queryByText(UUID_LIKE)).toBeNull();
   });
 
@@ -749,5 +770,118 @@ describe("ApprovalActionCard — read-only rich text", () => {
     expect(editors[EDITOR_ID].initialContent).toEqual(mentionOnly);
     expect(screen.queryByTestId("approval-value-notes")).toBeNull();
     expect(screen.queryByText("Notes")).toBeNull();
+  });
+});
+
+describe("ApprovalActionCard — link replaces and edge fields", () => {
+  const approveButton = () => screen.getByRole("button", { name: "features.assistant.approval.approve" });
+
+  const EDGE_KEY = "edge:Z:tensionDescription";
+
+  const EDGE_PROPOSAL = JSON.stringify({
+    type: "scenes",
+    target: { id: "S", type: "scenes", label: "The Docks" },
+    relationship: "involvedNpcs",
+    targets: [{ id: "Z", type: "npcs", label: "Captain Vey" }],
+    attributes: { [EDGE_KEY]: "Wants the ledger" },
+    editable: { [EDGE_KEY]: "text" },
+  });
+
+  const linkAction = (overrides: Record<string, unknown> = {}) =>
+    makeAction({
+      toolName: "link_entities",
+      toolArgs: undefined,
+      summary: "Link Captain Vey to The Docks.",
+      proposal: EDGE_PROPOSAL,
+      ...overrides,
+    });
+
+  const termTexts = () => Array.from(document.querySelectorAll("dt")).map((dt) => dt.textContent);
+
+  beforeEach(() => {
+    for (const key of Object.keys(messages)) delete messages[key];
+    for (const key of Object.keys(editors)) delete editors[key];
+    findOne.mockReset();
+    approve.mockReset();
+    deny.mockReset();
+    messages["features.scene.fields.tensionDescription.label"] = "Tension";
+  });
+
+  it("shows the record a single link replaces", async () => {
+    findOne.mockResolvedValue(
+      linkAction({
+        proposal: JSON.stringify({
+          type: "npcs",
+          target: { id: "M", type: "npcs", label: "Marcus" },
+          relationship: "location",
+          targets: [{ id: "L2", type: "locations", label: "Harbour Gate" }],
+          replaces: [{ id: "L1", type: "locations", label: "Crossroads Inn" }],
+        }),
+      }),
+    );
+
+    render(<ApprovalActionCard actionId="act-1" />);
+
+    expect(await screen.findByText("Crossroads Inn")).toBeInTheDocument();
+    expect(termTexts()).toEqual([
+      "features.assistant.approval.proposal.relationship",
+      "features.assistant.approval.proposal.records",
+      "features.assistant.approval.proposal.replaces",
+    ]);
+  });
+
+  it("renders an editable edge field after the link rows", async () => {
+    findOne.mockResolvedValue(linkAction());
+
+    render(<ApprovalActionCard actionId="act-1" />);
+
+    const input = (await screen.findByTestId(`approval-field-${EDGE_KEY}`)) as HTMLInputElement;
+    expect(input.tagName).toBe("INPUT");
+    expect(input.value).toBe("Wants the ledger");
+    expect(input).toHaveAttribute("aria-label", "Tension · Captain Vey");
+    expect(termTexts()).toEqual([
+      "features.assistant.approval.proposal.relationship",
+      "features.assistant.approval.proposal.records",
+      "Tension · Captain Vey",
+    ]);
+    const records = screen.getByText("features.assistant.approval.proposal.records");
+    expect(records.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("shows the edge value read-only with the same label once executed", async () => {
+    findOne.mockResolvedValue(linkAction({ status: "executed" }));
+
+    render(<ApprovalActionCard actionId="act-1" />);
+
+    expect(await screen.findByText("Wants the ledger")).toBeInTheDocument();
+    expect(screen.getByText("Tension · Captain Vey")).toBeInTheDocument();
+    expect(screen.queryByTestId(`approval-field-${EDGE_KEY}`)).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("approves a link with the edited edge field", async () => {
+    findOne.mockResolvedValue(linkAction());
+    approve.mockResolvedValue(undefined);
+
+    render(<ApprovalActionCard actionId="act-1" />);
+    const input = await screen.findByTestId(`approval-field-${EDGE_KEY}`);
+
+    fireEvent.change(input, { target: { value: "Edited" } });
+    fireEvent.click(approveButton());
+
+    await waitFor(() => expect(approve).toHaveBeenCalledTimes(1));
+    expect(approve).toHaveBeenCalledWith({ id: "act-1", edits: { [EDGE_KEY]: "Edited" } });
+  });
+
+  it("blocks Approve while an edge field is emptied", async () => {
+    findOne.mockResolvedValue(linkAction());
+
+    render(<ApprovalActionCard actionId="act-1" />);
+    const input = await screen.findByTestId(`approval-field-${EDGE_KEY}`);
+
+    fireEvent.change(input, { target: { value: "  " } });
+    expect(approveButton()).toBeDisabled();
+    fireEvent.change(input, { target: { value: "Edited" } });
+    expect(approveButton()).toBeEnabled();
   });
 });

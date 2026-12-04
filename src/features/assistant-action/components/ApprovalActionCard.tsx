@@ -67,12 +67,18 @@ interface OperatorActionProposal {
   relationship?: string;
   /** …and the records being linked or unlinked. */
   targets?: ProposalRef[];
+  /** link: the record a single link replaces. */
+  replaces?: ProposalRef[];
   /**
    * create: the attribute keys the user may edit before approving, with how
    * each is edited. A `"richtext"` value is a serialised BlockNote document.
+   * link: an edge field, keyed `edge:<targetId>:<fieldName>`, is edited as `"text"`.
    */
   editable?: Record<string, EditableKind>;
 }
+
+/** An edge-field attribute key of a link proposal: `edge:<targetId>:<fieldName>`. */
+const EDGE_KEY = /^edge:([^:]+):(.+)$/;
 
 /** How an editable proposed attribute is edited. */
 type EditableKind = "text" | "richtext";
@@ -299,6 +305,7 @@ function parseOperatorProposal(proposal: string | undefined): OperatorActionProp
     relationships,
     relationship: typeof payload.relationship === "string" ? payload.relationship : undefined,
     targets: asRefs(payload.targets),
+    replaces: asRefs(payload.replaces),
     editable,
   };
 }
@@ -454,6 +461,7 @@ export function ApprovalActionCard({
   const presented = useMemo(() => parseOperatorProposal(actionProposal), [actionProposal]);
   const legacy = useMemo(() => (presented ? undefined : parseLegacyProposal(toolArgs)), [presented, toolArgs]);
   const isUpdate = toolName === "update_entity";
+  const isDelete = toolName === "delete_entity";
   const entityType = presented?.type ?? legacy?.type ?? "";
   const loose = t as unknown as LooseTranslate;
   const entityLabel = entityName(loose, entityType);
@@ -473,8 +481,25 @@ export function ApprovalActionCard({
     const yes = t("features.assistant.approval.proposal.yes");
     const no = t("features.assistant.approval.proposal.no");
     const attributes = presented?.attributes ?? legacy?.attributes;
+    // A link's edge fields (`edge:<targetId>:<fieldName>`) render after the link rows,
+    // labelled with the field and the linked record it belongs to.
+    const edgeRows: ProposalRow[] = [];
     const attributeRows = Object.entries(attributes ?? {}).flatMap<ProposalRow>(([key, value]) => {
       const field = editableFields.get(key);
+      const edge = presented ? EDGE_KEY.exec(key) : null;
+      if (edge) {
+        const [, targetId, fieldName] = edge;
+        const edgeTarget = presented?.targets?.find((ref) => ref.id === targetId)?.label;
+        const base = fieldLabel(loose, entityType, fieldName);
+        const label = edgeTarget ? `${base} · ${edgeTarget}` : base;
+        if (field) {
+          edgeRows.push({ key: `attribute:${key}`, label, value: "", field });
+        } else {
+          const text = formatAttribute(value, yes, no);
+          if (text !== undefined) edgeRows.push({ key: `attribute:${key}`, label, value: text });
+        }
+        return [];
+      }
       if (field) return [{ key: `attribute:${key}`, label: fieldLabel(loose, entityType, key), value: "", field }];
       const blocks = documents[key];
       if (blocks)
@@ -521,11 +546,20 @@ export function ApprovalActionCard({
         value: targetsText,
       });
     }
+    const replacesText = formatRefs(presented.replaces ?? []);
+    if (replacesText !== undefined) {
+      linkRows.push({
+        key: "link:replaces",
+        label: t("features.assistant.approval.proposal.replaces"),
+        value: replacesText,
+      });
+    }
 
-    return [...attributeRows, ...relationshipRows, ...linkRows];
+    return [...attributeRows, ...relationshipRows, ...linkRows, ...edgeRows];
   }, [presented, legacy, t, loose, entityType, hiddenRelationshipKeys, editableFields, documents]);
 
-  const hasProposal = rows.length > 0;
+  // A delete has no rows: its box is the heading alone, naming the record.
+  const hasProposal = rows.length > 0 || (isDelete && targetLabel !== "");
 
   const actionable = status === "pending" && !busy && !failed;
 
@@ -645,52 +679,64 @@ export function ApprovalActionCard({
           </Badge>
         )}
       </MicroLabel>
-      <div className="text-foreground text-sm leading-relaxed">{actionSummary ?? summary}</div>
+      {/* The summary is server-written English naming internal keys; the
+          proposal box below says the same with translated labels, so it wins. */}
+      {!hasProposal && <div className="text-foreground text-sm leading-relaxed">{actionSummary ?? summary}</div>}
       {hasProposal && (
         <div className="border-border/60 flex flex-col gap-2 rounded-lg border border-dashed p-3">
           <MicroLabel className="text-muted-foreground flex flex-wrap items-baseline gap-x-2">
             <span>
-              {isUpdate
-                ? t("features.assistant.approval.proposal.updateHeading", { entity: entityLabel })
-                : t("features.assistant.approval.proposal.heading", { entity: entityLabel })}
+              {isDelete
+                ? t("features.assistant.approval.proposal.deleteHeading", { entity: entityLabel })
+                : isUpdate
+                  ? t("features.assistant.approval.proposal.updateHeading", { entity: entityLabel })
+                  : t("features.assistant.approval.proposal.heading", { entity: entityLabel })}
             </span>
             {targetLabel !== "" && <span className="text-foreground tracking-normal normal-case">{targetLabel}</span>}
           </MicroLabel>
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
-            {rows.map((row) =>
-              row.field ? (
-                <Fragment key={row.key}>
-                  <dt className="text-muted-foreground text-xs leading-relaxed break-words sm:text-sm">{row.label}</dt>
-                  <dd className="text-foreground min-w-0 text-sm leading-relaxed">
-                    {renderField(row.field, row.label)}
-                  </dd>
-                </Fragment>
-              ) : row.blocks ? (
-                <Fragment key={row.key}>
-                  <dt className="text-muted-foreground text-xs leading-relaxed break-words sm:text-sm">{row.label}</dt>
-                  <dd className="text-foreground min-w-0 text-sm leading-relaxed">
-                    <ProposedTextField
-                      variant="richtext"
-                      readOnly
-                      id={`approval-${actionId}-${row.attributeKey}`}
-                      data-testid={`approval-value-${row.attributeKey}`}
-                      type={entityType}
-                      initialContent={row.blocks}
-                      pendingMentionLabel={pendingMentionLabel}
-                      {...mentions}
-                    />
-                  </dd>
-                </Fragment>
-              ) : (
-                <Fragment key={row.key}>
-                  <dt className="text-muted-foreground text-xs leading-relaxed break-words sm:text-sm">{row.label}</dt>
-                  <dd className="text-foreground text-sm leading-relaxed break-words whitespace-pre-wrap">
-                    {row.value}
-                  </dd>
-                </Fragment>
-              ),
-            )}
-          </dl>
+          {rows.length > 0 && (
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
+              {rows.map((row) =>
+                row.field ? (
+                  <Fragment key={row.key}>
+                    <dt className="text-muted-foreground text-xs leading-relaxed break-words sm:text-sm">
+                      {row.label}
+                    </dt>
+                    <dd className="text-foreground min-w-0 text-sm leading-relaxed">
+                      {renderField(row.field, row.label)}
+                    </dd>
+                  </Fragment>
+                ) : row.blocks ? (
+                  <Fragment key={row.key}>
+                    <dt className="text-muted-foreground text-xs leading-relaxed break-words sm:text-sm">
+                      {row.label}
+                    </dt>
+                    <dd className="text-foreground min-w-0 text-sm leading-relaxed">
+                      <ProposedTextField
+                        variant="richtext"
+                        readOnly
+                        id={`approval-${actionId}-${row.attributeKey}`}
+                        data-testid={`approval-value-${row.attributeKey}`}
+                        type={entityType}
+                        initialContent={row.blocks}
+                        pendingMentionLabel={pendingMentionLabel}
+                        {...mentions}
+                      />
+                    </dd>
+                  </Fragment>
+                ) : (
+                  <Fragment key={row.key}>
+                    <dt className="text-muted-foreground text-xs leading-relaxed break-words sm:text-sm">
+                      {row.label}
+                    </dt>
+                    <dd className="text-foreground text-sm leading-relaxed break-words whitespace-pre-wrap">
+                      {row.value}
+                    </dd>
+                  </Fragment>
+                ),
+              )}
+            </dl>
+          )}
         </div>
       )}
       {failed && (

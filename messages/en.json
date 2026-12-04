@@ -1433,11 +1433,13 @@
         "deny": "Deny",
         "error": "Could not resume this action — please re-ask.",
         "proposal": {
+          "deleteHeading": "{entity} to delete",
           "heading": "Proposed {entity}",
           "new": "new",
           "no": "No",
           "records": "Records",
           "relationship": "Relationship",
+          "replaces": "Replaces",
           "updateHeading": "Proposed changes to {entity}",
           "yes": "Yes"
         },

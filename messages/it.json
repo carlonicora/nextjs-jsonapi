@@ -1433,11 +1433,13 @@
         "deny": "Rifiuta",
         "error": "Impossibile riprendere questa azione: richiedila di nuovo.",
         "proposal": {
+          "deleteHeading": "{entity} da eliminare",
           "heading": "Proposta: {entity}",
           "new": "nuovo",
           "no": "No",
           "records": "Elementi",
           "relationship": "Relazione",
+          "replaces": "Sostituisce",
           "updateHeading": "Modifiche proposte a {entity}",
           "yes": "Sì"
         },
