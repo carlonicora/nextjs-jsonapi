@@ -72,9 +72,7 @@ describe("AssistantThread", () => {
 
   it("scrolls smoothly to a newer message, and not at all when older messages are prepended", () => {
     const middle = buildMessageStub({ role: "user", content: "middle question", position: 2 });
-    const { rerender } = render(
-      <AssistantThread messages={[middle]} sending={false} onSelectFollowUp={vi.fn()} />,
-    );
+    const { rerender } = render(<AssistantThread messages={[middle]} sending={false} onSelectFollowUp={vi.fn()} />);
     scrollIntoView.mockClear();
     scrollTargets.length = 0;
 
