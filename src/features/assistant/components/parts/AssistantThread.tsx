@@ -33,6 +33,13 @@ interface Props {
   renderBesideMessage?: BesideMessageRenderer;
   /** Hides the sources panel and the suggested questions under each reply. */
   hideSources?: boolean;
+  /**
+   * Re-scrolls the newest message into view whenever it changes. A host whose
+   * content below the thread changes height after the messages render (a
+   * composer swapped for a taller card) passes a key for that content, so the
+   * newest message does not end up under it.
+   */
+  scrollKey?: string;
 }
 
 export function AssistantThread({
@@ -47,6 +54,7 @@ export function AssistantThread({
   renderAfterMessage,
   renderBesideMessage,
   hideSources = false,
+  scrollKey,
 }: Props) {
   const t = useTranslations();
   const lastMessageRef = useRef<HTMLDivElement>(null);
@@ -69,7 +77,8 @@ export function AssistantThread({
   // `block: "start"` on purpose: the reader should land on the FIRST line of the
   // newest message, not at the end of the thread. Scrolling to the bottom would
   // drop them at the last line of a long answer and force them to scroll back up.
-  // Keyed on the newest message, so prepending older pages never jumps down.
+  // Keyed on the newest message (and the host's scrollKey), so prepending older
+  // pages never jumps down.
   // The first scroll is instant: it must leave the top of the thread before the
   // older-page observer below starts watching, or opening a thread reads a page.
   const hasScrolledRef = useRef(false);
@@ -79,7 +88,7 @@ export function AssistantThread({
       behavior: hasScrolledRef.current ? "smooth" : "auto",
     });
     if (lastMessageRef.current) hasScrolledRef.current = true;
-  }, [newestId, sending]);
+  }, [newestId, sending, scrollKey]);
 
   // Prepending a page grows the content above the reader: shift the scroll by
   // the added height so the message they were reading stays where it was.
