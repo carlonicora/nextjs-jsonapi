@@ -1,3 +1,9 @@
+## [6.54.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.53.1...v6.54.0) (2026-12-07)
+
+### 🚀 Features
+
+* **assistant:** AssistantThread takes an optional scrollKey and scrolls the newest message into view again when it changes, so a host whose content under the thread grows after the first scroll (a composer replaced by a taller card) no longer leaves the newest message hidden under it ([3cfe2a6](https://github.com/carlonicora/nextjs-jsonapi/commit/3cfe2a691f4c3d5ea2bf26c9d9943822db1a43c2))
+
 ## [6.53.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.53.0...v6.53.1) (2026-12-04)
 
 ### 🐛 Bug Fixes
