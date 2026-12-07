@@ -1,3 +1,9 @@
+## [6.55.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.54.0...v6.55.0) (2026-12-07)
+
+### 🚀 Features
+
+* **forms:** FormTime picks a time of day as "HH:mm" in a popover of hour and minute selects (5-minute steps, 24 or 12-hour by locale), shows "Aggiungi ora" while empty, clears to empty, and keeps a stored minute that is not on a 5-minute step instead of rounding it ([1e3e766](https://github.com/carlonicora/nextjs-jsonapi/commit/1e3e7667d83a15e081da35d06baed14b3672ed5a))
+
 ## [6.54.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.53.1...v6.54.0) (2026-12-07)
 
 ### 🚀 Features
