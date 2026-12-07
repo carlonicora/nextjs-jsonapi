@@ -1080,6 +1080,7 @@
     "actions": {
       "submitting": "Submitting..."
     },
+    "add_time": "Add time",
     "association": {
       "description": "Add or remove {type} associations",
       "join": "Join",

@@ -1080,6 +1080,7 @@
     "actions": {
       "submitting": "Invio in corso..."
     },
+    "add_time": "Aggiungi ora",
     "association": {
       "description": "Aggiungi o rimuovi associazioni con {type}",
       "join": "Associa",

@@ -16,6 +16,7 @@ export * from "./FormBlockNote";
 export * from "./FormCheckbox";
 export * from "./FormDate";
 export * from "./FormDateTime";
+export * from "./FormTime";
 export * from "./FormFieldWrapper";
 export * from "./FormInput";
 export * from "./FormLayout";
