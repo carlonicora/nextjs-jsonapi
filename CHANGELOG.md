@@ -1,3 +1,9 @@
+## [6.55.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.55.0...v6.55.1) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* **forms:** an editor sheet cannot be closed while its form is saving (Escape, overlay, close button, Cancel and Discard are ignored until the save ends), so a save still running can no longer write into the next record opened in the same editor ([bec8848](https://github.com/carlonicora/nextjs-jsonapi/commit/bec88489e2745f6f3d90ba49cda44d674fbbdec0))
+
 ## [6.55.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.54.0...v6.55.0) (2026-12-07)
 
 ### 🚀 Features
