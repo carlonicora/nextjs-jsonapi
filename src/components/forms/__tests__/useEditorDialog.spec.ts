@@ -444,4 +444,82 @@ describe("useEditorDialog", () => {
       expect(t.api.open).toBe(true);
     });
   });
+
+  describe("while the form is submitting (BUG-1)", () => {
+    function renderSubmitting(isFormDirty: () => boolean) {
+      return renderHook(
+        ({ isSubmitting }: { isSubmitting: boolean }) => useEditorDialog(isFormDirty, { isSubmitting }),
+        { initialProps: { isSubmitting: false } },
+      );
+    }
+
+    it("handleOpenChange(false) keeps a clean sheet open", () => {
+      const { result, rerender } = renderSubmitting(() => false);
+      act(() => result.current.setOpen(true));
+      rerender({ isSubmitting: true });
+
+      act(() => result.current.handleOpenChange(false));
+
+      expect(result.current.open).toBe(true);
+      expect(result.current.discardDialogProps.open).toBe(false);
+    });
+
+    it("handleOpenChange(false) on a dirty sheet neither closes nor asks to discard", () => {
+      const { result, rerender } = renderSubmitting(() => true);
+      act(() => result.current.setOpen(true));
+      rerender({ isSubmitting: true });
+
+      act(() => result.current.handleOpenChange(false));
+
+      expect(result.current.open).toBe(true);
+      expect(result.current.discardDialogProps.open).toBe(false);
+    });
+
+    it("Escape keeps the sheet open", () => {
+      const { result, rerender } = renderSubmitting(() => false);
+      act(() => result.current.setOpen(true));
+      rerender({ isSubmitting: true });
+
+      act(() => {
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      });
+
+      expect(result.current.open).toBe(true);
+    });
+
+    it("Discard closes only the confirmation, not the sheet", () => {
+      const { result, rerender } = renderSubmitting(() => true);
+      act(() => result.current.setOpen(true));
+      act(() => result.current.handleOpenChange(false));
+      expect(result.current.discardDialogProps.open).toBe(true);
+      rerender({ isSubmitting: true });
+
+      act(() => result.current.discardDialogProps.onDiscard());
+
+      expect(result.current.discardDialogProps.open).toBe(false);
+      expect(result.current.open).toBe(true);
+    });
+
+    it("the raw setOpen(false) still closes (success close from the submit flow)", () => {
+      const { result, rerender } = renderSubmitting(() => false);
+      act(() => result.current.setOpen(true));
+      rerender({ isSubmitting: true });
+
+      act(() => result.current.setOpen(false));
+
+      expect(result.current.open).toBe(false);
+    });
+
+    it("closes normally once submitting is over", () => {
+      const { result, rerender } = renderSubmitting(() => false);
+      act(() => result.current.setOpen(true));
+      rerender({ isSubmitting: true });
+      act(() => result.current.handleOpenChange(false));
+      rerender({ isSubmitting: false });
+
+      act(() => result.current.handleOpenChange(false));
+
+      expect(result.current.open).toBe(false);
+    });
+  });
 });

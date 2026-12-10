@@ -194,7 +194,7 @@ export function EditorSheet<T extends FieldValues>({
 
   const { open, setOpen, handleOpenChange, discardDialogProps } = useEditorDialog(
     isFormDirtyProp ?? defaultIsFormDirty,
-    { dialogOpen, onDialogOpenChange, forceShow },
+    { dialogOpen, onDialogOpenChange, forceShow, isSubmitting: form.formState.isSubmitting },
   );
 
   const hasBeenOpen = useRef(false);

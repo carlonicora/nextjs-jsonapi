@@ -37,6 +37,11 @@ type UseEditorDialogOptions = {
   onDialogOpenChange?: (open: boolean) => void;
   forceShow?: boolean;
   onClose?: () => void;
+  /** While true, every user close (Escape, overlay, X, Cancel, Discard) is
+   *  refused: closing mid-save resets the form while the save keeps running,
+   *  and its late writes land in the next editing session. The raw `setOpen`
+   *  stays unguarded — it is how the submit flow closes on success. */
+  isSubmitting?: boolean;
 };
 
 type UseEditorDialogReturn = {
@@ -69,6 +74,8 @@ export function useEditorDialog(isFormDirty: () => boolean, options?: UseEditorD
   openRef.current = open;
   const showDiscardRef = useRef(showDiscardConfirm);
   showDiscardRef.current = showDiscardConfirm;
+  const isSubmittingRef = useRef(options?.isSubmitting ?? false);
+  isSubmittingRef.current = options?.isSubmitting ?? false;
 
   // Set by the reset cleanup when the route was hidden with the sheet (or its
   // discard confirmation) open; consumed by the reset effect on reveal.
@@ -175,6 +182,7 @@ export function useEditorDialog(isFormDirty: () => boolean, options?: UseEditorD
 
   const handleOpenChange = useCallback(
     (nextOpen: boolean) => {
+      if (!nextOpen && isSubmittingRef.current) return;
       if (!nextOpen && isFormDirty()) {
         setShowDiscardConfirm(true);
         return;
@@ -225,6 +233,7 @@ export function useEditorDialog(isFormDirty: () => boolean, options?: UseEditorD
     onOpenChange: setShowDiscardConfirm,
     onDiscard: () => {
       setShowDiscardConfirm(false);
+      if (isSubmittingRef.current) return;
       setOpen(false);
     },
   };

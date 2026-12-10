@@ -402,4 +402,90 @@ describe("EditorSheet", () => {
       expect(screen.getByTestId("name-input")).toHaveValue("");
     });
   });
+
+  describe("close while submitting (BUG-1)", () => {
+    function deferred() {
+      let resolve!: (v: { id: string }) => void;
+      let reject!: (e: unknown) => void;
+      const promise = new Promise<{ id: string }>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    }
+
+    async function startSave() {
+      const save = deferred();
+      const onSubmit = vi.fn().mockReturnValue(save.promise);
+      const onReset = vi.fn(() => ({ name: "" }));
+      render(<TestEditor onSubmit={onSubmit} onReset={onReset} />);
+      await userEvent.click(screen.getByText("ui.buttons.create"));
+      await userEvent.type(screen.getByTestId("name-input"), "Test Name");
+      await userEvent.click(screen.getByTestId("modal-button-create"));
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(screen.getByTestId("modal-button-create")).toBeDisabled());
+      return { save, onSubmit, onReset };
+    }
+
+    const sheetIsOpen = () => screen.queryByTestId("name-input") !== null;
+    const discardShown = () => screen.queryByText("ui.dialogs.unsaved_changes_discard") !== null;
+
+    it("Escape keeps the sheet open and does not reset", async () => {
+      const { onReset } = await startSave();
+      await userEvent.keyboard("{Escape}");
+      expect(sheetIsOpen()).toBe(true);
+      expect(discardShown()).toBe(false);
+      expect(onReset).not.toHaveBeenCalled();
+    });
+
+    it("the X button keeps the sheet open and does not reset", async () => {
+      const { onReset } = await startSave();
+      await userEvent.click(
+        document.querySelector('[data-slot="sheet-content"] [data-slot="sheet-close"]') as HTMLElement,
+      );
+      expect(sheetIsOpen()).toBe(true);
+      expect(discardShown()).toBe(false);
+      expect(onReset).not.toHaveBeenCalled();
+    });
+
+    it("an overlay click keeps the sheet open and does not reset", async () => {
+      const { onReset } = await startSave();
+      const overlay = document.querySelector('[data-slot="sheet-overlay"]') as HTMLElement;
+      await userEvent.click(overlay);
+      expect(sheetIsOpen()).toBe(true);
+      expect(discardShown()).toBe(false);
+      expect(onReset).not.toHaveBeenCalled();
+    });
+
+    it("Cancel keeps the sheet open and does not reset", async () => {
+      const { onReset } = await startSave();
+      await userEvent.click(screen.getByTestId("modal-button-cancel"));
+      expect(sheetIsOpen()).toBe(true);
+      expect(discardShown()).toBe(false);
+      expect(onReset).not.toHaveBeenCalled();
+    });
+
+    it("a successful save still closes the sheet and resets once", async () => {
+      const { save, onReset } = await startSave();
+      await userEvent.keyboard("{Escape}");
+      await act(async () => save.resolve({ id: "abc" }));
+      await waitFor(() => expect(sheetIsOpen()).toBe(false));
+      expect(onReset).toHaveBeenCalledTimes(1);
+    });
+
+    it("a failed save leaves the sheet open, and it can then be closed", async () => {
+      const { save, onReset } = await startSave();
+      await act(async () => save.reject(new Error("boom")));
+      await waitFor(() => expect(screen.getByTestId("modal-button-create")).not.toBeDisabled());
+      expect(sheetIsOpen()).toBe(true);
+      expect(onReset).not.toHaveBeenCalled();
+
+      // Dirty form: Escape asks to discard, Discard closes.
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(discardShown()).toBe(true));
+      await userEvent.click(screen.getByText("ui.dialogs.unsaved_changes_discard"));
+      await waitFor(() => expect(sheetIsOpen()).toBe(false));
+      expect(onReset).toHaveBeenCalledTimes(1);
+    });
+  });
 });
