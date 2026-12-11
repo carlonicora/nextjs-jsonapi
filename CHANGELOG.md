@@ -1,3 +1,9 @@
+## [6.56.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.55.1...v6.56.0) (2026-12-11)
+
+### 🚀 Features
+
+* **permissions:** checkPermissions follows a scoped path through the record's JSON:API relationships first, then its getters, so "owner|users" works when a getter name differs from the relationship name; a getter that throws or a value that is not a string answers false instead of crashing the page ([5b4039c](https://github.com/carlonicora/nextjs-jsonapi/commit/5b4039ce1f0a4d3fe2d321803639cdef569691a0))
+
 ## [6.55.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.55.0...v6.55.1) (2026-12-10)
 
 ### 🐛 Bug Fixes
