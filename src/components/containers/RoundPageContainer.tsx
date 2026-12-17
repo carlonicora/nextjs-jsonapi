@@ -27,12 +27,13 @@ import {
   useHeaderLeftContent,
   useHeaderLogo,
   useHeaderMobileChildren,
+  useCurrentUserContextOptional,
   useMobileNavigationItems,
 } from "@/contexts";
 import { useUrlRewriter } from "@/hooks";
 import { cn, useIsMobile } from "@/index";
 import { useOptionalSidebar } from "@/shadcnui";
-import { ModuleWithPermissions } from "@/permissions";
+import { Action, ModuleWithPermissions } from "@/permissions";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Fragment, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -236,7 +237,7 @@ export function RoundPageContainer({
       detailsFitsByDefault({
         cardInnerPx: cardRef.current.clientWidth,
         remPx: parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
-        hasRail: layout === "rail" && !!tabs,
+        hasRail: layout === "rail" && !!shownTabs,
         hasCentredColumn: !fullWidth && (!activeFillHeight || activeConstrainWidth),
       })
     )
@@ -305,27 +306,51 @@ export function RoundPageContainer({
   const section = searchParams.get("section");
 
   const rewriteUrl = useUrlRewriter();
+  const userContext = useCurrentUserContextOptional();
+  // A tab with modules (or a key naming a module) is shown only when the user holds its action (Read by
+  // default). Without a current-user provider nothing is dropped.
+  const shownTabs = useMemo(() => {
+    if (!tabs) return undefined;
+    const visible = userContext
+      ? tabs.filter((tab) => {
+          const modules = tab.modules ?? (tab.key?.moduleId ? [tab.key] : undefined);
+          if (!modules) return true;
+          return userContext.hasPermissionToModules({ modules, action: tab.action ?? Action.Read });
+        })
+      : tabs;
+    return visible.length > 0 ? visible : undefined;
+  }, [tabs, userContext]);
 
   const initialValue = tabs
     ? (section && tabs.find((i) => tabValue(i) === section) ? section : null) || tabValue(tabs[0])
     : undefined;
 
   const [activeTab, setActiveTab] = useState(initialValue);
+  // The state may name a tab the user cannot see (dropped ?section=, dropped first tab): fall back to the
+  // requested section if visible, else the first visible tab. Derived, not stored, so the real choice
+  // comes back once the user is known.
+  const resolvedTab = shownTabs?.some((t) => tabValue(t) === activeTab)
+    ? activeTab
+    : shownTabs
+      ? section && shownTabs.some((t) => tabValue(t) === section)
+        ? section
+        : tabValue(shownTabs[0])
+      : undefined;
 
   // Previous ?section, so Back to the bare URL (the section param disappears)
   // returns to the first tab instead of leaving the last one selected.
   const previousSection = useRef(section);
   useEffect(() => {
-    if (tabs && section) {
-      const tab = tabs.find((i) => tabValue(i) === section);
+    if (shownTabs && section) {
+      const tab = shownTabs.find((i) => tabValue(i) === section);
       if (tab) {
         setActiveTab(section);
       }
-    } else if (tabs && !section && previousSection.current) {
-      setActiveTab(tabValue(tabs[0]));
+    } else if (shownTabs && !section && previousSection.current) {
+      setActiveTab(tabValue(shownTabs[0]));
     }
     previousSection.current = section;
-  }, [section, tabs]);
+  }, [section, shownTabs]);
 
   const handleTabChange = useCallback(
     (key: string) => {
@@ -344,16 +369,16 @@ export function RoundPageContainer({
     [module, id, rewriteUrl, onSectionChange],
   );
 
-  const activeTabDefinition = tabs?.find((t) => tabValue(t) === activeTab);
+  const activeTabDefinition = shownTabs?.find((t) => tabValue(t) === resolvedTab);
   const activeFillHeight = activeTabDefinition?.fillHeight === true;
   const activeConstrainWidth = activeTabDefinition?.constrainWidth === true;
 
   // Rail partition — only consumed by `layout="rail"` but cheap to compute.
-  const { ungrouped, groups } = useMemo(() => partitionTabs(tabs ?? []), [tabs]);
+  const { ungrouped, groups } = useMemo(() => partitionTabs(shownTabs ?? []), [shownTabs]);
 
   const tabItems = useMemo(
-    () => Object.fromEntries((tabs ?? []).map((tab) => [tabValue(tab), tab.contentLabel ?? tab.label])),
-    [tabs],
+    () => Object.fromEntries((shownTabs ?? []).map((tab) => [tabValue(tab), tab.contentLabel ?? tab.label])),
+    [shownTabs],
   );
 
   const isReady = mounted;
@@ -371,7 +396,7 @@ export function RoundPageContainer({
   const innerClip = mobileFlow ? `` : clip;
   const innerScrollY = mobileFlow ? `` : scrollY;
   // A single section needs no picker.
-  const showMobileSectionPicker = (tabs?.length ?? 0) > 1;
+  const showMobileSectionPicker = (shownTabs?.length ?? 0) > 1;
 
   if (!isReady) {
     return (
@@ -473,12 +498,12 @@ export function RoundPageContainer({
               />
             )}
             <div className={cn(`flex w-full`, isFixed && !mobileFlow && `h-full`, innerClip)}>
-              {layout === "rail" && tabs ? (
+              {layout === "rail" && shownTabs ? (
                 // Rail layout: the vertical-tab navigation is a flush-left
                 // sidebar of the card and the content fills the full remaining
                 // width (like `fullWidth`) — NOT the centred max-w-6xl column.
                 <Tabs
-                  value={activeTab}
+                  value={resolvedTab}
                   onValueChange={handleTabChange}
                   // Horizontal orientation (NOT vertical): shadcn Tabs style their
                   // list/triggers off the ancestor `group/tabs` data-orientation, so a
@@ -552,7 +577,7 @@ export function RoundPageContainer({
                     >
                       <Select
                         items={tabItems}
-                        value={activeTab}
+                        value={resolvedTab}
                         onValueChange={(value) => {
                           if (value) handleTabChange(value);
                         }}
@@ -596,7 +621,7 @@ export function RoundPageContainer({
                         )}
                       >
                         {header}
-                        {tabs.map((tab) => (
+                        {shownTabs.map((tab) => (
                           <TabsContent
                             key={tabValue(tab)}
                             value={tabValue(tab)}
@@ -627,10 +652,10 @@ export function RoundPageContainer({
                     )}
                   >
                     {header}
-                    {tabs ? (
+                    {shownTabs ? (
                       <>
                         <Tabs
-                          value={activeTab}
+                          value={resolvedTab}
                           className={cn(`w-full`, activeFillHeight && `flex flex-1 min-h-0 flex-col`)}
                           onValueChange={handleTabChange}
                         >
@@ -638,7 +663,7 @@ export function RoundPageContainer({
                             <div className={cn("p-0", !showMobileSectionPicker && "hidden")}>
                               <Select
                                 items={tabItems}
-                                value={activeTab}
+                                value={resolvedTab}
                                 onValueChange={(value) => {
                                   if (value) handleTabChange(value);
                                 }}
@@ -647,7 +672,7 @@ export function RoundPageContainer({
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {tabs.map((tab) => (
+                                  {shownTabs.map((tab) => (
                                     <SelectItem key={tabValue(tab)} value={tabValue(tab)}>
                                       {tab.contentLabel ?? tab.label}
                                     </SelectItem>
@@ -658,7 +683,7 @@ export function RoundPageContainer({
                           ) : (
                             <div className="p-4">
                               <TabsList data-help="page.tabs">
-                                {tabs.map((tab) => (
+                                {shownTabs.map((tab) => (
                                   <TabsTrigger key={tabValue(tab)} value={tabValue(tab)} className="px-4">
                                     {tab.contentLabel ?? tab.label}
                                   </TabsTrigger>
@@ -673,7 +698,7 @@ export function RoundPageContainer({
                               activeFillHeight ? `flex-1 min-h-0` : innerScrollY,
                             )}
                           >
-                            {tabs.map((tab) => (
+                            {shownTabs.map((tab) => (
                               <TabsContent
                                 key={tabValue(tab)}
                                 value={tabValue(tab)}

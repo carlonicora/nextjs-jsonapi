@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContentListTable } from "../ContentListTable";
 
@@ -10,7 +11,17 @@ import { ContentListTable } from "../ContentListTable";
 // `mockColumns.expandToggle` switches the mocked name cell to a button that
 // toggles row expansion (the `renderExpandedRow` suite), plus a second column so
 // the detail row's colSpan is checked against more than one column.
-const mockColumns = vi.hoisted(() => ({ expandToggle: false }));
+// `mockColumns.statefulCell` switches the name cell to a component that seeds its
+// state once from the row (like `AccountCrmStatusSelect`), for the row identity suite.
+const mockColumns = vi.hoisted(() => ({ expandToggle: false, statefulCell: false }));
+
+// Built through vi.hoisted: the vi.mock factory below is hoisted above every module-scope binding.
+const { StatefulCell } = vi.hoisted(() => ({
+  StatefulCell: function StatefulCell({ initial }: { initial: string }) {
+    const [value] = useState(initial);
+    return <span data-testid="stateful-cell">{value}</span>;
+  },
+}));
 
 vi.mock("../../../hooks", async () => {
   const actual = await vi.importActual("../../../hooks");
@@ -18,29 +29,38 @@ vi.mock("../../../hooks", async () => {
     ...actual,
     useTableGenerator: vi.fn((_type: any, params: any) => ({
       data: params.data.map((item: any) => ({ ...item, jsonApiData: item })),
-      columns: mockColumns.expandToggle
+      columns: mockColumns.statefulCell
         ? [
             {
               id: "name",
               header: "Name",
               accessorKey: "name",
-              cell: ({ row }: any) => <button onClick={row.getToggleExpandedHandler()}>{row.original.name}</button>,
-            },
-            {
-              id: "id",
-              header: "Id",
-              accessorKey: "id",
-              cell: ({ row }: any) => row.original.id,
+              cell: ({ row }: any) => <StatefulCell initial={row.original.name} />,
             },
           ]
-        : [
-            {
-              id: "name",
-              header: "Name",
-              accessorKey: "name",
-              cell: ({ row }: any) => row.original.name,
-            },
-          ],
+        : mockColumns.expandToggle
+          ? [
+              {
+                id: "name",
+                header: "Name",
+                accessorKey: "name",
+                cell: ({ row }: any) => <button onClick={row.getToggleExpandedHandler()}>{row.original.name}</button>,
+              },
+              {
+                id: "id",
+                header: "Id",
+                accessorKey: "id",
+                cell: ({ row }: any) => row.original.id,
+              },
+            ]
+          : [
+              {
+                id: "name",
+                header: "Name",
+                accessorKey: "name",
+                cell: ({ row }: any) => row.original.name,
+              },
+            ],
     })),
   };
 });
@@ -181,5 +201,69 @@ describe("ContentListTable renderExpandedRow", () => {
     const dataRow = screen.getByRole("button", { name: "Row one" }).closest("tr")!;
     expect(dataRow.nextElementSibling).toBe(detailRow);
     expect(dataRow.previousElementSibling).toHaveTextContent("Row one");
+  });
+});
+
+describe("ContentListTable row identity", () => {
+  beforeEach(() => {
+    mockColumns.statefulCell = true;
+  });
+
+  afterEach(() => {
+    mockColumns.statefulCell = false;
+  });
+
+  it("keeps a row's component state with its record when the rows reorder, without renderExpandedRow", () => {
+    const { rerender } = render(
+      <ContentListTable
+        data={{
+          ...baseData,
+          data: [
+            { id: "a", name: "Row A" },
+            { id: "b", name: "Row B" },
+          ],
+        }}
+        fields={["name"]}
+        tableGeneratorType={mockModule}
+      />,
+    );
+    rerender(
+      <ContentListTable
+        data={{
+          ...baseData,
+          data: [
+            { id: "b", name: "Row B" },
+            { id: "a", name: "Row A" },
+          ],
+        }}
+        fields={["name"]}
+        tableGeneratorType={mockModule}
+      />,
+    );
+    expect(screen.getAllByTestId("stateful-cell").map((c) => c.textContent)).toEqual(["Row B", "Row A"]);
+  });
+
+  it("drops a removed record's state instead of handing it to the next row", () => {
+    const { rerender } = render(
+      <ContentListTable
+        data={{
+          ...baseData,
+          data: [
+            { id: "a", name: "Row A" },
+            { id: "b", name: "Row B" },
+          ],
+        }}
+        fields={["name"]}
+        tableGeneratorType={mockModule}
+      />,
+    );
+    rerender(
+      <ContentListTable
+        data={{ ...baseData, data: [{ id: "b", name: "Row B" }] }}
+        fields={["name"]}
+        tableGeneratorType={mockModule}
+      />,
+    );
+    expect(screen.getAllByTestId("stateful-cell").map((c) => c.textContent)).toEqual(["Row B"]);
   });
 });

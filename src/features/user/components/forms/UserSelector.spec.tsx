@@ -70,6 +70,8 @@ describe("UserSelector", () => {
     expect(sameNamed).toHaveLength(2);
     await userEvent.click(sameNamed[1]);
     expect(formRef.getValues("user")).toEqual({ id: "u2", name: "Mario Rossi", avatar: "a2" });
+    // A pick is the user's change: closing the editor must ask before discarding it.
+    expect(formRef.getFieldState("user").isDirty).toBe(true);
   });
 
   it("still filters the list when the user types", async () => {

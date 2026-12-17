@@ -7,6 +7,7 @@ import {
   getCoreRowModel,
   getExpandedRowModel,
   getSortedRowModel,
+  Row,
   SortingState,
   TableState,
   useReactTable,
@@ -218,10 +219,11 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
     // settles: a render loop that starves other updates (the current user never
     // committed, leaving the sidebar empty).
     autoResetPageIndex: false,
+    // Key rows by record id so a row's state and expansion stay with its record when rows reorder or are removed.
+    getRowId: (row: TableContent<any>, index: number, parent?: Row<TableContent<any>>) =>
+      row.jsonApiData?.id ?? (parent ? `${parent.id}.${index}` : String(index)),
     ...(props.renderExpandedRow && {
       getExpandedRowModel: getExpandedRowModel(),
-      // Key rows by record id so an expansion stays with its record when a search or filter reorders the rows.
-      getRowId: (row: TableContent<any>, index: number) => row.jsonApiData?.id ?? String(index),
       getRowCanExpand: () => true,
       onExpandedChange: setExpanded,
     }),

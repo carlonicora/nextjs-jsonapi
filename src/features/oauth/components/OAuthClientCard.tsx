@@ -51,6 +51,8 @@ export function OAuthClientCard({ client, onClick, onEdit, onDelete }: OAuthClie
     <Card
       className={`cursor-pointer transition-colors hover:bg-accent/50 ${!client.isActive ? "opacity-60" : ""}`}
       onClick={onClick}
+      data-testid="oauth-client-card"
+      data-client-id={client.clientId}
     >
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between">
@@ -64,7 +66,7 @@ export function OAuthClientCard({ client, onClick, onEdit, onDelete }: OAuthClie
             </Badge>
             {(onEdit || onDelete) && (
               <DropdownMenu>
-                <DropdownMenuTrigger onClick={(e) => e.stopPropagation()}>
+                <DropdownMenuTrigger onClick={(e) => e.stopPropagation()} data-testid="oauth-client-card-menu">
                   <Button render={<div />} nativeButton={false} variant="ghost" size="icon" className="h-8 w-8">
                     <MoreVertical className="h-4 w-4" />
                   </Button>
@@ -72,6 +74,7 @@ export function OAuthClientCard({ client, onClick, onEdit, onDelete }: OAuthClie
                 <DropdownMenuContent align="end">
                   {onEdit && (
                     <DropdownMenuItem
+                      data-testid="oauth-client-card-edit"
                       onClick={(e) => {
                         e.stopPropagation();
                         onEdit();

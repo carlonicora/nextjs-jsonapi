@@ -73,12 +73,12 @@ export function UserSelector({ id, form, label, placeholder, onChange, isRequire
   const setUser = (user?: UserInterface) => {
     if (onChange) onChange(user);
     if (!user) {
-      form.setValue(id, undefined);
+      form.setValue(id, undefined, { shouldDirty: true });
       setOpen(false);
       return;
     }
 
-    form.setValue(id, { id: user.id, name: user.name, avatar: user.avatar });
+    form.setValue(id, { id: user.id, name: user.name, avatar: user.avatar }, { shouldDirty: true });
     setOpen(false);
 
     setTimeout(() => {
