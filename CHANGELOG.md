@@ -1,3 +1,9 @@
+## [6.57.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.56.0...v6.57.0) (2026-12-17)
+
+### 🚀 Features
+
+* **containers:** RoundPageContainer hides a tab when the user lacks its modules (Read, or the tab's action) and opens the requested or first visible tab instead; ContentListTable keys every row by its record id, so a row's state stays with its record when rows reorder; picking or clearing a user in UserSelector marks the form changed; the OAuth client card carries test ids ([2e51994](https://github.com/carlonicora/nextjs-jsonapi/commit/2e519946c6bae27fd81d25f00f6a760bf4f46e47))
+
 ## [6.56.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.55.1...v6.56.0) (2026-12-11)
 
 ### 🚀 Features
