@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { PermissionMapping } from "./data/PermissionMapping";
 import { ModulePaths } from "./data/ModulePaths";
 import { RbacMatrixModel } from "./data/RbacMatrixModel";
@@ -8,7 +8,7 @@ export const PermissionMappingModule = (factory: ModuleFactory) =>
     pageUrl: "/rbac/permission-mappings",
     name: "rbac/permission-mappings",
     model: PermissionMapping,
-    moduleId: "f3aef019-c75f-4ca8-a9b5-a7495d901fc8",
+    moduleId: CoreModuleId.Role,
   });
 
 export const ModulePathsModule = (factory: ModuleFactory) =>
@@ -16,7 +16,7 @@ export const ModulePathsModule = (factory: ModuleFactory) =>
     pageUrl: "/rbac/module-paths",
     name: "rbac/module-paths",
     model: ModulePaths,
-    moduleId: "f4fb3f01-a947-4c2e-89c8-354a518cdb13",
+    moduleId: CoreModuleId.Role,
   });
 
 /**
@@ -29,4 +29,5 @@ export const RbacMatrixModule = (factory: ModuleFactory) =>
   factory({
     name: "_dev/rbac/matrix",
     model: RbacMatrixModel,
+    moduleId: CoreModuleId.Role,
   });

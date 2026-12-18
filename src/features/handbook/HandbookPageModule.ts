@@ -1,11 +1,11 @@
 import { BookOpenIcon } from "lucide-react";
 import { createJsonApiInclusion } from "../../core";
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { HandbookPage } from "./data/HandbookPage";
 
 export const HandbookPageModule = (factory: ModuleFactory) =>
   factory({
-    moduleId: "b1f1c2d6-6a0e-4e93-9b6d-3f5f4a2c81e7",
+    moduleId: CoreModuleId.Handbook,
     pageUrl: "/administration/handbook",
     name: "handbookpages",
     model: HandbookPage,

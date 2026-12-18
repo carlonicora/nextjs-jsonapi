@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { ReferralStats } from "./data/ReferralStats";
 
 export const ReferralStatsModule = (factory: ModuleFactory) =>
@@ -6,4 +6,5 @@ export const ReferralStatsModule = (factory: ModuleFactory) =>
     name: "referral-stats",
     pageUrl: "/referral-stats",
     model: ReferralStats,
+    moduleId: CoreModuleId.Referral,
   });

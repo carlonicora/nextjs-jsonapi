@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { PendingRegistration } from "./data/pending-registration";
 
 export const PendingRegistrationModule = (factory: ModuleFactory) =>
@@ -6,4 +6,5 @@ export const PendingRegistrationModule = (factory: ModuleFactory) =>
     name: "pending-registrations",
     pageUrl: "/auth/consent",
     model: PendingRegistration,
+    moduleId: CoreModuleId.Auth,
   });

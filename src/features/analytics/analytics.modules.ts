@@ -1,5 +1,5 @@
 import { ChartNoAxesCombinedIcon } from "lucide-react";
-import { ModuleFactory, ModuleWithPermissions } from "../../permissions";
+import { CoreModuleId, ModuleFactory, ModuleWithPermissions } from "../../permissions";
 import { AnalyticsBreakdown } from "./data/analytics-breakdown";
 import { AnalyticsEvent } from "./data/analytics-event";
 import { AnalyticsPageView } from "./data/analytics-page-view";
@@ -25,26 +25,35 @@ export const analyticsModules = (factory: ModuleFactory) =>
     // Never put words ad/tracking blocklists match in this path (analytics, event,
     // track, collect, beacon, pageview, stats, metrics, telemetry): EasyPrivacy's
     // "/analytics/event" rule silently dropped every page view from uBlock Origin users.
-    AnalyticsEvent: factory({ name: "wayfinding", model: AnalyticsEvent }),
+    AnalyticsEvent: factory({ name: "wayfinding", model: AnalyticsEvent, moduleId: CoreModuleId.Analytics }),
     AnalyticsSummary: factory({
       name: "analytics/administration/summary",
       model: AnalyticsSummary,
+      moduleId: CoreModuleId.Analytics,
       icon: ChartNoAxesCombinedIcon,
     }),
     AnalyticsTimeline: factory({
       name: "analytics/administration/timeline",
       model: AnalyticsTimeline,
+      moduleId: CoreModuleId.Analytics,
       icon: ChartNoAxesCombinedIcon,
     }),
     AnalyticsBreakdown: factory({
       name: "analytics/administration/breakdown",
       model: AnalyticsBreakdown,
+      moduleId: CoreModuleId.Analytics,
       icon: ChartNoAxesCombinedIcon,
     }),
     AnalyticsSession: factory({
       name: "analytics/administration/sessions",
       model: AnalyticsSession,
+      moduleId: CoreModuleId.Analytics,
       icon: ChartNoAxesCombinedIcon,
     }),
-    AnalyticsPageView: factory({ name: "pageviews", model: AnalyticsPageView, icon: ChartNoAxesCombinedIcon }),
+    AnalyticsPageView: factory({
+      name: "pageviews",
+      model: AnalyticsPageView,
+      moduleId: CoreModuleId.Analytics,
+      icon: ChartNoAxesCombinedIcon,
+    }),
   }) satisfies Record<string, ModuleWithPermissions>;

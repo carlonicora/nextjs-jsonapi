@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { PasskeyAuthenticationOptions } from "./data/passkey-authentication-options";
 
 export const PasskeyAuthenticationOptionsModule = (factory: ModuleFactory) =>
@@ -6,4 +6,5 @@ export const PasskeyAuthenticationOptionsModule = (factory: ModuleFactory) =>
     name: "passkey-authentication-options",
     pageUrl: "/passkeys",
     model: PasskeyAuthenticationOptions,
+    moduleId: CoreModuleId.User,
   });

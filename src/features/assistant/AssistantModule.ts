@@ -1,6 +1,6 @@
 import { BotIcon } from "lucide-react";
 import { createJsonApiInclusion } from "../../core";
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { Assistant } from "./data/Assistant";
 
 export const AssistantModule = (factory: ModuleFactory) =>
@@ -8,7 +8,7 @@ export const AssistantModule = (factory: ModuleFactory) =>
     pageUrl: "/assistants",
     name: "assistants",
     model: Assistant,
-    moduleId: "2b39fd68-6a41-4f73-a2d0-4c8e8e3f9a42",
+    moduleId: CoreModuleId.Assistant,
     icon: BotIcon,
     identifier: ["title"],
     inclusions: {

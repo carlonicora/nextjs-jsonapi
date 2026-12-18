@@ -1,6 +1,6 @@
 import { MessageSquareIcon } from "lucide-react";
 import { createJsonApiInclusion } from "../../core";
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { AssistantMessage } from "./data/AssistantMessage";
 
 export const AssistantMessageModule = (factory: ModuleFactory) =>
@@ -8,7 +8,7 @@ export const AssistantMessageModule = (factory: ModuleFactory) =>
     pageUrl: "/assistant-messages",
     name: "assistant-messages",
     model: AssistantMessage,
-    moduleId: "5b2e10e4-3a01-4a59-9f0f-3c4a6c6a8e11",
+    moduleId: CoreModuleId.Assistant,
     icon: MessageSquareIcon,
     inclusions: {
       lists: {

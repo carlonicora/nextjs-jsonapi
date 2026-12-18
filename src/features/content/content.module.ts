@@ -1,5 +1,5 @@
 import { createJsonApiInclusion } from "../../core";
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { Content } from ".";
 
 export const ContentModule = (factory: ModuleFactory) =>
@@ -7,6 +7,7 @@ export const ContentModule = (factory: ModuleFactory) =>
     pageUrl: "/contents",
     name: "contents",
     model: Content,
+    moduleId: CoreModuleId.Content,
     inclusions: {
       lists: {
         fields: [

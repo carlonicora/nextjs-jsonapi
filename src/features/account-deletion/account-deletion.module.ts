@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { AccountDeletion } from "./data/account-deletion";
 
 /**
@@ -10,4 +10,5 @@ export const AccountDeletionModule = (factory: ModuleFactory) =>
     name: "account-deletions",
     pageUrl: "/account-deletions",
     model: AccountDeletion,
+    moduleId: CoreModuleId.Auth,
   });

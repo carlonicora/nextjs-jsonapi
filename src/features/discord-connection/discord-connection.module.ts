@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { DiscordConnectConfirmation } from "./data/discord-connect-confirmation";
 import { DiscordConnectIntent } from "./data/discord-connect-intent";
 import { DiscordConnection } from "./data/discord-connection";
@@ -9,6 +9,7 @@ export const DiscordConnectionModule = (factory: ModuleFactory) =>
     name: "discord-connections",
     pageUrl: "/settings",
     model: DiscordConnection,
+    moduleId: CoreModuleId.Auth,
   });
 
 // Bootstrapper key: `DiscordConnectIntent: DiscordConnectIntentModule(moduleFactory)`.
@@ -17,6 +18,7 @@ export const DiscordConnectIntentModule = (factory: ModuleFactory) =>
     name: "discord-connect-intents",
     pageUrl: "/settings",
     model: DiscordConnectIntent,
+    moduleId: CoreModuleId.Auth,
   });
 
 // Bootstrapper key: `DiscordConnectConfirmation: DiscordConnectConfirmationModule(moduleFactory)`.
@@ -25,4 +27,5 @@ export const DiscordConnectConfirmationModule = (factory: ModuleFactory) =>
     name: "discord-connect-confirmations",
     pageUrl: "/settings",
     model: DiscordConnectConfirmation,
+    moduleId: CoreModuleId.Auth,
   });

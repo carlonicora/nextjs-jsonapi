@@ -1,6 +1,6 @@
 import { MessagesSquareIcon } from "lucide-react";
 import { createJsonApiInclusion } from "../../core";
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { HandbookThread } from "./data/HandbookThread";
 
 /**
@@ -16,7 +16,7 @@ import { HandbookThread } from "./data/HandbookThread";
  */
 export const HandbookThreadModule = (factory: ModuleFactory) =>
   factory({
-    moduleId: "aea692c4-7163-49bd-9ddc-1052cc06fa14",
+    moduleId: CoreModuleId.Handbook,
     name: "handbookthreads",
     model: HandbookThread,
     icon: MessagesSquareIcon,

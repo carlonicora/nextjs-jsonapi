@@ -1,6 +1,6 @@
 import { LibraryIcon } from "lucide-react";
 import { createJsonApiInclusion } from "../../core";
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { HandbookSection } from "./data/HandbookSection";
 
 /**
@@ -10,7 +10,7 @@ import { HandbookSection } from "./data/HandbookSection";
  */
 export const HandbookSectionModule = (factory: ModuleFactory) =>
   factory({
-    moduleId: "6b0a2f74-1c53-4a0e-9c1d-2e7b4a9d6f30",
+    moduleId: CoreModuleId.Handbook,
     name: "handbooksections",
     model: HandbookSection,
     icon: LibraryIcon,

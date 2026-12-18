@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { TotpSetup } from "./data/totp-setup";
 
 export const TotpSetupModule = (factory: ModuleFactory) =>
@@ -6,4 +6,5 @@ export const TotpSetupModule = (factory: ModuleFactory) =>
     name: "totp-setup",
     pageUrl: "/totp-setup",
     model: TotpSetup,
+    moduleId: CoreModuleId.User,
   });

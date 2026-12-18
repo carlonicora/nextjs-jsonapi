@@ -1,5 +1,5 @@
 import { PlugZapIcon } from "lucide-react";
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { AiConnection } from "./data";
 
 export const AiConnectionModule = (factory: ModuleFactory) =>
@@ -11,6 +11,6 @@ export const AiConnectionModule = (factory: ModuleFactory) =>
     // rewrites the URL to a 404 on the first tab change.
     pageUrl: "/administration/ai-connections",
     model: AiConnection,
-    moduleId: "7d3f2b8a-91c4-4e6d-a5f0-2c9b8e4d1a37",
+    moduleId: CoreModuleId.AiConnection,
     icon: PlugZapIcon,
   });

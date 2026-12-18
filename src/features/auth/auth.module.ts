@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { Auth } from ".";
 
 export const AuthModule = (factory: ModuleFactory) =>
@@ -6,4 +6,5 @@ export const AuthModule = (factory: ModuleFactory) =>
     pageUrl: "/auth",
     name: "auth",
     model: Auth,
+    moduleId: CoreModuleId.Auth,
   });

@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { OAuthClient } from "./data/oauth";
 
 export const OAuthModule = (factory: ModuleFactory) =>
@@ -6,4 +6,5 @@ export const OAuthModule = (factory: ModuleFactory) =>
     pageUrl: "/oauth",
     name: "oauth-clients",
     model: OAuthClient,
+    moduleId: CoreModuleId.OAuthClient,
   });

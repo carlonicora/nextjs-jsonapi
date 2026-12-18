@@ -1,5 +1,5 @@
 import { CoinsIcon } from "lucide-react";
-import { ModuleFactory, ModuleWithPermissions } from "../../permissions";
+import { CoreModuleId, ModuleFactory, ModuleWithPermissions } from "../../permissions";
 import { TokenUsageAdminBreakdown } from "./data/tokenusage-admin-breakdown";
 import { TokenUsageAdminSummary } from "./data/tokenusage-admin-summary";
 import { TokenUsageAdminTimeline } from "./data/tokenusage-admin-timeline";
@@ -32,19 +32,34 @@ export const tokenUsageModules = (factory: ModuleFactory) =>
     TokenUsageAdminSummary: factory({
       name: "tokenusages/administration/summary",
       model: TokenUsageAdminSummary,
+      moduleId: CoreModuleId.TokenUsage,
       icon: CoinsIcon,
     }),
     TokenUsageAdminTimeline: factory({
       name: "tokenusages/administration/timeline",
       model: TokenUsageAdminTimeline,
+      moduleId: CoreModuleId.TokenUsage,
       icon: CoinsIcon,
     }),
     TokenUsageAdminBreakdown: factory({
       name: "tokenusages/administration/breakdown",
       model: TokenUsageAdminBreakdown,
+      moduleId: CoreModuleId.TokenUsage,
       icon: CoinsIcon,
     }),
-    TokenUsageReportSummary: factory({ name: "tokenusages/reports/summary", model: TokenUsageReportSummary }),
-    TokenUsageReportTimeline: factory({ name: "tokenusages/reports/timeline", model: TokenUsageReportTimeline }),
-    TokenUsageReportBreakdown: factory({ name: "tokenusages/reports/breakdown", model: TokenUsageReportBreakdown }),
+    TokenUsageReportSummary: factory({
+      name: "tokenusages/reports/summary",
+      model: TokenUsageReportSummary,
+      moduleId: CoreModuleId.TokenUsage,
+    }),
+    TokenUsageReportTimeline: factory({
+      name: "tokenusages/reports/timeline",
+      model: TokenUsageReportTimeline,
+      moduleId: CoreModuleId.TokenUsage,
+    }),
+    TokenUsageReportBreakdown: factory({
+      name: "tokenusages/reports/breakdown",
+      model: TokenUsageReportBreakdown,
+      moduleId: CoreModuleId.TokenUsage,
+    }),
   }) satisfies Record<string, ModuleWithPermissions>;

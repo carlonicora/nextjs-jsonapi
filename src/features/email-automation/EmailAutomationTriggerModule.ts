@@ -1,5 +1,5 @@
 import { ZapIcon } from "lucide-react";
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { EmailAutomationTrigger } from "./data/EmailAutomationTrigger";
 
 export const EmailAutomationTriggerModule = (factory: ModuleFactory) =>
@@ -7,5 +7,6 @@ export const EmailAutomationTriggerModule = (factory: ModuleFactory) =>
     pageUrl: undefined,
     name: "email-automation-triggers",
     model: EmailAutomationTrigger,
+    moduleId: CoreModuleId.EmailAutomation,
     icon: ZapIcon,
   });

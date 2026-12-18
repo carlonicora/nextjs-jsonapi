@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { TwoFactorChallenge } from "./data/two-factor-challenge";
 
 export const TwoFactorChallengeModule = (factory: ModuleFactory) =>
@@ -6,4 +6,5 @@ export const TwoFactorChallengeModule = (factory: ModuleFactory) =>
     name: "two-factor-challenge",
     pageUrl: "/two-factor-challenge",
     model: TwoFactorChallenge,
+    moduleId: CoreModuleId.User,
   });

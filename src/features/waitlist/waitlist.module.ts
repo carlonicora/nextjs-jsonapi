@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { Waitlist } from "./data/Waitlist";
 
 export const WaitlistModule = (factory: ModuleFactory) =>
@@ -6,4 +6,5 @@ export const WaitlistModule = (factory: ModuleFactory) =>
     name: "waitlists",
     pageUrl: "/waitlists",
     model: Waitlist,
+    moduleId: CoreModuleId.Waitlist,
   });

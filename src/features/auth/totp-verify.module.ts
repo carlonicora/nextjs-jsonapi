@@ -1,4 +1,4 @@
-import { ModuleFactory } from "../../permissions";
+import { CoreModuleId, ModuleFactory } from "../../permissions";
 import { TotpVerify } from "./data/totp-verify";
 
 export const TotpVerifyModule = (factory: ModuleFactory) =>
@@ -6,4 +6,5 @@ export const TotpVerifyModule = (factory: ModuleFactory) =>
     name: "totp-verify",
     pageUrl: "/totp-verify",
     model: TotpVerify,
+    moduleId: CoreModuleId.User,
   });
