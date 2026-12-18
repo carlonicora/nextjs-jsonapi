@@ -1,3 +1,4 @@
+import { BILLING_SECTION_MODULE_ID } from "../modules/billing.module";
 import { ModuleFactory } from "../../../permissions";
 import { StripeCouponCode } from "./data/stripe-coupon-code";
 
@@ -11,5 +12,5 @@ export const StripeCouponCodeModule = (factory: ModuleFactory) =>
     // StripeProductModule. A code has no page of its own.
     pageUrl: "/administration/products",
     model: StripeCouponCode,
-    moduleId: "85feb4c7-ff22-416a-b856-8dafcf28ff26",
+    moduleId: BILLING_SECTION_MODULE_ID,
   });

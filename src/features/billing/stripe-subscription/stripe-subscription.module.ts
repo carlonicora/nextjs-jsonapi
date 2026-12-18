@@ -1,3 +1,4 @@
+import { BILLING_SECTION_MODULE_ID } from "../modules/billing.module";
 import { ModuleFactory } from "../../../permissions";
 import { StripeSubscription } from "./data";
 
@@ -6,5 +7,5 @@ export const StripeSubscriptionModule = (factory: ModuleFactory) =>
     name: "stripe-subscriptions",
     pageUrl: "/stripe-subscriptions",
     model: StripeSubscription,
-    moduleId: "5e8797ef-650b-4dd5-ac79-a2e530a6c7ba",
+    moduleId: BILLING_SECTION_MODULE_ID,
   });

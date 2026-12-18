@@ -1,3 +1,4 @@
+import { BILLING_SECTION_MODULE_ID } from "../modules/billing.module";
 import { CreditCardIcon } from "lucide-react";
 import { ModuleFactory } from "../../../permissions";
 import { StripeProduct } from "./data";
@@ -11,6 +12,6 @@ export const StripeProductModule = (factory: ModuleFactory) =>
     // rewrites the URL to a 404 on the first tab change.
     pageUrl: "/administration/products",
     model: StripeProduct,
-    moduleId: "f8c4a1e9-3b2d-4f7a-9e5c-1d8a6b3c9f2e",
+    moduleId: BILLING_SECTION_MODULE_ID,
     icon: CreditCardIcon,
   });

@@ -1,3 +1,4 @@
+import { BILLING_SECTION_MODULE_ID } from "../modules/billing.module";
 import { TicketPercentIcon } from "lucide-react";
 import { ModuleFactory } from "../../../permissions";
 import { StripeCoupon } from "./data/stripe-coupon";
@@ -20,6 +21,6 @@ export const StripeCouponModule = (factory: ModuleFactory) =>
     // use STRIPE_COUPON_DETAIL_PAGE_URL.
     pageUrl: "/administration/products",
     model: StripeCoupon,
-    moduleId: "50bdb0d2-539c-4358-b609-d6beab248bdb",
+    moduleId: BILLING_SECTION_MODULE_ID,
     icon: TicketPercentIcon,
   });

@@ -163,8 +163,7 @@ export const ProductProvider = ({ children, dehydratedProduct, publishChrome = t
 
     response.element = product.name;
 
-    // narr8 note: gate on hasRole ONLY. hasPermissionToModule always returns
-    // false in this app, so gating an editor on it hides the editor outright.
+    // narr8 note: gate on hasRole ONLY.
     if (hasRole(getRoleId().Administrator)) {
       response.functions = [
         <ProductArchiver key="productArchiver" product={product} />,

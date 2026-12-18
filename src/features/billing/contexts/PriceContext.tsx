@@ -192,8 +192,7 @@ export const PriceProvider = ({
 
     response.element = priceLabel(price, fmt);
 
-    // narr8 note: gate on hasRole ONLY. hasPermissionToModule always returns
-    // false in this app, so gating an editor on it hides the editor outright.
+    // narr8 note: gate on hasRole ONLY.
     if (hasRole(getRoleId().Administrator)) {
       response.functions = [
         <PriceArchiver key="priceArchiver" price={price} />,
