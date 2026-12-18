@@ -1,3 +1,9 @@
+## [6.59.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.58.0...v6.59.0) (2026-12-18)
+
+### 🚀 Features
+
+* **permissions:** the library exports CoreModuleId, a copy of the API's section ids, and the assistant, AI connection, chunk, email automation, audit log, email blast, handbook, push, RBAC, content, token usage, referral, waitlist, OAuth, analytics, auth, two-factor, passkey, Discord and account deletion modules use the id of the API section that guards their routes; the OAuth settings tab now also needs Read on the OAuthClient section ([5079a4c](https://github.com/carlonicora/nextjs-jsonapi/commit/5079a4c664244cb0652030898c26c6c9861f010b))
+
 ## [6.58.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.57.0...v6.58.0) (2026-12-18)
 
 ### 🚀 Features
