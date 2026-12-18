@@ -1,3 +1,9 @@
+## [6.58.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.57.0...v6.58.0) (2026-12-18)
+
+### 🚀 Features
+
+* **billing:** the Billing module and the eleven Stripe modules use the API's Billing section id 8db0b573-9ba3-48c9-8a2d-6f093d339048, exported as BILLING_SECTION_MODULE_ID, so the Billing settings tab, the admin Products tab and the product page's Prices tab follow the API's grants instead of ids no app seeds ([04f4400](https://github.com/carlonicora/nextjs-jsonapi/commit/04f4400d86bc646969fc608516ab18fb18332e61))
+
 ## [6.57.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.56.0...v6.57.0) (2026-12-17)
 
 ### 🚀 Features
