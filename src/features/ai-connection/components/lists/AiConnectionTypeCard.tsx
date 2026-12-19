@@ -35,6 +35,7 @@ function toInput(connection: AiConnectionInterface, overrides: Partial<AiConnect
     instance: connection.instance,
     apiVersion: connection.apiVersion,
     allowFallbacks: connection.allowFallbacks,
+    omitTemperature: connection.omitTemperature,
     reasoningEffort: connection.reasoningEffort,
     maxOutputTokens: connection.maxOutputTokens,
     dimensions: connection.dimensions,

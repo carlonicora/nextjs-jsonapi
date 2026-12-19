@@ -35,6 +35,7 @@ export interface AiConnectionInterface extends ApiDataInterface {
   get instance(): string | undefined;
   get apiVersion(): string | undefined;
   get allowFallbacks(): boolean | undefined;
+  get omitTemperature(): boolean | undefined;
   get reasoningEffort(): string | undefined;
   get maxOutputTokens(): number | undefined;
   get dimensions(): number | undefined;
@@ -79,6 +80,7 @@ export type AiConnectionInput = {
   instance?: string;
   apiVersion?: string;
   allowFallbacks?: boolean;
+  omitTemperature?: boolean;
   reasoningEffort?: string;
   maxOutputTokens?: number;
   dimensions?: number;

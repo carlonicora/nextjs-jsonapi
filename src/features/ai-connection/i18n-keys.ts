@@ -39,6 +39,7 @@ export const AI_CONNECTIONS_I18N_KEYS = [
   "ai_connections.admin.fields.apiVersion",
   "ai_connections.admin.fields.googleCredentialsBase64",
   "ai_connections.admin.fields.allowFallbacks",
+  "ai_connections.admin.fields.omitTemperature",
   "ai_connections.admin.fields.reasoningEffort",
   "ai_connections.admin.fields.maxOutputTokens",
   "ai_connections.admin.fields.dimensions",

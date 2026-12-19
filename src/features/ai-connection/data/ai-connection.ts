@@ -13,6 +13,7 @@ export class AiConnection extends AbstractApiData implements AiConnectionInterfa
   private _instance?: string;
   private _apiVersion?: string;
   private _allowFallbacks?: boolean;
+  private _omitTemperature?: boolean;
   private _reasoningEffort?: string;
   private _maxOutputTokens?: number;
   private _dimensions?: number;
@@ -80,6 +81,10 @@ export class AiConnection extends AbstractApiData implements AiConnectionInterfa
 
   get allowFallbacks(): boolean | undefined {
     return this._allowFallbacks;
+  }
+
+  get omitTemperature(): boolean | undefined {
+    return this._omitTemperature;
   }
 
   get reasoningEffort(): string | undefined {
@@ -194,6 +199,7 @@ export class AiConnection extends AbstractApiData implements AiConnectionInterfa
     this._instance = attributes.instance;
     this._apiVersion = attributes.apiVersion;
     this._allowFallbacks = attributes.allowFallbacks;
+    this._omitTemperature = attributes.omitTemperature;
     this._reasoningEffort = attributes.reasoningEffort;
     this._maxOutputTokens = attributes.maxOutputTokens;
     this._dimensions = attributes.dimensions;
@@ -250,6 +256,7 @@ export class AiConnection extends AbstractApiData implements AiConnectionInterfa
         "instance",
         "apiVersion",
         "allowFallbacks",
+        "omitTemperature",
         "reasoningEffort",
         "maxOutputTokens",
         "dimensions",

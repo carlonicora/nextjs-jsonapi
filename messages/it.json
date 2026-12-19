@@ -72,6 +72,7 @@
       },
       "fields": {
         "allowFallbacks": "Consenti fallback tra provider",
+        "omitTemperature": "Non inviare la temperatura",
         "apiKey": "Chiave API",
         "apiVersion": "Versione API",
         "cachedInputCostPer1MTokens": "Costo input in cache per 1M di token",
