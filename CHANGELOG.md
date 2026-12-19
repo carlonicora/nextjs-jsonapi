@@ -1,3 +1,9 @@
+## [6.60.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.59.0...v6.60.0) (2026-12-19)
+
+### 🚀 Features
+
+* **ai-connection:** chat connections show a "Don't send temperature" switch, saved as omitTemperature, for endpoints that refuse a temperature ([00c2353](https://github.com/carlonicora/nextjs-jsonapi/commit/00c23538c77bbbaafbb4d84ab73635e2df6801ac))
+
 ## [6.59.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.58.0...v6.59.0) (2026-12-18)
 
 ### 🚀 Features
