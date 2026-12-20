@@ -1,3 +1,9 @@
+## [6.61.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.60.0...v6.61.0) (2026-12-20)
+
+### 🚀 Features
+
+* **tables:** ContentListTable takes summaryCells and adds a totals row under the last row; DateRangeSelector takes disabledAfter, which blocks days after a date, and triggerTestId, as does CompanyConfigurationEditor; a module's model must now be a model class, so a null or a service class fails to compile, and a module that only carries a page or a permission leaves model out; the Referral module no longer sets its service as the model; useDebounce drops a waiting call when the component unmounts ([9b9f452](https://github.com/carlonicora/nextjs-jsonapi/commit/9b9f452b89080b3cacb560faa9ab1000f59a256d))
+
 ## [6.60.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.59.0...v6.60.0) (2026-12-19)
 
 ### 🚀 Features
