@@ -115,6 +115,16 @@ type ContentListTableProps = {
    * content carries its own typography role (a number its numeric recipe, a note its caption).
    */
   summaryCells?: Record<string, ReactNode>;
+  /**
+   * Summary rows rendered after the `summaryCells` row, in order, whether or not the
+   * table has rows (after the empty-state row when it has none). Each is one
+   * `<TableRow data-testid={testId} className="bg-muted/50">` with one
+   * `<TableCell>` per visible column (key = column id, class = the column's
+   * `meta.className`, content `cells[column.id] ?? null`).
+   * `isDataRow` marks a row that is part of the list's content (a catch-all group such as
+   * "no category"): when one is present the table is not empty, so the empty state is not shown.
+   */
+  summaryRows?: { testId: string; cells: Record<string, ReactNode>; isDataRow?: boolean }[];
 };
 
 type CellRenderer = (context: unknown) => ReactNode;
@@ -471,7 +481,7 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
                   </React.Fragment>
                 ))
               )
-            ) : (
+            ) : props.summaryRows?.some((summaryRow) => summaryRow.isDataRow) ? null : (
               <TableRow>
                 <TableCell colSpan={tableColumns.length} className="h-24 text-center">
                   {props.emptyState ??
@@ -488,6 +498,15 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
                 ))}
               </TableRow>
             ) : null}
+            {props.summaryRows?.map((summaryRow) => (
+              <TableRow key={summaryRow.testId} data-testid={summaryRow.testId} className="bg-muted/50">
+                {table.getVisibleLeafColumns().map((column) => (
+                  <TableCell key={column.id} className={(column.columnDef.meta as ColumnMeta | undefined)?.className}>
+                    {summaryRow.cells[column.id] ?? null}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
           </TableBody>
           {showFooter && (
             <TableFooter>

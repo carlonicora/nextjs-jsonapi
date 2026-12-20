@@ -648,7 +648,8 @@ export function RoundPageContainer({
                     className={cn(
                       `mx-auto max-w-6xl space-y-8`,
                       activeFillHeight && `flex w-full flex-1 min-h-0 flex-col space-y-0`,
-                      fullWidth && `max-w-full w-full p-0 h-full`,
+                      // Full width is edge to edge: the header, the tabs row and the content own their padding.
+                      fullWidth && `max-w-full w-full p-0 h-full space-y-0`,
                     )}
                   >
                     {header}

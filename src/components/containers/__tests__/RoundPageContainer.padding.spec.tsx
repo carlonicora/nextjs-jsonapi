@@ -82,4 +82,33 @@ describe("RoundPageContainer shell padding", () => {
     render(withShared(<RoundPageContainer testId="fixed">content</RoundPageContainer>));
     expect((await screen.findByTestId("fixed")).classList.contains("mb-[var(--app-footer-h,0px)]")).toBe(false);
   });
+
+  it("full width: no gap between the header and the tabs, each part owns its padding", async () => {
+    render(
+      withShared(
+        <RoundPageContainer
+          testId="wide"
+          fullWidth
+          header={<div data-testid="wide-header">header</div>}
+          tabs={[{ label: "One", sectionKey: "one", content: <div>one</div> }]}
+        />,
+      ),
+    );
+    const column = (await screen.findByTestId("wide-header")).parentElement!;
+    expect(column.classList.contains("space-y-8")).toBe(false);
+  });
+
+  it("not full width: header and tabs keep their spacing", async () => {
+    render(
+      withShared(
+        <RoundPageContainer
+          testId="narrow"
+          header={<div data-testid="narrow-header">header</div>}
+          tabs={[{ label: "One", sectionKey: "one", content: <div>one</div> }]}
+        />,
+      ),
+    );
+    const column = (await screen.findByTestId("narrow-header")).parentElement!;
+    expect(column.classList.contains("space-y-8")).toBe(true);
+  });
 });

@@ -211,6 +211,113 @@ describe("ContentListTable", () => {
     });
   });
 
+  describe("summaryRows", () => {
+    // The mocked table generator yields two columns, ids "id" and "title".
+    const summaryRows = [
+      { testId: "a", cells: { id: "A" } },
+      { testId: "b", cells: { id: "B" } },
+    ];
+
+    it("renders each summary row after the rows, in order, one cell per visible column", () => {
+      const dataRetriever = createMockDataRetriever({
+        data: [
+          { id: "1", title: "Article 1" },
+          { id: "2", title: "Article 2" },
+        ],
+      });
+
+      render(
+        <ContentListTable
+          data={dataRetriever}
+          tableGeneratorType={mockModule as any}
+          fields={["id", "title"]}
+          summaryRows={summaryRows}
+        />,
+      );
+
+      const rowA = screen.getByTestId("a");
+      const rowB = screen.getByTestId("b");
+      expect(rowA.compareDocumentPosition(rowB) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const cellsA = rowA.querySelectorAll("td");
+      const cellsB = rowB.querySelectorAll("td");
+      expect(cellsA).toHaveLength(2);
+      expect(cellsB).toHaveLength(2);
+      expect(cellsA[0].textContent).toBe("A");
+      expect(cellsA[1].textContent).toBe("");
+      const bodyRows = Array.from(rowA.parentElement!.querySelectorAll("tr"));
+      expect(bodyRows.indexOf(rowA)).toBe(2);
+      expect(bodyRows[bodyRows.length - 1]).toBe(rowB);
+    });
+
+    it("renders the summaryCells row before the summary rows", () => {
+      const dataRetriever = createMockDataRetriever({ data: [{ id: "1", title: "Article 1" }] });
+
+      render(
+        <ContentListTable
+          data={dataRetriever}
+          tableGeneratorType={mockModule as any}
+          fields={["id", "title"]}
+          summaryCells={{ id: "Totale" }}
+          summaryRows={summaryRows}
+        />,
+      );
+
+      const summaryRow = screen.getByTestId("content-list-table-summary-row");
+      const rowA = screen.getByTestId("a");
+      expect(summaryRow.compareDocumentPosition(rowA) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("renders the summary rows after the empty state when there are no rows", () => {
+      const dataRetriever = createMockDataRetriever({ data: [] });
+
+      render(
+        <ContentListTable
+          data={dataRetriever}
+          tableGeneratorType={mockModule as any}
+          fields={["id", "title"]}
+          summaryRows={summaryRows}
+        />,
+      );
+
+      const emptyText = screen.getByText("ui.empty_states.no_results");
+      const rowA = screen.getByTestId("a");
+      expect(screen.getByTestId("b")).toBeInTheDocument();
+      expect(emptyText.compareDocumentPosition(rowA) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("shows no empty state when a summary row is a data row", () => {
+      const dataRetriever = createMockDataRetriever({ data: [] });
+
+      render(
+        <ContentListTable
+          data={dataRetriever}
+          tableGeneratorType={mockModule as any}
+          fields={["id", "title"]}
+          emptyState={<span data-testid="custom-empty">Nothing here</span>}
+          summaryRows={[{ testId: "a", cells: { id: "A" }, isDataRow: true }, ...summaryRows.slice(1)]}
+        />,
+      );
+
+      expect(screen.queryByTestId("custom-empty")).not.toBeInTheDocument();
+      expect(screen.getByTestId("a")).toBeInTheDocument();
+      expect(screen.getByTestId("b")).toBeInTheDocument();
+      expect(screen.getByRole("table").querySelectorAll("tbody tr")).toHaveLength(2);
+    });
+
+    it("renders no extra row without summaryRows", () => {
+      const dataRetriever = createMockDataRetriever({
+        data: [
+          { id: "1", title: "Article 1" },
+          { id: "2", title: "Article 2" },
+        ],
+      });
+
+      render(<ContentListTable data={dataRetriever} tableGeneratorType={mockModule as any} fields={["id", "title"]} />);
+
+      expect(screen.getByRole("table").querySelectorAll("tbody tr")).toHaveLength(2);
+    });
+  });
+
   describe("search", () => {
     it("should render search component when allowSearch is true and title is set", () => {
       const dataRetriever = createMockDataRetriever({
