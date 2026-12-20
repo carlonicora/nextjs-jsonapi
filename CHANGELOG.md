@@ -1,3 +1,9 @@
+## [6.62.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.61.0...v6.62.0) (2026-12-20)
+
+### 🚀 Features
+
+* **tables:** ContentListTable takes summaryRows, extra rows under the summaryCells row shown whether or not the table has rows, and a summary row marked isDataRow, such as a no-category group, hides the empty state; RoundPageContainer leaves no gap between the header and the tabs on a full-width page ([529b465](https://github.com/carlonicora/nextjs-jsonapi/commit/529b465f8075ad6d9cd7480c6e09f745d4ae2ad5))
+
 ## [6.61.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.60.0...v6.61.0) (2026-12-20)
 
 ### 🚀 Features
