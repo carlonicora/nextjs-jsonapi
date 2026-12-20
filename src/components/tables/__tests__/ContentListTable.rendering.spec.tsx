@@ -137,6 +137,80 @@ describe("ContentListTable", () => {
     });
   });
 
+  describe("summaryCells", () => {
+    // The mocked table generator yields two columns, ids "id" and "title".
+    it("renders one summary row after the rows, one cell per visible column", () => {
+      const dataRetriever = createMockDataRetriever({
+        data: [
+          { id: "1", title: "Article 1" },
+          { id: "2", title: "Article 2" },
+        ],
+      });
+
+      render(
+        <ContentListTable
+          data={dataRetriever}
+          tableGeneratorType={mockModule as any}
+          fields={["id", "title"]}
+          summaryCells={{ id: "Totale" }}
+        />,
+      );
+
+      const summaryRow = screen.getByTestId("content-list-table-summary-row");
+      const cells = summaryRow.querySelectorAll("td");
+      expect(cells).toHaveLength(2);
+      expect(cells[0].textContent).toBe("Totale");
+      expect(cells[1].textContent).toBe("");
+      const bodyRows = summaryRow.parentElement!.querySelectorAll("tr");
+      expect(bodyRows[bodyRows.length - 1]).toBe(summaryRow);
+    });
+
+    it("marks the summary row with the muted background only, leaving its text to the cells' own roles", () => {
+      const dataRetriever = createMockDataRetriever({ data: [{ id: "1", title: "Article 1" }] });
+
+      render(
+        <ContentListTable
+          data={dataRetriever}
+          tableGeneratorType={mockModule as any}
+          fields={["id", "title"]}
+          summaryCells={{ id: "Totale" }}
+        />,
+      );
+
+      const summaryRow = screen.getByTestId("content-list-table-summary-row");
+      expect(summaryRow).toHaveClass("bg-muted/50");
+      expect(summaryRow.className).not.toMatch(/\bfont-|\btext-/);
+    });
+
+    it("renders no summary row when there are no rows", () => {
+      const dataRetriever = createMockDataRetriever({ data: [] });
+
+      render(
+        <ContentListTable
+          data={dataRetriever}
+          tableGeneratorType={mockModule as any}
+          fields={["id", "title"]}
+          summaryCells={{ id: "Totale" }}
+        />,
+      );
+
+      expect(screen.queryByTestId("content-list-table-summary-row")).not.toBeInTheDocument();
+    });
+
+    it("renders no summary row without summaryCells", () => {
+      const dataRetriever = createMockDataRetriever({
+        data: [
+          { id: "1", title: "Article 1" },
+          { id: "2", title: "Article 2" },
+        ],
+      });
+
+      render(<ContentListTable data={dataRetriever} tableGeneratorType={mockModule as any} fields={["id", "title"]} />);
+
+      expect(screen.queryByTestId("content-list-table-summary-row")).not.toBeInTheDocument();
+    });
+  });
+
   describe("search", () => {
     it("should render search component when allowSearch is true and title is set", () => {
       const dataRetriever = createMockDataRetriever({

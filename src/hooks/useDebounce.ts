@@ -8,6 +8,15 @@ export function useDebounce<T extends (...args: any[]) => any>(callback: T, dela
     callbackRef.current = callback;
   }, [callback]);
 
+  // A call still pending when the component unmounts is dropped: it would run against a component
+  // (and, in a test, a document) that is gone.
+  useEffect(
+    () => () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    },
+    [],
+  );
+
   const debouncedFunction = useCallback(
     (...args: Parameters<T>) => {
       if (timeoutRef.current) {

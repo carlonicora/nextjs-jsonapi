@@ -1,15 +1,21 @@
+import { AbstractApiData } from "../../core/abstracts/AbstractApiData";
+import type { JsonApiHydratedDataInterface } from "../../core/interfaces/JsonApiHydratedDataInterface";
 import { configureOffline, resetOfflineConfig, setDeviceStoreOpener } from "../config";
 import { resetOfflineState } from "../state";
 import type { DeviceStore } from "../store/DeviceStore";
 import { openMemoryDeviceStore } from "../store/lifecycle";
 import type { OfflineConfig, OfflineRoute } from "../types";
 
-export class TestModel {
-  id = "";
-  name = "";
-  rehydrate(data: { jsonApi: any }) {
-    this.id = data.jsonApi.id;
-    this.name = data.jsonApi.attributes?.name ?? "";
+export class TestModel extends AbstractApiData {
+  private _name = "";
+
+  get name(): string {
+    return this._name;
+  }
+
+  rehydrate(data: JsonApiHydratedDataInterface): this {
+    super.rehydrate(data);
+    this._name = data.jsonApi.attributes?.name ?? "";
     return this;
   }
 }

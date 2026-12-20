@@ -1,3 +1,4 @@
+import { AbstractApiData } from "../../core/abstracts/AbstractApiData";
 import { ApiRequestDataTypeInterface } from "../../core/interfaces/ApiRequestDataTypeInterface";
 
 export interface CreateMockModuleOptions {
@@ -18,9 +19,12 @@ export interface CreateMockModuleOptions {
  */
 export function createMockModule(options: CreateMockModuleOptions): ApiRequestDataTypeInterface {
   // Create a mock model class
-  class MockModel {
-    id = "mock-id";
-    type = options.name;
+  class MockModel extends AbstractApiData {
+    constructor() {
+      super();
+      this._id = "mock-id";
+      this._type = options.name;
+    }
   }
 
   return {

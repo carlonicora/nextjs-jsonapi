@@ -1,3 +1,4 @@
+import { AbstractApiData } from "../../../core/abstracts/AbstractApiData";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import {
   blockOfflineStore,
@@ -221,7 +222,7 @@ describe("device store lifecycle", () => {
   describe("a browser that cannot keep the device copy", () => {
     const config: OfflineConfig = {
       getUserId: () => "user-a",
-      rootModule: { name: "roots", model: class {} },
+      rootModule: { name: "roots", model: class extends AbstractApiData {} },
       types: [],
       routes: [],
       listSyncRoots: async () => [],

@@ -60,6 +60,10 @@ type DateRangeSelectorProps = {
    * Without it the selector opens on the current month.
    */
   initialRange?: DateRange;
+  /** Days after this date cannot be selected (e.g. today, for a period that may not run into the future). */
+  disabledAfter?: Date;
+  /** `data-testid` on the trigger button, before and after mount. */
+  triggerTestId?: string;
 };
 
 export function DateRangeSelector({
@@ -67,6 +71,8 @@ export function DateRangeSelector({
   avoidSettingDates,
   showPreviousMonth,
   initialRange,
+  disabledAfter,
+  triggerTestId,
 }: DateRangeSelectorProps) {
   const t = useTranslations();
   const { format } = useDateFormatter();
@@ -117,6 +123,7 @@ export function DateRangeSelector({
       <div className={cn("grid gap-2")}>
         <Button
           id="date"
+          data-testid={triggerTestId}
           variant={"outline"}
           className={cn("w-[300px] justify-start text-start font-normal", !date && "text-muted-foreground")}
         >
@@ -144,6 +151,7 @@ export function DateRangeSelector({
           render={
             <Button
               id="date"
+              data-testid={triggerTestId}
               variant={"outline"}
               className={cn("w-[300px] justify-start text-start font-normal", !date && "text-muted-foreground")}
             />
@@ -175,6 +183,7 @@ export function DateRangeSelector({
               numberOfMonths={2}
               locale={dateFnsLocale}
               weekStartsOn={weekStartsOn}
+              disabled={disabledAfter ? { after: disabledAfter } : undefined}
             />
             <Button
               variant="secondary"

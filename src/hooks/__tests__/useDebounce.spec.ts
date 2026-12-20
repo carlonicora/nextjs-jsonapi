@@ -68,6 +68,20 @@ describe("useDebounce", () => {
     expect(callback).toHaveBeenCalledWith("second");
   });
 
+  it("drops the pending call when the component unmounts", () => {
+    const callback = vi.fn();
+    const { result, unmount } = renderHook(() => useDebounce(callback, 500));
+
+    act(() => {
+      result.current("test");
+    });
+    unmount();
+    vi.advanceTimersByTime(500);
+
+    expect(callback).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("should cancel pending call", () => {
     const callback = vi.fn();
     const { result } = renderHook(() => useDebounce(callback, 500));

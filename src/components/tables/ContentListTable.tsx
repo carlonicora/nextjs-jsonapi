@@ -107,6 +107,14 @@ type ContentListTableProps = {
    * their groups). Without it, rows are sorted by the column's accessor.
    */
   clientSort?: <T>(rows: T[], sort: string | undefined) => T[];
+  /**
+   * A summary (totals) row after the last row, keyed by column id. When set and the
+   * table has rows, one `<TableRow data-testid="content-list-table-summary-row">` is
+   * added with one cell per visible column (cell class = the column's `meta.className`);
+   * a column without a key gets an empty cell. The row gets the muted background only: each cell's
+   * content carries its own typography role (a number its numeric recipe, a note its caption).
+   */
+  summaryCells?: Record<string, ReactNode>;
 };
 
 type CellRenderer = (context: unknown) => ReactNode;
@@ -471,6 +479,15 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
                 </TableCell>
               </TableRow>
             )}
+            {rowModel?.rows?.length && props.summaryCells ? (
+              <TableRow data-testid="content-list-table-summary-row" className="bg-muted/50">
+                {table.getVisibleLeafColumns().map((column) => (
+                  <TableCell key={column.id} className={(column.columnDef.meta as ColumnMeta | undefined)?.className}>
+                    {props.summaryCells![column.id] ?? null}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ) : null}
           </TableBody>
           {showFooter && (
             <TableFooter>

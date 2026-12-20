@@ -1,4 +1,5 @@
 import { FieldSelector } from "../fields/FieldSelector";
+import { ApiDataInterface } from "./ApiDataInterface";
 
 export type ApiRequestDataTypeInterface = {
   name: string;
@@ -11,5 +12,5 @@ export type ApiRequestDataTypeInterface = {
       include?: string[];
     }
   >;
-  model: new () => any;
+  model: new () => ApiDataInterface;
 };

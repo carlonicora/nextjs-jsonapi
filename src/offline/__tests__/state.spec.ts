@@ -1,3 +1,4 @@
+import { AbstractApiData } from "../../core/abstracts/AbstractApiData";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configureOffline, resetOfflineConfig } from "../config";
 import { getOfflineState, resetOfflineState, setOfflineState, subscribeOfflineState } from "../state";
@@ -5,7 +6,7 @@ import type { OfflineConfig } from "../types";
 
 const config: OfflineConfig = {
   getUserId: () => "u1",
-  rootModule: { name: "roots", model: class {} },
+  rootModule: { name: "roots", model: class extends AbstractApiData {} },
   types: [],
   routes: [],
   listSyncRoots: async () => [],

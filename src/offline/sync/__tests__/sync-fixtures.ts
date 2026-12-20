@@ -1,3 +1,4 @@
+import { AbstractApiData } from "../../../core/abstracts/AbstractApiData";
 import { vi } from "vitest";
 import { ApiRequestDataTypeInterface } from "../../../core/interfaces/ApiRequestDataTypeInterface";
 import { ModuleRegistry } from "../../../core/registry/ModuleRegistry";
@@ -9,8 +10,8 @@ import { openMemoryDeviceStore } from "../../store/lifecycle";
 import type { OfflineConfig } from "../../types";
 import { offlineModules } from "../models/offline.modules";
 
-export class TestModel {
-  rehydrate() {
+export class TestModel extends AbstractApiData {
+  rehydrate(): this {
     return this;
   }
 }

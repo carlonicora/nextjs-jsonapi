@@ -52,6 +52,7 @@ export class Notification extends AbstractApiData implements NotificationInterfa
 
     const subjectName = Object.keys(rels).find((name) => name !== "actor" && rels[name]?.data?.type);
     const subjectType = subjectName ? rels[subjectName]?.data?.type : undefined;
+    // rbac-alignment: polymorphic (the subject is whichever entity the app's notification links to)
     this._subject =
       subjectName && subjectType
         ? (this._readIncluded(data, subjectName, Modules.findByName(subjectType)) as ApiDataInterface)

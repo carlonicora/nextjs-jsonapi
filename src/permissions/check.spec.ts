@@ -3,6 +3,8 @@ import { AbstractApiData } from "../core/abstracts/AbstractApiData";
 import { checkPermissions, checkPermissionsFromServer, getValueFromPath } from "./check";
 import { Action, ModuleWithPermissions, PermissionModule, PermissionUser } from "./types";
 
+class Delivery extends AbstractApiData {}
+
 /**
  * A scoped RBAC permission ("workOrder.assignedTo") is resolved against a record on the web in
  * `check.ts`: first by the JSON:API relationship names of the record's raw data, then, as a fallback,
@@ -90,7 +92,7 @@ describe("getValueFromPath (scoped RBAC permission resolution)", () => {
         },
       ],
     };
-    const module: ModuleWithPermissions = { name: "deliveries", model: Object, moduleId: "mod-delivery" };
+    const module: ModuleWithPermissions = { name: "deliveries", model: Delivery, moduleId: "mod-delivery" };
     expect(checkPermissions({ module, action: Action.Update, user, data: delivery })).toBe(false);
     // The same grant through the forward route allows it.
     user.modules[0].permissions.update = "workOrder.assignedTo";
@@ -201,7 +203,7 @@ const jsonApiDelivery = {
 };
 
 describe("scoped paths (JSON:API walk, getter fallback)", () => {
-  const module: ModuleWithPermissions = { name: "deliveries", model: Object, moduleId: "mod-delivery" };
+  const module: ModuleWithPermissions = { name: "deliveries", model: Delivery, moduleId: "mod-delivery" };
   const user = (update: string | boolean): PermissionUser => ({
     id: USER_ID,
     modules: [{ id: "mod-delivery", permissions: { create: false, read: true, update, delete: false } }],

@@ -1,10 +1,11 @@
+import { AbstractApiData } from "../../core/abstracts/AbstractApiData";
 import { describe, expect, it } from "vitest";
 import { matchRoute } from "../router";
 import type { OfflineRoute } from "../types";
 import { patternToString } from "../types";
 
-const Npcs = { name: "npcs", model: class {} };
-const Roots = { name: "roots", model: class {} };
+const Npcs = { name: "npcs", model: class extends AbstractApiData {} };
+const Roots = { name: "roots", model: class extends AbstractApiData {} };
 const answer = (label: string) => async () => ({ status: 200, body: { label } });
 
 describe("matchRoute", () => {

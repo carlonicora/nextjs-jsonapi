@@ -40,7 +40,7 @@ export type ModulePermissionDefinition<T> = {
 export type ModuleDefinition = {
   pageUrl?: string;
   name: string;
-  model: any;
+  model: ApiRequestDataTypeInterface["model"];
   feature?: string;
   moduleId?: string;
 };
@@ -99,7 +99,12 @@ export type ModuleFactory = (params: {
   pageUrl?: string;
   name: string;
   cache?: string | "days" | "default" | "hours" | "max" | "minutes" | "seconds" | "weeks";
-  model: any;
+  /**
+   * The class that rehydrates the module's resources. Leave it out for a module that reads no
+   * resources of its own type: one that carries only a page or a permission. The registries skip a
+   * module without a model. The same type the definition carries (`ApiRequestDataTypeInterface`).
+   */
+  model?: ApiRequestDataTypeInterface["model"];
   feature?: string;
   moduleId?: string;
   icon?: LucideIcon;
