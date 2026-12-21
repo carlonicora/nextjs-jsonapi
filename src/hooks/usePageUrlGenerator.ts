@@ -6,7 +6,7 @@ export function usePageUrlGenerator(): (params: {
   id?: string;
   childPage?: PageUrl | string;
   childId?: string;
-  additionalParameters?: { [key: string]: string | string[] | undefined };
+  additionalParameters?: { [key: string]: string | string[] | undefined | null };
   language?: string;
 }) => string {
   const generateUrl = useCallback(
@@ -15,7 +15,7 @@ export function usePageUrlGenerator(): (params: {
       id?: string;
       childPage?: PageUrl | string;
       childId?: string;
-      additionalParameters?: { [key: string]: string | string[] | undefined };
+      additionalParameters?: { [key: string]: string | string[] | undefined | null };
       language?: string;
     }): string => {
       if (!params.page) return "/";
@@ -38,8 +38,9 @@ export function usePageUrlGenerator(): (params: {
       if (params.additionalParameters) {
         const searchParams = new URLSearchParams();
         for (const key in params.additionalParameters) {
-          if (params.additionalParameters[key]) {
-            searchParams.append(key, params.additionalParameters[key] as string);
+          const value = params.additionalParameters[key];
+          if (value) {
+            for (const v of Array.isArray(value) ? value : [value]) searchParams.append(key, v);
           }
         }
         return `${response}?${searchParams.toString()}`;

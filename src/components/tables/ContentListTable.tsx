@@ -23,6 +23,8 @@ import { Button, Table, TableBody, TableCell, TableFooter, TableHead, TableHeade
 import { useIsMobile } from "../../utils/use-mobile";
 import { MicroLabel } from "../typography";
 import { ContentTableSearch } from "./ContentTableSearch";
+import { ListLoadError } from "./ListLoadError";
+import { ListLoading } from "./ListLoading";
 import { SortableHeader } from "./SortableHeader";
 import { nextSortValue, sortFieldsOf, sortStateFor } from "./sorting";
 
@@ -256,11 +258,8 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
     },
   });
 
-  // if (!data.isLoaded || !data.data) {
-  //   return <ContentListTableLoader />;
-  // }
-
   const rowModel = tableData ? table.getRowModel() : null;
+  const loadFailed = data.error !== undefined;
 
   const groupedRows = useMemo(() => {
     if (!props.groupBy || !rowModel?.rows?.length) return null;
@@ -420,7 +419,22 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
               ))}
           </TableHeader>
           <TableBody>
-            {rowModel && rowModel.rows?.length ? (
+            {loadFailed ? (
+              // A failed load is said, not shown as an empty list: rows still held from an earlier load
+              // would read as the answer to the request that failed.
+              <TableRow>
+                <TableCell colSpan={tableColumns.length} className="h-24 text-center">
+                  <ListLoadError />
+                </TableCell>
+              </TableRow>
+            ) : data.ready !== false && !data.isLoaded && !rowModel?.rows?.length ? (
+              // Nothing has answered yet: "no results" would be a claim about data still on its way.
+              <TableRow>
+                <TableCell colSpan={tableColumns.length} className="h-24">
+                  <ListLoading />
+                </TableCell>
+              </TableRow>
+            ) : rowModel && rowModel.rows?.length ? (
               groupedRows ? (
                 groupedRows.map((group) => (
                   <React.Fragment key={group.groupKey}>
@@ -489,7 +503,7 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
                 </TableCell>
               </TableRow>
             )}
-            {rowModel?.rows?.length && props.summaryCells ? (
+            {!loadFailed && rowModel?.rows?.length && props.summaryCells ? (
               <TableRow data-testid="content-list-table-summary-row" className="bg-muted/50">
                 {table.getVisibleLeafColumns().map((column) => (
                   <TableCell key={column.id} className={(column.columnDef.meta as ColumnMeta | undefined)?.className}>
@@ -498,15 +512,16 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
                 ))}
               </TableRow>
             ) : null}
-            {props.summaryRows?.map((summaryRow) => (
-              <TableRow key={summaryRow.testId} data-testid={summaryRow.testId} className="bg-muted/50">
-                {table.getVisibleLeafColumns().map((column) => (
-                  <TableCell key={column.id} className={(column.columnDef.meta as ColumnMeta | undefined)?.className}>
-                    {summaryRow.cells[column.id] ?? null}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
+            {!loadFailed &&
+              props.summaryRows?.map((summaryRow) => (
+                <TableRow key={summaryRow.testId} data-testid={summaryRow.testId} className="bg-muted/50">
+                  {table.getVisibleLeafColumns().map((column) => (
+                    <TableCell key={column.id} className={(column.columnDef.meta as ColumnMeta | undefined)?.className}>
+                      {summaryRow.cells[column.id] ?? null}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
           </TableBody>
           {showFooter && (
             <TableFooter>

@@ -2211,6 +2211,9 @@
     "empty_states": {
       "no_results": "No results."
     },
+    "error_states": {
+      "load_failed": "The data could not be loaded. Try again later."
+    },
     "labels": {
       "accepted_file_types": "Accepted file types",
       "close": "Close",

@@ -355,14 +355,20 @@ export function RoundPageContainer({
   const handleTabChange = useCallback(
     (key: string) => {
       setActiveTab(key);
+      // Every other parameter of the URL (a period, a list's sort, a filter) is kept; only section changes.
       if (module && id) {
-        rewriteUrl({ page: module, id: id, additionalParameters: { section: key } });
+        rewriteUrl({ page: module, id: id, additionalParameters: { section: key }, merge: true });
       } else {
         // No backing entity (e.g. the settings hub): still reflect the active
         // section in the URL by rewriting ?section= against the current path.
         // Push, not replace: a hub's sections are separate places, so Back returns
         // to the previous section.
-        rewriteUrl({ page: window.location.pathname, additionalParameters: { section: key }, mode: "push" });
+        rewriteUrl({
+          page: window.location.pathname,
+          additionalParameters: { section: key },
+          merge: true,
+          mode: "push",
+        });
       }
       onSectionChange?.(key);
     },

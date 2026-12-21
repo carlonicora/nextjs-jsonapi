@@ -6,6 +6,9 @@ import { ComponentType, ReactNode, useEffect, useRef } from "react";
 import { DataListRetriever } from "../../hooks";
 import { ModuleWithPermissions } from "../../permissions";
 import { ContentTableSearch } from "../tables/ContentTableSearch";
+import { ListLoadError } from "../tables/ListLoadError";
+import { ListLoading } from "../tables/ListLoading";
+import { useTranslations } from "next-intl";
 
 const DEFAULT_GRID_CLASSES = "grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5";
 
@@ -28,6 +31,7 @@ export type ContentListGridProps<T> = {
 
 export function ContentListGrid<T>(props: ContentListGridProps<T>) {
   const { data, ItemComponent, allowSearch, fullWidth, gridClassName } = props;
+  const t = useTranslations();
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -69,7 +73,16 @@ export function ContentListGrid<T>(props: ContentListGridProps<T>) {
             )}
           </div>
         )}
-        {data.data && data.data.length > 0 ? (
+        {data.error !== undefined ? (
+          <div className="p-8 text-center">
+            <ListLoadError />
+          </div>
+        ) : data.ready !== false && !data.isLoaded && !data.data?.length ? (
+          // Nothing has answered yet: "no results" would be a claim about data still on its way.
+          <div className="p-8">
+            <ListLoading />
+          </div>
+        ) : data.data && data.data.length > 0 ? (
           <div className={gridClassName ?? DEFAULT_GRID_CLASSES}>
             {data.data.map((item) => {
               const id = (item as unknown as { id: string }).id;
@@ -77,7 +90,9 @@ export function ContentListGrid<T>(props: ContentListGridProps<T>) {
             })}
           </div>
         ) : (
-          <div className="text-muted-foreground p-8 text-center text-sm">No results.</div>
+          <div className="text-muted-foreground p-8 text-center text-sm">
+            {t.has("ui.empty_states.no_results") ? t("ui.empty_states.no_results") : "No results."}
+          </div>
         )}
         {data.next && <div ref={sentinelRef} style={{ height: 1 }} />}
       </div>

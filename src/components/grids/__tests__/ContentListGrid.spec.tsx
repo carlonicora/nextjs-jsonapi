@@ -88,7 +88,40 @@ describe("ContentListGrid", () => {
     const data = createMockDataRetriever({ data: [] });
     render(<ContentListGrid<Item> data={data} tableGeneratorType={mockModule} ItemComponent={ItemComponent} />);
 
-    expect(screen.getByText("No results.")).toBeInTheDocument();
+    expect(screen.getByText("ui.empty_states.no_results")).toBeInTheDocument();
+  });
+
+  it("shows the loading state, not the empty-state copy, while the first load has not answered", () => {
+    const data = createMockDataRetriever({ isLoaded: false, data: undefined as any });
+    render(<ContentListGrid<Item> data={data} tableGeneratorType={mockModule} ItemComponent={ItemComponent} />);
+
+    expect(screen.getByTestId("list-loading")).toBeInTheDocument();
+    expect(screen.queryByText("ui.empty_states.no_results")).not.toBeInTheDocument();
+  });
+
+  it("shows the empty-state copy, not a loading state that never ends, for a list not ready to load", () => {
+    const data = createMockDataRetriever({ ready: false, isLoaded: false, data: undefined as any });
+    render(<ContentListGrid<Item> data={data} tableGeneratorType={mockModule} ItemComponent={ItemComponent} />);
+
+    expect(screen.getByText("ui.empty_states.no_results")).toBeInTheDocument();
+    expect(screen.queryByTestId("list-loading")).not.toBeInTheDocument();
+  });
+
+  it("keeps the items it holds while a later load runs", () => {
+    const data = createMockDataRetriever({ isLoaded: false, data: [{ id: "a", title: "First" }] });
+    render(<ContentListGrid<Item> data={data} tableGeneratorType={mockModule} ItemComponent={ItemComponent} />);
+
+    expect(screen.getByTestId("item-a")).toBeInTheDocument();
+    expect(screen.queryByTestId("list-loading")).not.toBeInTheDocument();
+  });
+
+  it("shows the load error instead of the items or the empty state when the load failed", () => {
+    const data = createMockDataRetriever({ data: [{ id: "a", title: "First" }], error: new Error("down") });
+    render(<ContentListGrid<Item> data={data} tableGeneratorType={mockModule} ItemComponent={ItemComponent} />);
+
+    expect(screen.getByTestId("list-load-error")).toHaveTextContent("ui.error_states.load_failed");
+    expect(screen.queryByTestId("item-a")).not.toBeInTheDocument();
+    expect(screen.queryByText("ui.empty_states.no_results")).not.toBeInTheDocument();
   });
 
   it("hides search by default and shows it when allowSearch is true", () => {

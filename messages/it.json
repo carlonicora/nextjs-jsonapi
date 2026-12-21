@@ -2211,6 +2211,9 @@
     "empty_states": {
       "no_results": "Nessun risultato."
     },
+    "error_states": {
+      "load_failed": "Non è stato possibile caricare i dati. Riprova più tardi."
+    },
     "labels": {
       "accepted_file_types": "Tipi di file accettati",
       "close": "Chiudi",

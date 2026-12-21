@@ -37,6 +37,11 @@ export type DataListRetriever<T> = {
    * Optional so hand-built retrievers keep compiling; without it a server-mode table renders plain headers.
    */
   setSort?: (value: string | null) => void;
+  /**
+   * What the last load threw, kept until a later load succeeds. A list renderer shows its error state
+   * instead of the empty state while it is set. Optional so hand-built retrievers keep compiling.
+   */
+  error?: unknown;
 };
 
 export function useDataListRetriever<T>(params: {
@@ -58,6 +63,7 @@ export function useDataListRetriever<T>(params: {
   const [nextPage, setNextPage] = useState<string | undefined>(undefined);
   const [previousPage, setPreviousPage] = useState<string | undefined>(undefined);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [error, setError] = useState<unknown>(undefined);
   const [ready, setReady] = useState<boolean>(params.ready ?? true);
   const searchTermRef = useRef<string>("");
   const additionalParamsRef = useRef<any>({});
@@ -253,6 +259,7 @@ export function useDataListRetriever<T>(params: {
             setData((prevData) => [...(prevData ? (prevData as T[]) : []), ...response]);
           }
           setIsLoaded(true);
+          setError(undefined);
           setNextPage(nextRef.next ? nextRef.next : undefined);
           setPreviousPage(previousRef.previous ? previousRef.previous : undefined);
           // Get total from ref (if service forwarded it) or from lastApiTotal (automatic)
@@ -266,10 +273,12 @@ export function useDataListRetriever<T>(params: {
             setMeta(apiMeta);
           }
         }
-      } catch (error) {
+      } catch (fetchError) {
         if (thisRequestId === requestIdRef.current) {
           setIsLoaded(true);
-          console.error("Error fetching data:", error);
+          // Kept, so the list says the load failed instead of showing an empty list as if there were no records.
+          setError(fetchError ?? new Error("The list could not be loaded"));
+          console.error("Error fetching data:", fetchError);
         }
       } finally {
         if (thisRequestId === requestIdRef.current) {
@@ -452,5 +461,6 @@ export function useDataListRetriever<T>(params: {
     sort: sortParam.sort,
     defaultSort: params.defaultSort,
     setSort: setSort,
+    error,
   };
 }
