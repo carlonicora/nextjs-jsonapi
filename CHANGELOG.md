@@ -1,3 +1,9 @@
+## [6.63.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.62.0...v6.63.0) (2026-12-21)
+
+### 🚀 Features
+
+* **tables:** a list whose load failed shows "could not load" (ListLoadError, ui.error_states.load_failed) in place of its empty state and of rows held from an earlier load, through the retriever's new error, cleared by the next successful load; a list still waiting for its first answer shows skeleton lines (ListLoading) in place of "no results", while a list not ready to load keeps its empty state and rows held during a later load stay visible; ContentListGrid does the same and its empty text is translated; useUrlRewriter takes merge, which keeps the current query string and hash, overwrites the given parameters, removes those given as empty, and replaces history unless mode is push; RoundPageContainer uses it, so a tab change keeps every other URL parameter; usePageUrlGenerator writes an array parameter as repeated keys ([071e56b](https://github.com/carlonicora/nextjs-jsonapi/commit/071e56b54389ba0553c43fa43a3403fc3b906cac))
+
 ## [6.62.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.61.0...v6.62.0) (2026-12-20)
 
 ### 🚀 Features
