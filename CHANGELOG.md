@@ -1,3 +1,9 @@
+## [6.64.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.63.0...v6.64.0) (2026-12-21)
+
+### 🚀 Features
+
+* **assistant:** an assistant message carries its figure results (figureResults); the answer shows above the text how each figure read the question ("Ho letto la domanda così: …"), a new Figures tab in the sources lists each result with its totals, groups and a link to the page that shows the same figure, and the tab's count names the records a single result read, such as "Figures (14 orders)"; handbook messages never carry figures ([0a74cc0](https://github.com/carlonicora/nextjs-jsonapi/commit/0a74cc0d9beb2fa9984c7675f15f01defad585f4))
+
 ## [6.63.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.62.0...v6.63.0) (2026-12-21)
 
 ### 🚀 Features
