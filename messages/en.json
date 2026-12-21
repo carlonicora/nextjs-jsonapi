@@ -1467,6 +1467,15 @@
       "keyboard_hint": "Enter to send · Shift+Enter for newline",
       "list_title": "Assistants",
       "message": {
+        "figures": {
+          "reading": "I read this as",
+          "as_of": "as of {date}",
+          "capped": "first {shown} of {total}",
+          "open_in": "Open in {page}",
+          "total": "Total",
+          "other": "Other",
+          "limited_to": "limited to {name}"
+        },
         "sources": {
           "citations_count": "{count} citations",
           "contents_count": "{count} contents",
@@ -1475,6 +1484,7 @@
           "tabs": {
             "citations": "Citations",
             "contents": "Contents",
+            "figures": "Figures",
             "references": "References",
             "suggested_questions": "Suggested questions",
             "users": "Users"

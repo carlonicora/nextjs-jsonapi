@@ -1,5 +1,6 @@
 import { ApiDataInterface } from "../../../core";
 import { ChunkInterface, ChunkRelationshipMeta } from "../../chunk/data/ChunkInterface";
+import type { FigureResult } from "./figureResult";
 
 export type AssistantMessageRole = "user" | "assistant" | "system";
 
@@ -39,4 +40,9 @@ export interface AssistantMessageInterface extends ApiDataInterface {
    * consuming app, not by this library.
    */
   get actionId(): string | undefined;
+  /**
+   * Figure and count results the answer was computed from, as stored by the
+   * API (already limited to what the reader may see). Empty when none.
+   */
+  get figureResults(): FigureResult[];
 }

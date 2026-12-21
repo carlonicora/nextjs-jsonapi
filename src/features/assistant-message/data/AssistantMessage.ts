@@ -8,6 +8,7 @@ import {
 } from "./AssistantMessageInterface";
 import { resolveReferenceableModules } from "../../assistant/utils/resolveReferenceableModules";
 import { ChunkInterface, ChunkRelationshipMeta } from "../../chunk/data/ChunkInterface";
+import { FigureResult, parseFigureResults } from "./figureResult";
 
 export class AssistantMessage extends AbstractApiData implements AssistantMessageInterface {
   private _role?: AssistantMessageRole;
@@ -22,6 +23,7 @@ export class AssistantMessage extends AbstractApiData implements AssistantMessag
   private _isOptimistic = false;
   private _messageType?: AssistantMessageType;
   private _actionId?: string;
+  private _figureResults?: FigureResult[];
 
   get role(): AssistantMessageRole {
     return this._role ?? "assistant";
@@ -71,6 +73,10 @@ export class AssistantMessage extends AbstractApiData implements AssistantMessag
     return this._actionId;
   }
 
+  get figureResults(): FigureResult[] {
+    return this._figureResults ?? [];
+  }
+
   rehydrate(data: JsonApiHydratedDataInterface): this {
     super.rehydrate(data);
     const attrs = data.jsonApi.attributes ?? {};
@@ -82,6 +88,7 @@ export class AssistantMessage extends AbstractApiData implements AssistantMessag
     this._inputTokens = attrs.inputTokens;
     this._outputTokens = attrs.outputTokens;
     this._messageType = attrs.messageType as AssistantMessageType | undefined;
+    this._figureResults = parseFigureResults(attrs.figureResults);
     // The AssistantAction module is app-registered, so only the raw
     // relationship id is exposed (no hydration of the included resource here).
     const actionRelationship = data.jsonApi.relationships?.action?.data;

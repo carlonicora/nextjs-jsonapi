@@ -3,6 +3,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { ModuleRegistry } from "../../../../../core/registry/ModuleRegistry";
 import { MessageSourcesPanel } from "../MessageSourcesPanel";
 
+// The tab body needs the user context; these tests are about the tab's count only.
+vi.mock("../tabs/FiguresTab", () => ({ FiguresTab: () => null }));
+
 const baseMessage: any = {
   id: "m1",
   role: "assistant",
@@ -82,5 +85,56 @@ describe("MessageSourcesPanel", () => {
     const msg = { ...baseMessage, suggestedQuestions: ["Why?"] };
     render(<MessageSourcesPanel message={msg} isLatestAssistant={false} onSelectFollowUp={vi.fn()} />);
     expect(screen.queryByRole("tab", { name: /suggested/i })).not.toBeInTheDocument();
+  });
+  describe("Figures tab count (spec §6)", () => {
+    const figure = (rowsLabel?: { key: string; label: string; params?: Record<string, string> }) => ({
+      resultId: `r-${Math.random()}`,
+      kind: "figure",
+      figureId: "job_profitability",
+      moduleIds: [],
+      reading: {
+        figure: { key: "bi_figures.figures.job_profitability", label: "Job profitability" },
+        measures: [],
+        filters: [],
+        splits: [],
+        period: { from: "2026-01-01", to: "2026-12-21" },
+        wholePeriodTotal: false,
+      },
+      measures: [],
+      totals: {},
+      figureValues: {},
+      groups: [],
+      other: null,
+      groupCount: 0,
+      rows: [],
+      rowCount: 14,
+      ...(rowsLabel ? { rowsLabel } : {}),
+      warnings: [],
+      notes: [],
+      currency: "EUR",
+      pageLink: null,
+      asOf: "2026-12-21T00:00:00Z",
+    });
+    const open = (figureResults: unknown[]) => {
+      render(<MessageSourcesPanel message={{ ...baseMessage, figureResults }} isLatestAssistant={false} />);
+      fireEvent.click(screen.getByRole("button", { name: /sources\.toggle/i }));
+      return screen.getByTestId("message-sources-tab-figures");
+    };
+
+    it("names the records of a single result: Figures (14 orders)", () => {
+      const tab = open([
+        figure({ key: "bi_figures.record_counts.orders", label: "14 orders", params: { count: "14" } }),
+      ]);
+      // Mocked next-intl returns the key: the label went through the translation.
+      expect(tab).toHaveTextContent("bi_figures.record_counts.orders");
+    });
+
+    it("shows how many results when there are several, or one without a records label", () => {
+      expect(open([figure({ key: "k", label: "3 orders" }), figure()])).toHaveTextContent(/2$/);
+    });
+
+    it("shows 1 for a single result without a records label", () => {
+      expect(open([figure()])).toHaveTextContent(/1$/);
+    });
   });
 });

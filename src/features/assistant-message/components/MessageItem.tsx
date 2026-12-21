@@ -9,6 +9,7 @@ import { cn } from "../../../utils/cn";
 import type { AssistantMessageInterface } from "../data/AssistantMessageInterface";
 import { MessageSkillLabels } from "../../skill/components/parts/MessageSkillLabels";
 import { MessageSourcesContainer } from "./parts/MessageSourcesContainer";
+import { FigureReadings } from "./parts/FigureReadings";
 
 /**
  * Render slot for `approval-request` messages. The approval card lives in the
@@ -127,6 +128,7 @@ export function MessageItem({
         </span>
         <span>{t("features.assistant.agent_name")}</span>
       </div>
+      <FigureReadings results={message.figureResults ?? []} />
       {isApprovalRequest ? (
         renderApprovalAction(message)
       ) : (

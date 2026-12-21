@@ -26,6 +26,7 @@ export const AssistantMessageModule = (factory: ModuleFactory) =>
             `references`,
             `citations`,
             `action`,
+            `figureResults`,
           ]),
           createJsonApiInclusion("chunks", [`content`, `nodeId`, `nodeType`, `imagePath`, `source`]),
           createJsonApiInclusion("users", [`name`, `avatar`]),

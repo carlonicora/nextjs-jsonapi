@@ -4,6 +4,7 @@ import type {
   AssistantMessageRole,
   AssistantMessageType,
 } from "../../assistant-message/data/AssistantMessageInterface";
+import type { FigureResult } from "../../assistant-message/data/figureResult";
 import { ChunkInterface, ChunkRelationshipMeta } from "../../chunk/data/ChunkInterface";
 import { HandbookThreadMessageInput, HandbookThreadMessageInterface } from "./HandbookThreadMessageInterface";
 
@@ -80,6 +81,11 @@ export class HandbookThreadMessage extends AbstractApiData implements HandbookTh
 
   get actionId(): string | undefined {
     return undefined;
+  }
+
+  /** Handbook threads run with no modules, so no figure is ever offered (ERP-19 non-goal). */
+  get figureResults(): FigureResult[] {
+    return [];
   }
 
   rehydrate(data: JsonApiHydratedDataInterface): this {

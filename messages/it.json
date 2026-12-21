@@ -1467,6 +1467,15 @@
       "keyboard_hint": "Invio per inviare · Maiusc+Invio per andare a capo",
       "list_title": "Assistenti",
       "message": {
+        "figures": {
+          "reading": "Ho letto la domanda così",
+          "as_of": "aggiornato al {date}",
+          "capped": "primi {shown} di {total}",
+          "open_in": "Apri in {page}",
+          "total": "Totale",
+          "other": "Altro",
+          "limited_to": "limitato a {name}"
+        },
         "sources": {
           "citations_count": "{count} citazioni",
           "contents_count": "{count} contenuti",
@@ -1475,6 +1484,7 @@
           "tabs": {
             "citations": "Citazioni",
             "contents": "Contenuti",
+            "figures": "Cifre",
             "references": "Riferimenti",
             "suggested_questions": "Domande suggerite",
             "users": "Utenti"

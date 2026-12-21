@@ -12,6 +12,8 @@ import { CitationsTab } from "./tabs/CitationsTab";
 import { ContentsTab } from "./tabs/ContentsTab";
 import { UsersTab } from "./tabs/UsersTab";
 import { SuggestedQuestionsTab } from "./tabs/SuggestedQuestionsTab";
+import { FiguresTab } from "./tabs/FiguresTab";
+import { useFigureLabel } from "./FigureReadings";
 
 interface Props {
   message: AssistantMessageInterface;
@@ -30,10 +32,11 @@ interface Props {
   users?: ApiDataInterface[];
 }
 
-type TabKey = "suggested" | "references" | "citations" | "contents" | "users";
+type TabKey = "suggested" | "figures" | "references" | "citations" | "contents" | "users";
 
 export function MessageSourcesPanel({ message, isLatestAssistant, onSelectFollowUp, sources, users }: Props) {
   const t = useTranslations();
+  const figureLabel = useFigureLabel();
 
   // Filter out references whose module has no pageUrl: those are
   // intermediary/relational nodes (e.g., BomItem, BomTreeNode) that the user
@@ -68,11 +71,17 @@ export function MessageSourcesPanel({ message, isLatestAssistant, onSelectFollow
   }, [message.citations, sources]);
 
   const usersCount = users?.length ?? 0;
+  const figureResults = message.figureResults ?? [];
+  const figuresCount = figureResults.length;
+  // One result names its records ("Figures (14 orders)", spec §6); several show how many results.
+  const figuresCountText =
+    figuresCount === 1 && figureResults[0].rowsLabel ? figureLabel(figureResults[0].rowsLabel) : figuresCount;
 
-  const total = refsCount + citationsCount + contentsCount + usersCount + suggestionsCount;
+  const total = refsCount + citationsCount + contentsCount + usersCount + suggestionsCount + figuresCount;
 
   const visibleTabs: TabKey[] = [];
   if (suggestionsCount > 0) visibleTabs.push("suggested");
+  if (figuresCount > 0) visibleTabs.push("figures");
   if (refsCount > 0) visibleTabs.push("references");
   if (citationsCount > 0) visibleTabs.push("citations");
   if (contentsCount > 0) visibleTabs.push("contents");
@@ -107,10 +116,11 @@ export function MessageSourcesPanel({ message, isLatestAssistant, onSelectFollow
           <Tabs value={active} onValueChange={(v) => setActive(v as TabKey)}>
             <TabsList>
               {visibleTabs.map((key) => (
-                <TabsTrigger key={key} value={key}>
+                <TabsTrigger key={key} value={key} data-testid={`message-sources-tab-${key}`}>
                   {t(`features.assistant.message.sources.tabs.${key === "suggested" ? "suggested_questions" : key}`)}
                   <span className="text-muted-foreground ms-1.5 text-xs">
                     {key === "suggested" && suggestionsCount}
+                    {key === "figures" && figuresCountText}
                     {key === "references" && refsCount}
                     {key === "citations" && citationsCount}
                     {key === "contents" && contentsCount}
@@ -123,6 +133,11 @@ export function MessageSourcesPanel({ message, isLatestAssistant, onSelectFollow
             {suggestionsCount > 0 && (
               <TabsContent value="suggested">
                 <SuggestedQuestionsTab questions={message.suggestedQuestions} onSelect={onSelectFollowUp} />
+              </TabsContent>
+            )}
+            {figuresCount > 0 && (
+              <TabsContent value="figures">
+                <FiguresTab results={figureResults} />
               </TabsContent>
             )}
             {refsCount > 0 && (
