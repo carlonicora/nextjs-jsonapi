@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useCallback, useSyncExternalStore } from "react";
 import {
   Controller,
   ControllerFieldState,
@@ -29,6 +29,22 @@ type FormFieldWrapperProps<T extends FieldValues> = {
   testId?: string;
 };
 
+/**
+ * Whether the form holds no value for the field. `Controller` cannot tell: for a field set to
+ * `undefined` it hands back the default value, so a cleared field would keep showing the stored one.
+ */
+function useIsCleared<T extends FieldValues>(form: UseFormReturn<T>, name: Path<T>): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const subscription = form.watch(() => onChange());
+      return () => subscription.unsubscribe();
+    },
+    [form],
+  );
+  const isCleared = () => form.getValues(name) === undefined;
+  return useSyncExternalStore(subscribe, isCleared, isCleared);
+}
+
 export function FormFieldWrapper<T extends FieldValues>({
   form,
   name,
@@ -41,6 +57,8 @@ export function FormFieldWrapper<T extends FieldValues>({
   children,
   testId,
 }: FormFieldWrapperProps<T>) {
+  const isCleared = useIsCleared(form, name);
+
   return (
     <Controller
       control={form.control}
@@ -62,7 +80,7 @@ export function FormFieldWrapper<T extends FieldValues>({
                 {isRequired && <span className="ms-1 text-destructive">*</span>}
               </FieldLabel>
             ))}
-          {children(field, fieldState)}
+          {children(isCleared ? { ...field, value: undefined as typeof field.value } : field, fieldState)}
           {description && <FieldDescription>{description}</FieldDescription>}
           {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
         </Field>
