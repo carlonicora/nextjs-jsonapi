@@ -1,3 +1,9 @@
+## [6.64.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.64.0...v6.64.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **forms:** a field cleared with undefined shows as empty at once instead of going back to the stored value on screen, in every form field and entity picker built on FormFieldWrapper ([1910a08](https://github.com/carlonicora/nextjs-jsonapi/commit/1910a082195aa2c4952df38ea6045b275cddeb36))
+
 ## [6.64.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.63.0...v6.64.0) (2026-12-21)
 
 ### 🚀 Features
