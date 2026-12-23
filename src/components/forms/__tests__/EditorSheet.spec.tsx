@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Activity } from "react";
 import userEvent from "@testing-library/user-event";
 import { useForm } from "react-hook-form";
@@ -486,6 +486,33 @@ describe("EditorSheet", () => {
       await userEvent.click(screen.getByText("ui.dialogs.unsaved_changes_discard"));
       await waitFor(() => expect(sheetIsOpen()).toBe(false));
       expect(onReset).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("Escape on the discard question", () => {
+    const question = () => screen.queryByText("ui.dialogs.unsaved_changes_discard");
+
+    const ask = async () => {
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(question()).not.toBeNull());
+    };
+
+    // Where the focus is when the key is pressed: it moves into the question a moment after it shows.
+    it.each([
+      ["the question", () => document.querySelector("[data-slot=alert-dialog-content]") as HTMLElement],
+      ["the sheet, before the focus has moved", () => screen.getByTestId("name-input")],
+      ["the page", () => document.body],
+    ])("pressed in %s, dismisses the question and keeps the sheet and its values", async (_place, target) => {
+      render(<TestEditor />);
+      await userEvent.click(screen.getByText("ui.buttons.create"));
+      await userEvent.type(screen.getByTestId("name-input"), "Test Name");
+
+      for (let i = 0; i < 2; i++) {
+        await ask();
+        fireEvent.keyDown(target(), { key: "Escape" });
+        await waitFor(() => expect(question()).toBeNull());
+        expect(screen.getByTestId("name-input")).toHaveValue("Test Name");
+      }
     });
   });
 });

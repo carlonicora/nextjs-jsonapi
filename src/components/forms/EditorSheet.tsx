@@ -303,7 +303,19 @@ export function EditorSheet<T extends FieldValues>({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={handleOpenChange}>
+      <Sheet
+        open={open}
+        onOpenChange={(nextOpen, details) => {
+          // `useEditorDialog` handles Escape. The key reaches the sheet's own listener only when the hook
+          // left it to a layer above, such as the discard question: closing here would ask it again.
+          if (details.reason === "escape-key") {
+            details.cancel();
+            details.allowPropagation();
+            return;
+          }
+          handleOpenChange(nextOpen);
+        }}
+      >
         {dialogOpen === undefined &&
           forceShow === undefined &&
           (trigger ? (
