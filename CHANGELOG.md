@@ -1,3 +1,9 @@
+## [6.64.2](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.64.1...v6.64.2) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **forms:** pressing Escape as soon as the unsaved changes question appears in an editor sheet now dismisses the question; before, the sheet took the key while it still had the focus and the question stayed open ([5400b2f](https://github.com/carlonicora/nextjs-jsonapi/commit/5400b2f67ab4877607a7b9877e274b1f9c5f6559))
+
 ## [6.64.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.64.0...v6.64.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
