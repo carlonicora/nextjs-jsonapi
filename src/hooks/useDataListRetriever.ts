@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ClientAbstractService } from "../core/abstracts/ClientAbstractService";
+import {
+  ClientAbstractService,
+  type ClientNextRef,
+  type ClientPreviousRef,
+  type ClientSelfRef,
+  type ClientTotalRef,
+} from "../core/abstracts/ClientAbstractService";
 import { getLastApiMeta, getLastApiTotal } from "../core/abstracts/AbstractService";
 import { useListSortParam } from "./useListSortParam";
 
@@ -22,6 +28,15 @@ export type DataListRetriever<T> = {
   previous?: (onlyNewRecords?: boolean) => Promise<void>;
   search: (search: string) => Promise<void>;
   refresh: () => Promise<void>;
+  /**
+   * Reloads the list in place: the shown rows and `isLoaded` stay while page one and then the
+   * `next` pages are fetched until at least as many rows as are shown are held (or there is no
+   * next page); then rows, pages, total and meta are swapped in one go. Asked while a fetch or a
+   * reload runs, it runs once more when that ends. A newer refresh, search or refine supersedes it.
+   * An error keeps the shown rows and sets `error`. Follows `requiresSearch` as `refresh` does and
+   * does nothing once the list is unmounted. Optional so hand-built retrievers keep compiling.
+   */
+  reload?: () => Promise<void>;
   addAdditionalParameter: (key: string, value: any | null) => void;
   removeAdditionalParameter: (key: string) => void;
   setRefreshedElement: (element: T) => void;
@@ -44,6 +59,41 @@ export type DataListRetriever<T> = {
   error?: unknown;
 };
 
+type PageRefs = { next: ClientNextRef; previous: ClientPreviousRef; self: ClientSelfRef; total: ClientTotalRef };
+
+function newPageRefs(): PageRefs {
+  return { next: {}, previous: {}, self: {}, total: {} };
+}
+
+/** The parameters a list load hands to the retriever. */
+function buildRetrieverParams(params: {
+  base: Record<string, any> | undefined;
+  additional: Record<string, any>;
+  search: string;
+  sort: string | undefined;
+  refs: PageRefs;
+}): Record<string, any> {
+  const built: Record<string, any> = { ...(params.base ?? {}), ...params.additional };
+  // An explicit `search` passed through addAdditionalParameter wins: overwriting it
+  // with the internal term (only ever set by `search()`) silently dropped it.
+  if (params.additional.search === undefined) built.search = params.search;
+  if (params.sort !== undefined) built.sort = params.sort;
+  built.next = params.refs.next;
+  built.previous = params.refs.previous;
+  built.self = params.refs.self;
+  built.total = params.refs.total;
+  return built;
+}
+
+/** A list that requires a search loads only on a refine or a list (re)load; a page fetch waits for the search. */
+function blockedByRequiresSearch(params: {
+  requiresSearch?: boolean;
+  isRefine?: boolean;
+  isRefresh?: boolean;
+}): boolean {
+  return params.requiresSearch === true && params.isRefine !== true && params.isRefresh !== true;
+}
+
 export function useDataListRetriever<T>(params: {
   ready?: boolean;
   retriever: (params: any) => Promise<T[]>;
@@ -65,12 +115,27 @@ export function useDataListRetriever<T>(params: {
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<unknown>(undefined);
   const [ready, setReady] = useState<boolean>(params.ready ?? true);
+  /** Raised when a fetch or a reload ends with a reload owed: an effect starts it after the commit. */
+  const [owedReloadTick, setOwedReloadTick] = useState(0);
   const searchTermRef = useRef<string>("");
   const additionalParamsRef = useRef<any>({});
   const requestIdRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
   const isFetchingRef = useRef(false);
   const isPaginatingRef = useRef(false);
+  const isReloadingRef = useRef(false);
+  /** One reload owed: asked while a fetch or a reload ran. Never a queue. */
+  const reloadPendingRef = useRef(false);
+  /** Whether the latest request id belongs to a pagination fetch (next/previous). */
+  const lastFetchWasPageRef = useRef(false);
+  /** False once the list is unmounted (or hidden by Cache Components' <Activity>): a reload then sets nothing. */
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   // The sort lives in the page address. The first fetch waits until the address has been
   // read, so a restored sort is fetched once instead of unsorted first and sorted after.
@@ -172,9 +237,14 @@ export function useDataListRetriever<T>(params: {
       if (isFetchingRef.current && !fetchParams?.isRefine && !fetchParams?.callNext && !fetchParams?.callPrevious)
         return;
 
-      if (stableParams.requiresSearch === true && fetchParams?.isRefine !== true && fetchParams?.isRefresh !== true) {
+      if (
+        blockedByRequiresSearch({
+          requiresSearch: stableParams.requiresSearch,
+          isRefine: fetchParams?.isRefine,
+          isRefresh: fetchParams?.isRefresh,
+        })
+      )
         return;
-      }
 
       if (
         fetchParams?.force !== true &&
@@ -196,6 +266,10 @@ export function useDataListRetriever<T>(params: {
       }
 
       const thisRequestId = ++requestIdRef.current;
+      const isPage = fetchParams?.callNext === true || fetchParams?.callPrevious === true;
+      lastFetchWasPageRef.current = isPage;
+      // A newer list fetch (first load, refresh, search, refine, sort) reads what a waiting reload would.
+      if (!isPage) reloadPendingRef.current = false;
       isFetchingRef.current = true;
 
       const currentSearchTerm = searchTermRef.current;
@@ -204,10 +278,7 @@ export function useDataListRetriever<T>(params: {
 
       try {
         let response: T[];
-        const nextRef = { next: undefined };
-        const previousRef = { previous: undefined };
-        const selfRef = { self: undefined };
-        const totalRef = { total: undefined as number | undefined };
+        const refs = newPageRefs();
 
         if (nextPage && fetchParams?.callNext && fetchParams?.isRefine !== true) {
           const ServiceClass = stableParams.service as typeof ClientAbstractService;
@@ -215,10 +286,10 @@ export function useDataListRetriever<T>(params: {
           response = await ServiceClass.next<T[]>({
             type: stableParams.type,
             endpoint: nextPage,
-            next: nextRef,
-            previous: previousRef,
-            self: selfRef,
-            total: totalRef,
+            next: refs.next,
+            previous: refs.previous,
+            self: refs.self,
+            total: refs.total,
           });
         } else if (previousPage && fetchParams?.callPrevious && fetchParams?.isRefine !== true) {
           const ServiceClass = stableParams.service as typeof ClientAbstractService;
@@ -226,29 +297,21 @@ export function useDataListRetriever<T>(params: {
           response = await ServiceClass.previous<T[]>({
             type: stableParams.type,
             endpoint: previousPage,
-            next: nextRef,
-            previous: previousRef,
-            self: selfRef,
-            total: totalRef,
+            next: refs.next,
+            previous: refs.previous,
+            self: refs.self,
+            total: refs.total,
           });
         } else {
-          let retrieverParams = stableParams.retrieverParams ? { ...stableParams.retrieverParams } : {};
-
-          retrieverParams = {
-            ...retrieverParams,
-            ...additionalParamsRef.current,
-          };
-
-          // An explicit `search` passed through addAdditionalParameter wins: overwriting it
-          // with the internal term (only ever set by `search()`) silently dropped it.
-          if (additionalParamsRef.current.search === undefined) retrieverParams.search = currentSearchTerm;
-          if (sortRef.current !== undefined) retrieverParams.sort = sortRef.current;
-          retrieverParams.next = nextRef;
-          retrieverParams.previous = previousRef;
-          retrieverParams.self = selfRef;
-          retrieverParams.total = totalRef;
-
-          response = await stableParams.retriever(retrieverParams);
+          response = await stableParams.retriever(
+            buildRetrieverParams({
+              base: stableParams.retrieverParams,
+              additional: additionalParamsRef.current,
+              search: currentSearchTerm,
+              sort: sortRef.current,
+              refs,
+            }),
+          );
         }
 
         // Only update state if this is still the latest request and wasn't aborted
@@ -260,10 +323,10 @@ export function useDataListRetriever<T>(params: {
           }
           setIsLoaded(true);
           setError(undefined);
-          setNextPage(nextRef.next ? nextRef.next : undefined);
-          setPreviousPage(previousRef.previous ? previousRef.previous : undefined);
+          setNextPage(refs.next.next ? refs.next.next : undefined);
+          setPreviousPage(refs.previous.previous ? refs.previous.previous : undefined);
           // Get total from ref (if service forwarded it) or from lastApiTotal (automatic)
-          const apiTotal = totalRef.total ?? getLastApiTotal();
+          const apiTotal = refs.total.total ?? getLastApiTotal();
           if (apiTotal !== undefined) {
             setTotal(apiTotal);
           }
@@ -284,6 +347,8 @@ export function useDataListRetriever<T>(params: {
         if (thisRequestId === requestIdRef.current) {
           isFetchingRef.current = false;
           isPaginatingRef.current = false;
+          // Never started from here: the rows this fetch appended are not committed yet.
+          if (reloadPendingRef.current) setOwedReloadTick((tick) => tick + 1);
         }
       }
     },
@@ -345,6 +410,15 @@ export function useDataListRetriever<T>(params: {
   useEffect(() => {
     fetchDataRef.current = fetchData;
     isLoadedRef.current = isLoaded;
+  });
+  // What a reload reads, mirrored after every commit so it never depends on a stale closure.
+  const dataRef = useRef(data);
+  const stableParamsRef = useRef(stableParams);
+  const canFetchRef = useRef(ready && sortReady);
+  useEffect(() => {
+    dataRef.current = data;
+    stableParamsRef.current = stableParams;
+    canFetchRef.current = ready && sortReady;
   });
   const wasHiddenRef = useRef(false);
   useEffect(() => {
@@ -432,6 +506,92 @@ export function useDataListRetriever<T>(params: {
     fetchData({ isRefresh: true });
   }, [fetchData]);
 
+  const reload = useCallback(async (): Promise<void> => {
+    if (!isMountedRef.current || !canFetchRef.current) return;
+    const { service, type, retriever, retrieverParams, requiresSearch } = stableParamsRef.current;
+    // The requiresSearch rule exactly as refresh meets it: a reload is a list load (isRefresh).
+    if (blockedByRequiresSearch({ requiresSearch, isRefresh: true })) return;
+    if (isFetchingRef.current || isReloadingRef.current) {
+      reloadPendingRef.current = true;
+      return;
+    }
+    isReloadingRef.current = true;
+    const thisRequestId = ++requestIdRef.current;
+    lastFetchWasPageRef.current = false;
+    const superseded = () => thisRequestId !== requestIdRef.current;
+    // A newer pagination fetch moved the list on: this reload is owed again once it ended.
+    const owedAgain = () => {
+      if (lastFetchWasPageRef.current) reloadPendingRef.current = true;
+    };
+    // Current: a reload starts from a caller's handler or effect, or from the owed-reload effect, all after a commit.
+    const shownCount = dataRef.current?.length ?? 0;
+    try {
+      const firstRefs = newPageRefs();
+      const rows: T[] = [
+        ...(await retriever(
+          buildRetrieverParams({
+            base: retrieverParams,
+            additional: additionalParamsRef.current,
+            search: searchTermRef.current,
+            sort: sortRef.current,
+            refs: firstRefs,
+          }),
+        )),
+      ];
+      let nextLink = firstRefs.next.next;
+      let lastTotal = firstRefs.total.total;
+      while (!superseded() && isMountedRef.current && nextLink && rows.length < shownCount) {
+        const pageRefs = newPageRefs();
+        const pageRows = await (service as typeof ClientAbstractService).next<T[]>({
+          type,
+          endpoint: nextLink,
+          next: pageRefs.next,
+          previous: pageRefs.previous,
+          self: pageRefs.self,
+          total: pageRefs.total,
+        });
+        rows.push(...pageRows);
+        nextLink = pageRefs.next.next;
+        lastTotal = pageRefs.total.total ?? lastTotal;
+      }
+      if (!isMountedRef.current) return;
+      if (superseded()) {
+        owedAgain();
+        return;
+      }
+      setData(rows);
+      setNextPage(nextLink ? nextLink : undefined);
+      setPreviousPage(firstRefs.previous.previous ? firstRefs.previous.previous : undefined);
+      const apiTotal = lastTotal ?? getLastApiTotal();
+      if (apiTotal !== undefined) setTotal(apiTotal);
+      const apiMeta = getLastApiMeta();
+      if (apiMeta !== undefined) setMeta(apiMeta);
+      setError(undefined);
+    } catch (reloadError) {
+      if (!isMountedRef.current) return;
+      if (superseded()) {
+        owedAgain();
+        return;
+      }
+      // The shown rows stay; the error says the last load failed.
+      setError(reloadError ?? new Error("The list could not be reloaded"));
+      console.error("Error reloading data:", reloadError);
+    } finally {
+      isReloadingRef.current = false;
+      if (!isMountedRef.current) reloadPendingRef.current = false;
+      // Never started from here: a page fetch may have appended rows that are not committed yet.
+      else if (reloadPendingRef.current) setOwedReloadTick((tick) => tick + 1);
+    }
+  }, []);
+
+  // An owed reload starts after the commit that holds the rows of the fetch it waited for, so it counts every shown row.
+  useEffect(() => {
+    if (owedReloadTick === 0) return;
+    if (!reloadPendingRef.current || isFetchingRef.current || isReloadingRef.current) return;
+    reloadPendingRef.current = false;
+    void reload();
+  }, [owedReloadTick, reload]);
+
   // Cleanup abort controller on unmount
   useEffect(() => {
     return () => {
@@ -454,6 +614,7 @@ export function useDataListRetriever<T>(params: {
     addAdditionalParameter: addAdditionalParameter,
     removeAdditionalParameter: removeAdditionalParameter,
     refresh: refresh,
+    reload: reload,
     setRefreshedElement: setRefreshedElement,
     isSearch: isSearch,
     removeElement: removeElement,
