@@ -1,3 +1,9 @@
+## [6.65.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.64.2...v6.65.0) (2026-12-24)
+
+### 🚀 Features
+
+* **lists:** useDataListRetriever has a reload() that reads the list again in place: the rows on screen stay until the new ones are ready, as many rows as were shown are fetched again, a reload asked while another load runs starts once that load ends, and a failed reload keeps the rows and sets error ([207b456](https://github.com/carlonicora/nextjs-jsonapi/commit/207b456adbda80e3140f6065c020b62c4355fb53))
+
 ## [6.64.2](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.64.1...v6.64.2) (2026-12-23)
 
 ### 🐛 Bug Fixes
