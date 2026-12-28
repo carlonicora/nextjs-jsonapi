@@ -24,13 +24,14 @@ export function FormSlider({
 
   return (
     <div className="flex w-full flex-col">
-      <FormFieldWrapper form={form} name={id} label={name} description={description}>
-        {() => (
+      <FormFieldWrapper form={form} name={id} label={name} description={description} labelFor="button">
+        {(_field, _fieldState, control) => (
           <div>
             {showPercentage && (
               <div className="text-muted-foreground mb-2 flex w-full justify-center text-xs/relaxed">{`${value}%`}</div>
             )}
             <Slider
+              {...control}
               onValueChange={(val) => {
                 const newValue = Array.isArray(val) ? val[0] : val;
                 form.setValue(id, newValue);

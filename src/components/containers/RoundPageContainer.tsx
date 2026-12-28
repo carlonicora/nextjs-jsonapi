@@ -144,7 +144,7 @@ type RoundPageContainerProps = {
 
 // Rail trigger class: the rail is a LIST, not a column of buttons — the same
 // treatment as the handbook reader's section rail (HandbookPageNavigator /
-// HandbookPageToc in a360ai): entries at `text-xs` on a `border-s-2` rule, and
+// HandbookPageToc): entries at `text-xs` on a `border-s-2` rule, and
 // the active one marked by turning that rule and its label `primary` rather
 // than by growing a filled box around it.
 //

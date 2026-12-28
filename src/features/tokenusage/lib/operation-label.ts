@@ -3,7 +3,7 @@
  * token-usage operation types (`summariser`, `massima_extraction`, …).
  *
  * The set of operations is application-specific — the package cannot know that
- * a360ai calls `massima_extraction` "Estrazione Massime" — so the package looks
+ * an app calls `massima_extraction` "Estrazione Massime" — so the package looks
  * the copy up here and falls back to the raw key when the app has no entry.
  */
 export const OPERATION_LABEL_NAMESPACE = "token_usage.types";

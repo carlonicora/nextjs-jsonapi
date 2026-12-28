@@ -34,9 +34,11 @@ const USERS_ADMIN_PAGE_URL = "/administration/users";
 type UserProviderProps = {
   children: ReactNode;
   dehydratedUser?: JsonApiHydratedDataInterface;
+  /** Replaces the default body of the delete-user confirmation; rendered as-is. */
+  userDeleterDescription?: ReactNode;
 };
 
-export const UserProvider = ({ children, dehydratedUser }: UserProviderProps) => {
+export const UserProvider = ({ children, dehydratedUser, userDeleterDescription }: UserProviderProps) => {
   const generateUrl = usePageUrlGenerator();
   const { hasPermissionToModule, hasRole } = useCurrentUserContext<UserInterface>();
   const t = useTranslations();
@@ -87,7 +89,7 @@ export const UserProvider = ({ children, dehydratedUser }: UserProviderProps) =>
         if (!user.isActivated)
           functions.push(<UserResentInvitationEmail key={`UserResentInvitationEmail`} user={user} />);
 
-        actionBar.push(<UserDeleter key={`UserDeleter`} user={user} />);
+        actionBar.push(<UserDeleter key={`UserDeleter`} user={user} description={userDeleterDescription} />);
 
         // Opt-in: only apps that registered AccountDeletionModule, platform administrators only.
         if (hasRole(getRoleId().Administrator) && isAccountDeletionEnabled())

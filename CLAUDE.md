@@ -194,8 +194,7 @@ stylesheet:
 }
 ```
 
-Known status: `a360ai` has it (`apps/web/src/app/globals.css`). `neural-erp`
-does **not** — its buttons are pointer-less until the rule is added there.
+Known status: `neural-erp` does **not** have it (`apps/web/src/app/globals.css`) — its buttons are pointer-less until the rule is added there.
 
 ## Consumer requirement — `success` color token
 

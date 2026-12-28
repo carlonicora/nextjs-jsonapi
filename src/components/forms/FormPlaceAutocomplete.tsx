@@ -278,10 +278,18 @@ export function FormPlaceAutocomplete({
   if (loadError) {
     return (
       <div className="flex w-full flex-col">
-        <FormFieldWrapper form={form} name={id} label={name} description={description} isRequired={isRequired}>
-          {(field) => (
+        <FormFieldWrapper
+          form={form}
+          name={id}
+          label={name}
+          description={description}
+          isRequired={isRequired}
+          labelFor="input"
+        >
+          {(field, _fieldState, control) => (
             <Input
               {...field}
+              {...control}
               placeholder={placeholder}
               disabled={disabled}
               data-testid={testId}
@@ -295,10 +303,18 @@ export function FormPlaceAutocomplete({
 
   return (
     <div className="flex w-full flex-col" ref={containerRef}>
-      <FormFieldWrapper form={form} name={id} label={name} description={description} isRequired={isRequired}>
-        {(field) => (
+      <FormFieldWrapper
+        form={form}
+        name={id}
+        label={name}
+        description={description}
+        isRequired={isRequired}
+        labelFor="input"
+      >
+        {(field, _fieldState, control) => (
           <div className="relative">
             <Input
+              {...control}
               value={inputValue}
               onChange={(e) => handleInputChange(e.target.value)}
               onBlur={field.onBlur}

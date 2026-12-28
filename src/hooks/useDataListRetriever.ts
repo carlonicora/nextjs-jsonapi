@@ -27,6 +27,7 @@ export type DataListRetriever<T> = {
   next?: (onlyNewRecords?: boolean) => Promise<void>;
   previous?: (onlyNewRecords?: boolean) => Promise<void>;
   search: (search: string) => Promise<void>;
+  /** Empties the list and loads page one again. Asked while a load runs, it replaces that load. */
   refresh: () => Promise<void>;
   /**
    * Reloads the list in place: the shown rows and `isLoaded` stay while page one and then the
@@ -230,7 +231,7 @@ export function useDataListRetriever<T>(params: {
         return;
       }
 
-      // Prevent concurrent fetches, except a refine (search / parameter change) or pagination.
+      // Prevent concurrent fetches, except a refine (search / parameter change / refresh) or pagination.
       // A refine has already written its term or parameter into the refs, so dropping it lost
       // the user's filter for good; it supersedes the in-flight call instead, whose response the
       // request-id check below discards.
@@ -503,7 +504,9 @@ export function useDataListRetriever<T>(params: {
     setNextPage(undefined);
     setPreviousPage(undefined);
     setData(undefined); // Clear stale data immediately before fetching new data
-    fetchData({ isRefresh: true });
+    // As a refine, it replaces a load still running, which may have read the list before the change this
+    // refresh was asked for. `force`: a loaded list that fits on one page is fetched too.
+    fetchData({ isRefine: true, isRefresh: true, force: true });
   }, [fetchData]);
 
   const reload = useCallback(async (): Promise<void> => {

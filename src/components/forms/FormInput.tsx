@@ -38,8 +38,15 @@ export function FormInput({
 
   return (
     <div className="flex w-full flex-col">
-      <FormFieldWrapper form={form} name={id} label={name} description={description} isRequired={isRequired}>
-        {(field) => {
+      <FormFieldWrapper
+        form={form}
+        name={id}
+        label={name}
+        description={description}
+        isRequired={isRequired}
+        labelFor="input"
+      >
+        {(field, _fieldState, control) => {
           const handleBlur = async (e: React.FocusEvent<HTMLInputElement>) => {
             let value = e.target.value;
 
@@ -89,6 +96,7 @@ export function FormInput({
 
           const inputProps = {
             ...field,
+            ...control,
             autoFocus: autoFocus === true,
             type: type === "password" ? "password" : "text",
             inputMode: (type === "number" || type === "currency" || type === "decimal" ? "decimal" : undefined) as

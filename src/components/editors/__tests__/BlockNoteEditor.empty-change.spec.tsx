@@ -228,7 +228,7 @@ describe("BlockNoteEditor change reports", () => {
   });
 
   it("reports the suggested changes it loads in diff mode, with unresolved changes, to the parent", async () => {
-    // a360ai's judicial acts learn the text, and that changes are unresolved, from this change.
+    // An app's document editor learns the text, and that changes are unresolved, from this change.
     render(
       <BlockNoteEditor
         id="act-1"

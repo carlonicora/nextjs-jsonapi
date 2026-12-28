@@ -5,6 +5,8 @@ export class AuditLogService extends AbstractService {
   static async findActivityByEntity(params: {
     entityType: string;
     entityId: string;
+    /** The whole history in one answer, instead of its newest page. */
+    fetchAll?: boolean;
     next?: NextRef;
   }): Promise<AuditLogInterface[]> {
     const endpoint = new EndpointCreator({
@@ -13,6 +15,8 @@ export class AuditLogService extends AbstractService {
       childEndpoint: params.entityType,
       childId: params.entityId,
     });
+
+    if (params.fetchAll) endpoint.addAdditionalParam("fetchAll", "true");
 
     return this.callApi({
       type: Modules.AuditLog,

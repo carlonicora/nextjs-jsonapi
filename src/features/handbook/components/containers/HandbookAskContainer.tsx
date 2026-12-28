@@ -99,8 +99,8 @@ export function HandbookAskContainer({ handbookThreadId }: HandbookAskContainerP
       >
         {/* No `rounded-lg border` here. `AssistantPageContainer` has them on
             this wrapper, but RoundPageContainer already draws the card's border
-            around this child, so copying them doubles it. a360's own chat
-            content — ConversationMessageContainer — is a bare
+            around this child, so copying them doubles it. The chat
+            content is a bare
             `flex h-full w-full min-h-0 flex-col`, and that is the shape this
             app's pages are built to. */}
         <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">

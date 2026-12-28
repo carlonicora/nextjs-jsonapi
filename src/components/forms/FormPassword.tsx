@@ -33,10 +33,12 @@ export function FormPassword({
         isRequired={isRequired}
         description={description}
         testId={testId}
+        labelFor="input"
       >
-        {(field) => (
+        {(field, _fieldState, control) => (
           <PasswordInput
             {...field}
+            {...control}
             className="w-full"
             disabled={disabled === true || form.formState.isSubmitting}
             placeholder={placeholder ? placeholder : ""}

@@ -37,10 +37,12 @@ export function FormTextarea({
         description={description}
         isRequired={isRequired}
         testId={testId}
+        labelFor="input"
       >
-        {(field) => (
+        {(field, _fieldState, control) => (
           <Textarea
             {...field}
+            {...control}
             ref={textareaRef}
             className={cn("min-h-96 w-full", className)}
             disabled={disabled === true || form.formState.isSubmitting}

@@ -45,7 +45,7 @@ export const UserSearchPopover = ({ children, onSelect, align = "start", classNa
       <PopoverContent align={align} onClick={(e) => e.stopPropagation()} className={className ?? "w-80"}>
         <Command shouldFilter={false}>
           <div className="relative mb-2 w-full">
-            <SearchIcon className="text-muted-foreground absolute top-2.5 start-2.5 h-4 w-4" />
+            <SearchIcon className="text-muted-foreground absolute top-1/2 -translate-y-1/2 start-2.5 h-4 w-4" />
             <Input
               placeholder={t(`ui.search.placeholder`, { type: t(`entities.users`, { count: 1 }) })}
               type="text"
@@ -55,15 +55,19 @@ export const UserSearchPopover = ({ children, onSelect, align = "start", classNa
               onClick={(e) => e.stopPropagation()}
             />
             {isLoading ? (
-              <RefreshCwIcon className="text-muted-foreground absolute top-2.5 end-2.5 h-4 w-4 animate-spin" />
+              <RefreshCwIcon className="text-muted-foreground absolute top-1/2 -translate-y-1/2 end-2.5 h-4 w-4 animate-spin" />
             ) : searchQuery ? (
-              <XIcon
-                className="text-muted-foreground hover:text-foreground absolute top-2.5 end-2.5 h-4 w-4 cursor-pointer"
+              <button
+                type="button"
+                aria-label={t("ui.buttons.clear")}
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 -translate-y-1/2 end-2.5 cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   clearSearch();
                 }}
-              />
+              >
+                <XIcon className="h-4 w-4" />
+              </button>
             ) : null}
           </div>
           <CommandList>

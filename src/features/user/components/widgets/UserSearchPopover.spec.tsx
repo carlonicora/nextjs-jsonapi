@@ -65,4 +65,44 @@ describe("UserSearchPopover", () => {
     await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(1), { timeout: 3000 });
     expect(within(list).getByRole("option", { name: "Anna Bianchi" })).toBeInTheDocument();
   });
+
+  it("asks once when the first load fails, not in a loop", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    findMany.mockReset();
+    findMany.mockRejectedValue(new Error("down"));
+    await openList();
+
+    expect(await screen.findByText("ui.search.no_results")).toBeInTheDocument();
+    await waitFor(() => expect(consoleError).toHaveBeenCalledWith("Failed to load users:", expect.any(Error)));
+    expect(findMany).toHaveBeenCalledTimes(1);
+    consoleError.mockRestore();
+  });
+
+  it("shows the full list again after a user is picked from a search and the list reopened", async () => {
+    const list = await openList();
+    await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(3));
+    await userEvent.type(screen.getByRole("textbox"), "anna");
+    await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(1), { timeout: 3000 });
+
+    await userEvent.click(within(list).getByRole("option", { name: "Anna Bianchi" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    await userEvent.click(screen.getByText("open"));
+
+    const reopened = await screen.findByRole("listbox");
+    await waitFor(() => expect(within(reopened).getAllByRole("option")).toHaveLength(3));
+    expect(findMany.mock.calls.map(([params]) => params.search)).toEqual(["", "anna", ""]);
+  });
+
+  it("loads the full list again when the named clear button is pressed while open", async () => {
+    const list = await openList();
+    await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(3));
+    await userEvent.type(screen.getByRole("textbox"), "anna");
+    await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(1), { timeout: 3000 });
+
+    await userEvent.click(await screen.findByRole("button", { name: "ui.buttons.clear" }));
+
+    await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(3));
+    expect(screen.getByRole("textbox")).toHaveValue("");
+    expect(findMany.mock.calls.map(([params]) => params.search)).toEqual(["", "anna", ""]);
+  });
 });

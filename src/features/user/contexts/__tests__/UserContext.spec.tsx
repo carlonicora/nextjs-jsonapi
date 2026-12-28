@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSharedContext } from "../../../../contexts/SharedContext";
 import { UserProvider } from "../UserContext";
@@ -18,7 +19,7 @@ vi.mock("../../../../roles", () => ({
 
 // The title functions are not under test; the real forms pull in the editor stack.
 vi.mock("../../components/forms", () => ({
-  UserDeleter: () => null,
+  UserDeleter: ({ description }: { description?: ReactNode }) => <div data-testid="deleter">{description}</div>,
   UserEditor: () => null,
   UserReactivator: () => null,
   UserResentInvitationEmail: () => null,
@@ -40,6 +41,11 @@ vi.mock("../../../../core", async (importOriginal) => {
 function BreadcrumbProbe() {
   const { breadcrumbs } = useSharedContext();
   return <span data-testid="breadcrumbs">{JSON.stringify(breadcrumbs)}</span>;
+}
+
+function ActionBarProbe() {
+  const { title } = useSharedContext();
+  return <>{title.actionBar}</>;
 }
 
 const user = { id: "u1", name: "Ada", isDeleted: false, isActivated: true } as any;
@@ -91,5 +97,16 @@ describe("UserContext breadcrumb", () => {
 
   it("shows only the user to a viewer who can neither manage users nor administer", () => {
     expect(renderBreadcrumbs(user)).toEqual([{ name: "Ada", href: "/users/u1" }]);
+  });
+});
+
+describe("UserContext action bar", () => {
+  it("passes userDeleterDescription to the delete button", () => {
+    render(
+      <UserProvider dehydratedUser={user} userDeleterDescription={<p>Their files go too.</p>}>
+        <ActionBarProbe />
+      </UserProvider>,
+    );
+    expect(screen.getByTestId("deleter")).toHaveTextContent("Their files go too.");
   });
 });

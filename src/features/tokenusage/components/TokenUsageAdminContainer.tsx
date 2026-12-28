@@ -54,7 +54,7 @@ export function TokenUsageAdminContainer() {
   // owning company), which would leave the platform tile and the
   // platform-by-operation panel as permanent zeros. Treat "nothing to show" the
   // same way a company filter is treated — the customer half then takes full
-  // width. a360ai is unaffected: it has real platform spend.
+  // width. A deployment with real platform spend is unaffected.
   const platformIsEmpty = useMemo(
     () =>
       summary

@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useId } from "react";
 import { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { Checkbox, FieldDescription } from "../../shadcnui";
 import { FormFieldWrapper } from "./FormFieldWrapper";
@@ -20,17 +20,31 @@ export function GdprConsentCheckbox<T extends FieldValues>({
   description,
   required,
 }: GdprConsentCheckboxProps<T>) {
+  const descriptionId = useId();
+
   return (
-    <FormFieldWrapper form={form} name={id} orientation="horizontal">
-      {(field) => (
+    <FormFieldWrapper form={form} name={id} orientation="horizontal" labelFor="input">
+      {(field, _fieldState, control) => (
         <div className="flex flex-row items-start space-x-3 space-y-0">
-          <Checkbox checked={field.value} onCheckedChange={field.onChange} aria-required={required} />
+          <Checkbox
+            {...control}
+            aria-describedby={
+              [description && descriptionId, control["aria-describedby"]].filter(Boolean).join(" ") || undefined
+            }
+            checked={field.value}
+            onCheckedChange={field.onChange}
+            aria-required={required}
+          />
           <div className="space-y-1 leading-none">
-            <span className="text-sm font-normal">
+            <label htmlFor={control.id} className="text-sm font-normal">
               {label}
               {required && <span className="ms-1 text-destructive">*</span>}
-            </span>
-            {description && <FieldDescription className="text-xs">{description}</FieldDescription>}
+            </label>
+            {description && (
+              <FieldDescription id={descriptionId} className="text-xs">
+                {description}
+              </FieldDescription>
+            )}
           </div>
         </div>
       )}

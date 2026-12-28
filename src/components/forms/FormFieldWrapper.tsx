@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useCallback, useSyncExternalStore } from "react";
+import { ReactNode, useCallback, useId, useSyncExternalStore } from "react";
 import {
   Controller,
   ControllerFieldState,
@@ -10,6 +10,18 @@ import {
   UseFormReturn,
 } from "react-hook-form";
 import { Field, FieldDescription, FieldError, FieldLabel } from "../../shadcnui";
+import { cn } from "../../utils";
+
+/**
+ * What a control needs to belong to its field: spread it on the element the user operates. The ids are
+ * generated, so two forms with the same field names never share one.
+ */
+export type FormFieldControl = {
+  id: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: true;
+};
 
 type FormFieldWrapperProps<T extends FieldValues> = {
   form: UseFormReturn<T>;
@@ -25,9 +37,31 @@ type FormFieldWrapperProps<T extends FieldValues> = {
   isRequired?: boolean;
   orientation?: "vertical" | "horizontal" | "responsive";
   className?: string;
-  children: (field: ControllerRenderProps<T, Path<T>>, fieldState: ControllerFieldState) => ReactNode;
+  /**
+   * What the label (and the description and the error) belong to.
+   * - `"group"` (default): the field as a whole. It suits any children: a picker's button keeps its own
+   *   name, its value, and a click on the label does nothing.
+   * - `"input"`: one native input, textarea, checkbox or switch. A click on the label focuses or toggles it.
+   * - `"button"`: one control built on a button, such as a select. It takes the label as its name, and a
+   *   click on the label does not press it.
+   *
+   * With `"input"` and `"button"` the children must spread the third argument, `control`, on that element.
+   */
+  labelFor?: "group" | "input" | "button";
+  children: (
+    field: ControllerRenderProps<T, Path<T>>,
+    fieldState: ControllerFieldState,
+    control: FormFieldControl,
+  ) => ReactNode;
   testId?: string;
 };
+
+/**
+ * A picker draws its own box inside its popover trigger, where `aria-invalid` on a control cannot reach
+ * it. The field paints that box as an invalid input. The popup is portalled, so its search box is not.
+ */
+const INVALID_PICKER_CLASSES =
+  "data-[invalid=true]:[&_[data-slot=popover-trigger]_.border-input]:border-destructive data-[invalid=true]:[&_[data-slot=popover-trigger]_.border-input]:ring-[2px] data-[invalid=true]:[&_[data-slot=popover-trigger]_.border-input]:ring-destructive/20 dark:data-[invalid=true]:[&_[data-slot=popover-trigger]_.border-input]:border-destructive/50 dark:data-[invalid=true]:[&_[data-slot=popover-trigger]_.border-input]:ring-destructive/40";
 
 /**
  * Whether the form holds no value for the field. `Controller` cannot tell: for a field set to
@@ -54,37 +88,60 @@ export function FormFieldWrapper<T extends FieldValues>({
   isRequired,
   orientation = "vertical",
   className,
+  labelFor = "group",
   children,
   testId,
 }: FormFieldWrapperProps<T>) {
   const isCleared = useIsCleared(form, name);
+  const id = useId();
+  const labelId = `${id}-label`;
+  const descriptionId = `${id}-description`;
+  const errorId = `${id}-error`;
+  const isGroup = labelFor === "group";
+
+  const labelElement = label && (
+    <FieldLabel id={labelId} htmlFor={labelFor === "input" ? id : undefined}>
+      {label}
+      {isRequired && <span className="ms-1 text-destructive">*</span>}
+    </FieldLabel>
+  );
 
   return (
     <Controller
       control={form.control}
       name={name}
-      render={({ field, fieldState }) => (
-        <Field orientation={orientation} className={className} data-invalid={!!fieldState.error} data-testid={testId}>
-          {label &&
-            (labelAction ? (
+      render={({ field, fieldState }) => {
+        // An error without a message renders nothing, so nothing may point at it.
+        const describedBy =
+          [description && descriptionId, fieldState.error?.message && errorId].filter(Boolean).join(" ") || undefined;
+        const control: FormFieldControl = { id };
+        if (labelFor === "button" && label) control["aria-labelledby"] = labelId;
+        if (!isGroup && describedBy) control["aria-describedby"] = describedBy;
+        if (fieldState.error) control["aria-invalid"] = true;
+
+        return (
+          <Field
+            orientation={orientation}
+            className={cn(INVALID_PICKER_CLASSES, className)}
+            data-invalid={!!fieldState.error}
+            data-testid={testId}
+            aria-labelledby={isGroup && label ? labelId : undefined}
+            aria-describedby={isGroup ? describedBy : undefined}
+          >
+            {labelElement && labelAction ? (
               <div className="flex w-full items-center justify-between gap-2">
-                <FieldLabel>
-                  {label}
-                  {isRequired && <span className="ms-1 text-destructive">*</span>}
-                </FieldLabel>
+                {labelElement}
                 {labelAction}
               </div>
             ) : (
-              <FieldLabel>
-                {label}
-                {isRequired && <span className="ms-1 text-destructive">*</span>}
-              </FieldLabel>
-            ))}
-          {children(isCleared ? { ...field, value: undefined as typeof field.value } : field, fieldState)}
-          {description && <FieldDescription>{description}</FieldDescription>}
-          {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
-        </Field>
-      )}
+              labelElement
+            )}
+            {children(isCleared ? { ...field, value: undefined as typeof field.value } : field, fieldState, control)}
+            {description && <FieldDescription id={descriptionId}>{description}</FieldDescription>}
+            {fieldState.error && <FieldError id={errorId}>{fieldState.error.message}</FieldError>}
+          </Field>
+        );
+      }}
     />
   );
 }

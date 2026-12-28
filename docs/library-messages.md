@@ -158,7 +158,7 @@ suite prove nothing was lost.
   are not scanned;
 - `messages/it.json` does not have exactly the key paths of `messages/en.json`;
 - a value in either file contains an app name (`wyrdli`, `phlow`, `adhstudy`,
-  `neural-erp`, `neural erp`, `a360ai`, `avvocato360`, `360studioai`, `only35`,
+  `neural-erp`, `neural erp`, `only35`,
   `dreamer`, case-insensitive) or an app domain word.
 
 Keys on `APP_PROVIDED_KEYS` are exempt from the first two rules and never reported as

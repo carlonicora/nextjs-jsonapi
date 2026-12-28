@@ -42,8 +42,9 @@ export function FormSelect({
         isRequired={isRequired}
         orientation={useRows ? "horizontal" : "vertical"}
         testId={testId}
+        labelFor="button"
       >
-        {(field) => (
+        {(field, _fieldState, control) => (
           <Select
             onValueChange={(e) => {
               const actual = e === EMPTY_VALUE ? "" : e;
@@ -57,7 +58,7 @@ export function FormSelect({
             disabled={disabled}
             data-testid={testId}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger {...control} className="w-full">
               <SelectValue>
                 {field.value ? values.find((v) => v.id === field.value)?.text : (placeholder ?? "")}
               </SelectValue>

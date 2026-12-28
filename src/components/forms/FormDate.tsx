@@ -123,11 +123,19 @@ export function FormDate({
 
   return (
     <div className="flex w-full flex-col">
-      <FormFieldWrapper form={form} name={id} label={name} isRequired={isRequired} description={description}>
-        {(field) => (
+      <FormFieldWrapper
+        form={form}
+        name={id}
+        label={name}
+        isRequired={isRequired}
+        description={description}
+        labelFor="input"
+      >
+        {(field, _fieldState, control) => (
           <Popover open={open} onOpenChange={setOpen} modal={true}>
             <InputGroup>
               <InputGroupInput
+                {...control}
                 value={inputValue}
                 onChange={(e) => handleInputChange(e.target.value, field)}
                 placeholder={datePlaceholder}

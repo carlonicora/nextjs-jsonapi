@@ -12,7 +12,7 @@
  * background's `oklch(0.145 0 0)`), which is the harder case for contrast. Taken
  * from `apps/web/src/app/globals.css` (narr8 declares two `:root`/`.dark` pairs;
  * the LATER pair wins, and it is the one read here) — light `oklch(1 0 0)`, dark
- * `oklch(0.205 0 0)`. a360ai declares the same two values.
+ * `oklch(0.205 0 0)`.
  *
  * oklch→hex conversion: the algebraic inverse of the Björn Ottosson OKLab
  * matrices — the same matrices the validator applies in the forward direction —

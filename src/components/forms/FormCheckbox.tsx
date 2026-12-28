@@ -13,21 +13,24 @@ type FormCheckboxProps = {
 };
 
 export function FormCheckbox({ form, id, name, labelBefore, description, isRequired }: FormCheckboxProps) {
-  const simpleLabel = () => {
+  const simpleLabel = (controlId: string) => {
     return (
       // Phone: the label fills the row and is 40px tall, so the whole row toggles the box.
-      <FieldLabel htmlFor={id} className={`font-normal ${labelBefore ? "" : "ms-3"} max-md:min-h-10 max-md:flex-1`}>
+      <FieldLabel
+        htmlFor={controlId}
+        className={`font-normal ${labelBefore ? "" : "ms-3"} max-md:min-h-10 max-md:flex-1`}
+      >
         {name}
       </FieldLabel>
     );
   };
 
-  const label = () => {
-    if (!description) return simpleLabel();
+  const label = (controlId: string) => {
+    if (!description) return simpleLabel(controlId);
     else
       return (
         <Tooltip>
-          <TooltipTrigger>{simpleLabel()}</TooltipTrigger>
+          <TooltipTrigger>{simpleLabel(controlId)}</TooltipTrigger>
           <TooltipContent>{description}</TooltipContent>
         </Tooltip>
       );
@@ -35,13 +38,13 @@ export function FormCheckbox({ form, id, name, labelBefore, description, isRequi
 
   return (
     <div className="flex w-full flex-col">
-      <FormFieldWrapper form={form} name={id} orientation="horizontal">
-        {(field) => (
+      <FormFieldWrapper form={form} name={id} orientation="horizontal" labelFor="input">
+        {(field, _fieldState, control) => (
           <div className="flex gap-x-4 max-md:min-h-10 max-md:items-center">
-            {labelBefore && label()}
+            {labelBefore && label(control.id)}
             {labelBefore && isRequired && <span className="ms-1 text-destructive">*</span>}
-            <Checkbox id={id} checked={field.value ?? false} onCheckedChange={field.onChange} />
-            {!labelBefore && label()}
+            <Checkbox {...control} checked={field.value ?? false} onCheckedChange={field.onChange} />
+            {!labelBefore && label(control.id)}
             {!labelBefore && isRequired && <span className="ms-1 text-destructive">*</span>}
           </div>
         )}

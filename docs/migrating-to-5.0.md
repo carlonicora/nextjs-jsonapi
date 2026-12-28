@@ -31,7 +31,7 @@ usePushNotifications({ currentUser, canSubscribe });
 // canSubscribe: boolean, false for administrators where that rule applies
 ```
 
-The hook no longer reads any context, so an app with its own user context (a360ai)
+The hook no longer reads any context, so an app with its own user context
 can call it. It is exported by name from `@carlonicora/nextjs-jsonapi/client`.
 
 `PushNotificationProvider` (from `/components`) keeps its no-props signature: it reads

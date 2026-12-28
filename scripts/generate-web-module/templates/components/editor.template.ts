@@ -45,7 +45,7 @@ function emptyStateNames(field: FrontendField): { state: string; setter: string 
  * trailing paragraph), which marks the field dirty and makes EditorSheet show
  * the discard dialog on an untouched form. Emptiness is reported by
  * `FormBlockNote`'s `onEmptyChange`; an empty rich-text field never counts as
- * dirty. Pattern: wyrdli ClueEditor / a360ai OpportunityEditor.
+ * dirty. Pattern: wyrdli ClueEditor.
  */
 function generateDirtyState(data: FrontendTemplateData): string {
   const richText = getRichTextFields(data);
