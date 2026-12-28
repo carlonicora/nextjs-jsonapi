@@ -7,6 +7,7 @@ import {
   getCoreRowModel,
   getExpandedRowModel,
   getSortedRowModel,
+  Header,
   Row,
   SortingState,
   TableState,
@@ -16,7 +17,7 @@ import {
 import { cn } from "@/index";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import React, { ReactNode, memo, useMemo, useState } from "react";
+import React, { ReactNode, memo, useMemo, useRef, useState } from "react";
 import { DataListRetriever, TableContent, useListSortParam, useTableGenerator } from "../../hooks";
 import { ModuleWithPermissions } from "../../permissions";
 import { Button, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "../../shadcnui";
@@ -25,11 +26,20 @@ import { MicroLabel } from "../typography";
 import { ContentTableSearch } from "./ContentTableSearch";
 import { ListLoadError } from "./ListLoadError";
 import { ListLoading } from "./ListLoading";
+import {
+  type ColumnMeta,
+  PHONE_CELL,
+  PHONE_FULL,
+  PHONE_HOVER,
+  PHONE_PLACE,
+  PHONE_ROW,
+  handlePhoneRowTap,
+  phoneCells,
+} from "./phoneRow";
+import { PhoneSortMenu, type PhoneSortOption } from "./PhoneSortMenu";
 import { SortableHeader } from "./SortableHeader";
 import { nextSortValue, sortFieldsOf, sortStateFor } from "./sorting";
-
-/** Column `meta` read by the table: cell classes and, for a sortable column, the fields it sorts by. */
-type ColumnMeta = { className?: string; sortFields?: string[] };
+import { usePhoneEmptyCells } from "./usePhoneEmptyCells";
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
 
@@ -127,6 +137,13 @@ type ContentListTableProps = {
    * "no category"): when one is present the table is not empty, so the empty state is not shown.
    */
   summaryRows?: { testId: string; cells: Record<string, ReactNode>; isDataRow?: boolean }[];
+  /**
+   * How the list looks on a phone. `"rows"` (default): each record is a two-line row,
+   * placed from the columns and their `meta.phone` hints. `"table"`: the columns stay and
+   * the table scrolls sideways, for figures that need comparing. A table with
+   * `summaryCells` or `summaryRows` is always `"table"`.
+   */
+  phoneLayout?: "rows" | "table";
 };
 
 type CellRenderer = (context: unknown) => ReactNode;
@@ -296,6 +313,110 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
     }));
   }, [props.groupBy, props.groupOrder, rowModel]);
 
+  const rowsLayout = props.phoneLayout !== "table" && !props.summaryCells && !props.summaryRows;
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  usePhoneEmptyCells(bodyRef, isMobile && rowsLayout);
+
+  // `display` other than table drops the table roles in browsers, so rows layout writes them out.
+  const groupProps = rowsLayout ? { role: "rowgroup", className: "max-md:block" } : {};
+  const fullRowProps = rowsLayout ? { role: "row", className: "max-md:block" } : {};
+  const fullCellRole = rowsLayout ? "cell" : undefined;
+  const fullCellClass = rowsLayout ? PHONE_FULL : undefined;
+
+  const places = rowsLayout
+    ? phoneCells(table.getVisibleLeafColumns().map(({ id, columnDef }) => ({ id, meta: columnDef.meta as ColumnMeta })))
+    : undefined;
+
+  const headerLabel = (header: Header<any, unknown>): ReactNode =>
+    header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext());
+
+  /** The sort a column header offers, or undefined for a plain header. */
+  const headerSort = (header: Header<any, unknown>) => {
+    // Only an explicit `true` opts a column in: TanStack defaults a missing key to sortable.
+    // A server-mode retriever without `setSort` (hand-built) cannot sort: plain header.
+    if (header.isPlaceholder || header.column.columnDef.enableSorting !== true || (!isClientSort && !data.setSort)) {
+      return undefined;
+    }
+    const sortFields = sortFieldsOf(header.column);
+    return {
+      direction: sortStateFor(activeSort, sortFields),
+      defaultDirection: !isClientSort && !activeSort ? sortStateFor(data.defaultSort, sortFields) : undefined,
+      onToggle: () => {
+        const next = nextSortValue(activeSort, sortFields);
+        if (isClientSort) clientSortParam.setSort(next);
+        else data.setSort?.(next);
+      },
+    };
+  };
+
+  const phoneLabels: Record<string, ReactNode> = {};
+  const sortOptions: PhoneSortOption[] = [];
+  if (rowsLayout) {
+    for (const header of table.getLeafHeaders()) {
+      const { id, columnDef } = header.column;
+      const meta = columnDef.meta as ColumnMeta | undefined;
+      const label = meta?.phoneLabel ?? headerLabel(header);
+      if (places?.[id]?.labelled) phoneLabels[id] = label;
+      if (!isMobile || props.hideHeader) continue;
+      if (meta?.phoneSort) {
+        sortOptions.push({ id, ...meta.phoneSort });
+        continue;
+      }
+      const sort = headerSort(header);
+      if (sort) {
+        const { onToggle, ...directions } = sort;
+        sortOptions.push({ id, label, ...directions, onSelect: onToggle });
+      }
+    }
+  }
+  const sortMenu = sortOptions.length > 0 ? <PhoneSortMenu options={sortOptions} /> : null;
+
+  const renderDataRow = (row: Row<any>) => (
+    <React.Fragment key={row.id}>
+      <TableRow
+        role={rowsLayout ? "row" : undefined}
+        onClick={(event) => {
+          if (onRowClick) onRowClick(row.original.jsonApiData);
+          else if (isMobile && rowsLayout) handlePhoneRowTap(event);
+        }}
+        className={cn("group", onRowClick && "hover:bg-muted/50 cursor-pointer", rowsLayout && PHONE_ROW)}
+        style={rowsLayout && row.depth > 0 ? ({ "--phone-depth": row.depth } as React.CSSProperties) : undefined}
+      >
+        {row.getVisibleCells().map((cell) => {
+          const meta = cell.column.columnDef.meta as ColumnMeta | undefined;
+          const place = places?.[cell.column.id]?.cell;
+          const label = phoneLabels[cell.column.id];
+          return (
+            <TableCell
+              key={cell.id}
+              role={place && "cell"}
+              data-phone-cell={place}
+              className={cn(meta?.className, PHONE_HOVER, place && [PHONE_CELL, PHONE_PLACE[place]])}
+            >
+              {label ? (
+                <span data-phone-label className="text-muted-foreground me-1 hidden text-xs max-md:inline">
+                  {label}:
+                </span>
+              ) : null}
+              {renderCell(cell.column.columnDef.cell, cell.getContext())}
+            </TableCell>
+          );
+        })}
+      </TableRow>
+      {props.renderExpandedRow && row.getIsExpanded() && (
+        <TableRow data-testid="content-list-table-expanded-row" {...fullRowProps}>
+          <TableCell
+            colSpan={tableColumns.length}
+            role={fullCellRole}
+            className={cn("bg-muted/30 px-4 py-3", fullCellClass)}
+          >
+            {props.renderExpandedRow(row.original.jsonApiData)}
+          </TableCell>
+        </TableRow>
+      )}
+    </React.Fragment>
+  );
+
   const showFooter = !props.hidePagination && !!(data.next || data.previous);
 
   // The icon follows the title, not `fullWidth` on its own: a 24px icon beside a
@@ -317,9 +438,11 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
     </div>
   );
 
-  const hasTitleControls = !!(props.functions || props.filters || allowSearch);
+  const hasOwnControls = !!(props.functions || props.filters || allowSearch);
+  const hasTitleControls = hasOwnControls || !!sortMenu;
   const titleControls = (
     <>
+      {sortMenu}
       {props.filters}
       {props.functions}
       {/* `allowSearch !== false`, not `allowSearch`: the search box has
@@ -330,7 +453,7 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
           retriever ignores `search` — e.g. notifications, whose repository
           has no search param and no fulltext index — opt out of a control
           that would do nothing. */}
-      {allowSearch !== false && <ContentTableSearch data={data} />}
+      {hasOwnControls && allowSearch !== false && <ContentTableSearch data={data} />}
     </>
   );
 
@@ -353,8 +476,9 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
             )}
           </div>
         )}
-        <Table>
-          <TableHeader className="bg-muted font-semibold">
+        {!props.title && sortMenu && <div className="flex justify-end p-2">{sortMenu}</div>}
+        <Table {...(rowsLayout && { "data-phone-layout": "rows", role: "table", className: "max-md:block" })}>
+          <TableHeader className={cn("bg-muted font-semibold", rowsLayout && "max-md:hidden")}>
             {props.title && !isMobile && (
               <TableRow>
                 <TableHead
@@ -374,43 +498,27 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => {
                     const meta = header.column.columnDef.meta as ColumnMeta | undefined;
-                    const label = header.isPlaceholder
-                      ? null
-                      : flexRender(header.column.columnDef.header, header.getContext());
-                    // Only an explicit `true` opts a column in: TanStack defaults a missing key to sortable.
-                    // A server-mode retriever without `setSort` (hand-built) cannot sort: plain header.
-                    if (
-                      header.isPlaceholder ||
-                      header.column.columnDef.enableSorting !== true ||
-                      (!isClientSort && !data.setSort)
-                    ) {
+                    const label = headerLabel(header);
+                    const sort = headerSort(header);
+                    if (!sort) {
                       return (
                         <TableHead key={header.id} className={meta?.className}>
                           {label}
                         </TableHead>
                       );
                     }
-                    const sortFields = sortFieldsOf(header.column);
-                    const direction = sortStateFor(activeSort, sortFields);
-                    const defaultDirection =
-                      !isClientSort && !activeSort ? sortStateFor(data.defaultSort, sortFields) : undefined;
-                    const onToggle = () => {
-                      const next = nextSortValue(activeSort, sortFields);
-                      if (isClientSort) clientSortParam.setSort(next);
-                      else data.setSort?.(next);
-                    };
                     return (
                       <TableHead
                         key={header.id}
                         className={meta?.className}
-                        aria-sort={direction ? ARIA_SORT[direction] : "none"}
+                        aria-sort={sort.direction ? ARIA_SORT[sort.direction] : "none"}
                       >
                         <SortableHeader
                           columnId={header.column.id}
                           label={label}
-                          direction={direction}
-                          defaultDirection={defaultDirection}
-                          onToggle={onToggle}
+                          direction={sort.direction}
+                          defaultDirection={sort.defaultDirection}
+                          onToggle={sort.onToggle}
                         />
                       </TableHead>
                     );
@@ -418,19 +526,23 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
                 </TableRow>
               ))}
           </TableHeader>
-          <TableBody>
+          <TableBody ref={bodyRef} {...groupProps}>
             {loadFailed ? (
               // A failed load is said, not shown as an empty list: rows still held from an earlier load
               // would read as the answer to the request that failed.
-              <TableRow>
-                <TableCell colSpan={tableColumns.length} className="h-24 text-center">
+              <TableRow {...fullRowProps}>
+                <TableCell
+                  colSpan={tableColumns.length}
+                  role={fullCellRole}
+                  className={cn("h-24 text-center", fullCellClass)}
+                >
                   <ListLoadError />
                 </TableCell>
               </TableRow>
             ) : data.ready !== false && !data.isLoaded && !rowModel?.rows?.length ? (
               // Nothing has answered yet: "no results" would be a claim about data still on its way.
-              <TableRow>
-                <TableCell colSpan={tableColumns.length} className="h-24">
+              <TableRow {...fullRowProps}>
+                <TableCell colSpan={tableColumns.length} role={fullCellRole} className={cn("h-24", fullCellClass)}>
                   <ListLoading />
                 </TableCell>
               </TableRow>
@@ -438,66 +550,28 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
               groupedRows ? (
                 groupedRows.map((group) => (
                   <React.Fragment key={group.groupKey}>
-                    <TableRow>
-                      <TableCell colSpan={tableColumns.length} className="bg-muted px-4 py-2">
+                    <TableRow {...fullRowProps}>
+                      <TableCell
+                        colSpan={tableColumns.length}
+                        role={fullCellRole}
+                        className={cn("bg-muted px-4 py-2", fullCellClass)}
+                      >
                         <MicroLabel>{props.groupLabel?.(group.groupKey) ?? group.groupKey}</MicroLabel>
                       </TableCell>
                     </TableRow>
-                    {group.rows.map((row) => (
-                      <React.Fragment key={row.id}>
-                        <TableRow
-                          onClick={() => onRowClick?.(row.original.jsonApiData)}
-                          className={`group ${onRowClick ? "hover:bg-muted/50 cursor-pointer" : ""}`}
-                        >
-                          {row.getVisibleCells().map((cell) => {
-                            const meta = cell.column.columnDef.meta as ColumnMeta | undefined;
-                            return (
-                              <TableCell key={cell.id} className={meta?.className}>
-                                {renderCell(cell.column.columnDef.cell, cell.getContext())}
-                              </TableCell>
-                            );
-                          })}
-                        </TableRow>
-                        {props.renderExpandedRow && row.getIsExpanded() && (
-                          <TableRow data-testid="content-list-table-expanded-row">
-                            <TableCell colSpan={tableColumns.length} className="bg-muted/30 px-4 py-3">
-                              {props.renderExpandedRow(row.original.jsonApiData)}
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </React.Fragment>
-                    ))}
+                    {group.rows.map(renderDataRow)}
                   </React.Fragment>
                 ))
               ) : (
-                rowModel.rows.map((row) => (
-                  <React.Fragment key={row.id}>
-                    <TableRow
-                      onClick={() => onRowClick?.(row.original.jsonApiData)}
-                      className={`group ${onRowClick ? "hover:bg-muted/50 cursor-pointer" : ""}`}
-                    >
-                      {row.getVisibleCells().map((cell) => {
-                        const meta = cell.column.columnDef.meta as ColumnMeta | undefined;
-                        return (
-                          <TableCell key={cell.id} className={meta?.className}>
-                            {renderCell(cell.column.columnDef.cell, cell.getContext())}
-                          </TableCell>
-                        );
-                      })}
-                    </TableRow>
-                    {props.renderExpandedRow && row.getIsExpanded() && (
-                      <TableRow data-testid="content-list-table-expanded-row">
-                        <TableCell colSpan={tableColumns.length} className="bg-muted/30 px-4 py-3">
-                          {props.renderExpandedRow(row.original.jsonApiData)}
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </React.Fragment>
-                ))
+                rowModel.rows.map(renderDataRow)
               )
             ) : props.summaryRows?.some((summaryRow) => summaryRow.isDataRow) ? null : (
-              <TableRow>
-                <TableCell colSpan={tableColumns.length} className="h-24 text-center">
+              <TableRow {...fullRowProps}>
+                <TableCell
+                  colSpan={tableColumns.length}
+                  role={fullCellRole}
+                  className={cn("h-24 text-center", fullCellClass)}
+                >
                   {props.emptyState ??
                     (t.has("ui.empty_states.no_results") ? t("ui.empty_states.no_results") : "No results.")}
                 </TableCell>
@@ -524,9 +598,13 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
               ))}
           </TableBody>
           {showFooter && (
-            <TableFooter>
-              <TableRow>
-                <TableCell colSpan={tableColumns.length} className="bg-card py-4 text-end">
+            <TableFooter {...groupProps}>
+              <TableRow {...fullRowProps}>
+                <TableCell
+                  colSpan={tableColumns.length}
+                  role={fullCellRole}
+                  className={cn("bg-card py-4 text-end", fullCellClass)}
+                >
                   <div className="flex items-center justify-end space-x-2">
                     <Button
                       variant="outline"

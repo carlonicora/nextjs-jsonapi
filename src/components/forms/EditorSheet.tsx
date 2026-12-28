@@ -373,8 +373,8 @@ export function EditorSheet<T extends FieldValues>({
             <SheetHeader className="border-b px-6 py-4">
               {actions ? (
                 // pe-10 clears the SheetContent close button, which sits at the
-                // inline end of the sheet (absolute top-4 end-4).
-                <div className="flex items-start justify-between gap-x-4 pe-10">
+                // inline end of the sheet (absolute top-4 end-4). On phones SheetHeader clears it.
+                <div className="flex items-start justify-between gap-x-4 pe-10 max-md:pe-0">
                   <div className="flex min-w-0 flex-col gap-y-1.5">
                     <SheetTitle>{headerTitle}</SheetTitle>
                     <SheetDescription>{headerDescription}</SheetDescription>

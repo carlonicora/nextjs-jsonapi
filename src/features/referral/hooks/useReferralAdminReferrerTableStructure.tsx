@@ -90,6 +90,17 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
     );
   };
 
+  /** Phones hide the header buttons: the same sort goes to the list's sort menu. This list always sorts descending. */
+  const phoneSortable = (sort: ReferralAdminSort, label: string) => ({
+    phone: "label",
+    phoneLabel: label,
+    phoneSort: {
+      label,
+      direction: context?.sort === sort ? "desc" : undefined,
+      onSelect: () => context?.onSort(sort),
+    },
+  });
+
   // Typography role 15 (numeric): tabular-nums, end-aligned.
   const numericCell = (read: (entry: ReferralAdminReferrerInterface) => number) => {
     return ({ row }: { row: { original: TableContent<ReferralAdminReferrerInterface> } }) => (
@@ -106,6 +117,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
           {row.original[ReferralAdminReferrerFields.rank]}
         </span>
       ),
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -115,7 +127,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
       cell: ({ row }: { row: { original: TableContent<ReferralAdminReferrerInterface> } }) => {
         const entry = row.original.jsonApiData;
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" data-phone-tap="none">
             <div className="flex flex-col">
               <span className="text-sm">{entry.name}</span>
               <span className="text-muted-foreground text-xs">{entry.email}</span>
@@ -136,6 +148,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
           </div>
         );
       },
+      meta: { phone: "title" },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -143,7 +156,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
       id: ReferralAdminReferrerFields.visits,
       header: t("referral.admin.referrers.columns.visits"),
       cell: numericCell((entry) => entry.visits),
-      meta: NUMERIC,
+      meta: { ...NUMERIC, phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -151,7 +164,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
       id: ReferralAdminReferrerFields.invites,
       header: sortableHeader("invites", t("referral.admin.referrers.columns.invites")),
       cell: numericCell((entry) => entry.invitesSent),
-      meta: NUMERIC,
+      meta: { ...NUMERIC, ...phoneSortable("invites", t("referral.admin.referrers.columns.invites")) },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -169,7 +182,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
           </div>
         );
       },
-      meta: NUMERIC,
+      meta: { ...NUMERIC, ...phoneSortable("signups", t("referral.admin.referrers.columns.signups")) },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -177,7 +190,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
       id: ReferralAdminReferrerFields.paying,
       header: sortableHeader("paying", t("referral.admin.referrers.columns.paying")),
       cell: numericCell((entry) => entry.paying),
-      meta: NUMERIC,
+      meta: { ...NUMERIC, ...phoneSortable("paying", t("referral.admin.referrers.columns.paying")) },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -198,7 +211,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
           </span>
         );
       },
-      meta: NUMERIC,
+      meta: { ...NUMERIC, ...phoneSortable("conversion", t("referral.admin.referrers.columns.conversion")) },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -206,7 +219,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
       id: ReferralAdminReferrerFields.credits,
       header: sortableHeader("credits", t("referral.admin.referrers.columns.credits")),
       cell: numericCell((entry) => entry.creditsEarned),
-      meta: NUMERIC,
+      meta: { ...NUMERIC, ...phoneSortable("credits", t("referral.admin.referrers.columns.credits")) },
       enableSorting: false,
       enableHiding: false,
     }),

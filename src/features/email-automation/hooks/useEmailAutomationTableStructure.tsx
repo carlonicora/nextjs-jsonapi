@@ -46,6 +46,7 @@ export const useEmailAutomationTableStructure: UseTableStructureHook<
       const automation: EmailAutomationInterface = row.original.jsonApiData;
       return <span className="block text-xs tabular-nums text-end">{read(automation) ?? 0}</span>;
     },
+    meta: { phone: "label" },
     enableSorting: false,
     enableHiding: false,
   });

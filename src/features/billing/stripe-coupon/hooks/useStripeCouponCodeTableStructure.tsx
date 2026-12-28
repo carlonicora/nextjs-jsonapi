@@ -91,7 +91,7 @@ export const useStripeCouponCodeTableStructure: UseTableStructureHook<
           </span>
         );
       },
-      meta: { sortFields: ["timesRedeemed"] },
+      meta: { phone: "label", sortFields: ["timesRedeemed"] },
       enableSorting: true,
       enableHiding: false,
     }),
@@ -122,6 +122,7 @@ export const useStripeCouponCodeTableStructure: UseTableStructureHook<
           <span className="text-muted-foreground text-xs">—</span>
         );
       },
+      meta: { phone: "label" },
       enableSorting: true,
       enableHiding: false,
     }),

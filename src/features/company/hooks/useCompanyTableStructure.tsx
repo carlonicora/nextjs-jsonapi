@@ -64,12 +64,14 @@ export const useCompanyTableStructure: UseTableStructureHook<CompanyInterface, C
       enableSorting: true,
       enableHiding: false,
     }),
-    [CompanyFields.createdAt]: () =>
-      cellDate({
+    [CompanyFields.createdAt]: () => {
+      const column = cellDate({
         name: "createdAt",
         title: t(`common.date.create`),
         sortable: true,
-      }),
+      });
+      return { ...column, meta: { ...column.meta, phone: "label" } };
+    },
     [CompanyFields.subscriptionPlan]: () => ({
       id: "subscriptionPlan",
       accessorKey: "subscriptionPlan",
@@ -93,15 +95,18 @@ export const useCompanyTableStructure: UseTableStructureHook<CompanyInterface, C
           </span>
         );
       },
+      meta: { phone: "corner" },
       enableHiding: false,
     }),
-    [CompanyFields.subscriptionNextAt]: () =>
-      cellDate({
+    [CompanyFields.subscriptionNextAt]: () => {
+      const column = cellDate({
         name: "subscriptionNextAt",
         title: t(`billing.ui.admin_company.columns.next_date`),
         emptyText: "—",
         testId: "company-subscription-next-date",
-      }),
+      });
+      return { ...column, meta: { ...column.meta, phone: "label" } };
+    },
   };
 
   // Memoize columns to prevent infinite re-renders

@@ -132,6 +132,7 @@ export const useAdminCompanyPaymentTableStructure: UseTableStructureHook<AdminPa
           </span>
         );
       },
+      meta: { phone: "label" },
       enableHiding: false,
     }),
   };

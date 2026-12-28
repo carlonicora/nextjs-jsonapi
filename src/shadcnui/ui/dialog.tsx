@@ -73,7 +73,9 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-2 end-2" size="icon-sm" />}
+            render={
+              <Button variant="ghost" className="absolute top-2 end-2 max-md:top-0 max-md:end-0" size="icon-sm" />
+            }
           >
             <XIcon />
             <span className="sr-only">{closeLabel ?? uiText("ui.labels.close", "Close")}</span>
@@ -85,7 +87,7 @@ function DialogContent({
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-header" className={cn("gap-1 flex flex-col", className)} {...props} />;
+  return <div data-slot="dialog-header" className={cn("gap-1 flex flex-col max-md:pe-[44px]", className)} {...props} />;
 }
 
 function DialogFooter({
@@ -117,7 +119,14 @@ function DialogFooter({
 }
 
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-  return <DialogPrimitive.Title data-slot="dialog-title" className={cn("text-sm font-medium", className)} {...props} />;
+  return (
+    <DialogPrimitive.Title
+      data-slot="dialog-title"
+      // Phone: clears the close button. Inside a DialogHeader the header already does.
+      className={cn("text-sm font-medium max-md:pe-[44px] max-md:[[data-slot=dialog-header]_&]:pe-0", className)}
+      {...props}
+    />
+  );
 }
 
 function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {

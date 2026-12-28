@@ -50,8 +50,8 @@ export function ContentListGrid<T>(props: ContentListGridProps<T>) {
     <div data-help="list.grid" className="flex w-full flex-col">
       <div className={cn("overflow-clip", fullWidth ? "" : "rounded-md border")}>
         {props.title !== undefined && (
-          <div className="bg-card text-primary flex items-center justify-between gap-x-2 rounded-t-lg border-b p-4 font-bold">
-            <div className="w-full">
+          <div className="bg-card text-primary flex items-center justify-between gap-x-2 rounded-t-lg border-b p-4 font-bold max-md:flex-wrap max-md:gap-2">
+            <div className="w-full max-md:w-auto">
               <div
                 className={cn(
                   "text-muted-foreground flex items-center gap-x-2 font-light whitespace-nowrap",

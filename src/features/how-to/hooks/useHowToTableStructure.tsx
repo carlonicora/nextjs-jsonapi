@@ -59,19 +59,24 @@ export const useHowToTableStructure: UseTableStructureHook<HowToInterface, HowTo
       accessorKey: "pages",
       header: t(`howto.fields.pages.label`),
       cell: ({ row }: { row: TableContent<HowToInterface> }) => <>{row.getValue("pages")}</>,
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),
-    [HowToFields.createdAt]: () =>
-      cellDate({
+    [HowToFields.createdAt]: () => {
+      const column = cellDate({
         name: "createdAt",
         title: t(`common.date.create`),
-      }),
-    [HowToFields.updatedAt]: () =>
-      cellDate({
+      });
+      return { ...column, meta: { ...column.meta, phone: "label" } };
+    },
+    [HowToFields.updatedAt]: () => {
+      const column = cellDate({
         name: "updatedAt",
         title: t(`common.date.update`),
-      }),
+      });
+      return { ...column, meta: { ...column.meta, phone: "label" } };
+    },
   };
 
   const columns = useMemo(() => {

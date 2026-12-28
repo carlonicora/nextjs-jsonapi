@@ -64,8 +64,8 @@ export function ContentTableSearch({ data }: ContentTableSearchProps) {
 
   return (
     <div
-      className={`relative flex h-6 items-center text-xs font-normal transition-all duration-300 ease-in-out ${
-        isExpanded ? "w-64" : "w-6"
+      className={`relative flex h-6 max-md:h-[44px] items-center text-xs font-normal transition-all duration-300 ease-in-out ${
+        isExpanded ? "w-64 max-md:w-full max-md:max-w-64" : "w-6 max-md:w-[44px]"
       }`}
     >
       {/* Collapsed, this glyph is the ONLY way to open search — as a bare <svg onClick> it had
@@ -74,7 +74,10 @@ export function ContentTableSearch({ data }: ContentTableSearchProps) {
           Labels reuse keys that exist in every consuming app; a new package-level key would
           throw MISSING_MESSAGE wherever it had not been added. */}
       {isExpanded ? (
-        <Search aria-hidden className="text-muted-foreground absolute top-1 start-1 size-4" />
+        <Search
+          aria-hidden
+          className="text-muted-foreground absolute top-1 start-1 size-4 max-md:top-1/2 max-md:-translate-y-1/2"
+        />
       ) : (
         <Button
           data-testid="content-table-search-trigger"
@@ -101,13 +104,13 @@ export function ContentTableSearch({ data }: ContentTableSearchProps) {
           onBlur={handleBlur}
           placeholder={t(`ui.search.placeholder_global`)}
           type="text"
-          className="border-border/50 focus-visible:border-border h-10 w-full pe-8 ps-8 text-xs shadow-none focus-visible:ring-0"
+          className="border-border/50 focus-visible:border-border h-10 w-full pe-8 ps-8 text-xs shadow-none focus-visible:ring-0 max-md:h-[44px] max-md:pe-[44px]"
           onChange={(e) => setSearchTerm(e.target.value)}
           value={searchTerm}
         />
       )}
       {isExpanded && isSearching && (
-        <RefreshCw className="text-muted-foreground absolute top-1 end-1 h-4 w-4 animate-spin" />
+        <RefreshCw className="text-muted-foreground absolute top-1 end-1 h-4 w-4 animate-spin max-md:top-1/2 max-md:-translate-y-1/2" />
       )}
       {isExpanded && !isSearching && searchTermRef.current && (
         <Button

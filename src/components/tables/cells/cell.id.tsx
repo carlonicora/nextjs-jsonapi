@@ -34,5 +34,6 @@ export const cellId = (params: {
       ) : null,
     enableSorting: false,
     enableHiding: true,
+    meta: { phone: "leading" },
   };
 };

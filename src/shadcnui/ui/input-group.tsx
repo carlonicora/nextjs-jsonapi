@@ -91,7 +91,7 @@ function InputGroupButton({
       type={type}
       data-size={size}
       variant={variant}
-      className={cn(inputGroupButtonVariants({ size }), className)}
+      className={cn("max-md:h-9 max-md:min-h-0 max-md:min-w-0", inputGroupButtonVariants({ size }), className)}
       {...props}
     />
   );

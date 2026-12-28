@@ -2187,7 +2187,8 @@
       "saving": "Salvataggio...",
       "select_date": "Seleziona data",
       "show_less": "Mostra meno",
-      "show_more": "Mostra di più"
+      "show_more": "Mostra di più",
+      "sort": "Ordina"
     },
     "calendar": {
       "choose_month": "Scegli il mese",

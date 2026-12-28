@@ -81,12 +81,7 @@ function SheetContent({
           <SheetPrimitive.Close
             data-slot="sheet-close"
             render={
-              // Phone: a 40px tap target, moved by 8px so its centre stays where the 24px one sits.
-              <Button
-                variant="ghost"
-                className="absolute top-4 end-4 max-md:top-2 max-md:end-2 max-md:size-10"
-                size="icon-sm"
-              />
+              <Button variant="ghost" className="absolute top-4 end-4 max-md:top-2 max-md:end-2" size="icon-sm" />
             }
           >
             <XIcon />
@@ -99,7 +94,9 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-header" className={cn("gap-1.5 p-6 flex flex-col", className)} {...props} />;
+  return (
+    <div data-slot="sheet-header" className={cn("gap-1.5 p-6 flex flex-col max-md:pe-[52px]", className)} {...props} />
+  );
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {

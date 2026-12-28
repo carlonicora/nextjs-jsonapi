@@ -86,6 +86,7 @@ export const useContentTableStructure = <U extends string = ContentFields>(
           </div>
         );
       },
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -100,16 +101,20 @@ export const useContentTableStructure = <U extends string = ContentFields>(
       enableSorting: false,
       enableHiding: false,
     }),
-    [ContentFields.createdAt]: () =>
-      cellDate({
+    [ContentFields.createdAt]: () => {
+      const column = cellDate({
         name: "createdAt",
         title: t(`common.date.create`),
-      }),
-    [ContentFields.updatedAt]: () =>
-      cellDate({
+      });
+      return { ...column, meta: { ...column.meta, phone: "label" } };
+    },
+    [ContentFields.updatedAt]: () => {
+      const column = cellDate({
         name: "updatedAt",
         title: t(`common.date.update`),
-      }),
+      });
+      return { ...column, meta: { ...column.meta, phone: "label" } };
+    },
   };
 
   const columns = useMemo(() => {

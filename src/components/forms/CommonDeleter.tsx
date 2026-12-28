@@ -13,6 +13,7 @@ import {
   AlertDialogTrigger,
   Button,
 } from "../../shadcnui";
+import { cn } from "../../utils";
 import { errorToast } from "../errors";
 
 type CommonDeleterProps = {
@@ -35,6 +36,11 @@ type CommonDeleterProps = {
    * a table row or a sheet header, where there is no room for the word.
    */
   showLabel?: boolean;
+  /**
+   * Opt-in: on phones the default trigger becomes a full-width outlined button
+   * with red text showing this label. A custom `trigger` ignores it.
+   */
+  phoneLabel?: string;
   onSuccess?: () => void | Promise<void>;
   /** Fired after a successful delete, in addition to redirect/onSuccess. */
   propagateChanges?: () => void;
@@ -51,6 +57,7 @@ export function CommonDeleter({
   testId,
   trigger,
   showLabel,
+  phoneLabel,
   onSuccess,
   propagateChanges,
 }: CommonDeleterProps) {
@@ -86,18 +93,23 @@ export function CommonDeleter({
         // inside AlertDialogTrigger's <button> (invalid HTML / hydration error).
         <AlertDialogTrigger render={trigger} />
       ) : (
-        <AlertDialogTrigger>
+        <AlertDialogTrigger className={phoneLabel && !trigger ? "max-md:w-full" : undefined}>
           {trigger || (
             <Button
               render={<div />}
               nativeButton={false}
               size="sm"
               variant={isLabelled ? "outline" : "ghost"}
-              className="text-muted-foreground hover:text-destructive"
+              className={cn(
+                "text-muted-foreground hover:text-destructive",
+                phoneLabel && "max-md:text-destructive max-md:border-border max-md:w-full max-md:text-[15px]",
+              )}
               data-testid={testId}
             >
               <Trash2Icon />
-              {isLabelled && t(`ui.buttons.delete`)}
+              {isLabelled &&
+                (phoneLabel ? <span className="max-md:hidden">{t(`ui.buttons.delete`)}</span> : t(`ui.buttons.delete`))}
+              {phoneLabel && <span className="md:hidden">{phoneLabel}</span>}
             </Button>
           )}
         </AlertDialogTrigger>

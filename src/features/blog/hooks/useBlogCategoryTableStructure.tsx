@@ -67,6 +67,7 @@ export const useBlogCategoryTableStructure: UseTableStructureHook<BlogCategoryIn
           </span>
         );
       },
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),

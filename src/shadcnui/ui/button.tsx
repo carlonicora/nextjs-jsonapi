@@ -21,7 +21,7 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "h-7 max-md:h-9 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+          "h-7 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         xs: "h-5 gap-1 rounded-sm px-2 text-xs/relaxed has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-2.5",
         sm: "h-6 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3",
         lg: "h-8 gap-1 px-2.5 text-xs/relaxed has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2 [&_svg:not([class*='size-'])]:size-4",
@@ -31,6 +31,22 @@ const buttonVariants = cva(
         "icon-lg": "size-8 [&_svg:not([class*='size-'])]:size-4",
       },
     },
+    // Phone tap targets, in pixels because the root font may be smaller than 16px. Height and
+    // width are separate classes, so a caller can replace one of them. `xs`, `icon-xs` and
+    // `link` stay small.
+    compoundVariants: [
+      {
+        variant: ["default", "outline", "secondary", "ghost", "destructive"],
+        size: ["default", "sm", "lg"],
+        className: "max-md:min-h-[44px] max-md:min-w-[44px]",
+      },
+      {
+        variant: ["default", "outline", "secondary", "ghost", "destructive"],
+        size: ["icon", "icon-sm", "icon-lg"],
+        className: "max-md:h-[44px] max-md:w-[44px]",
+      },
+      { variant: "link", size: "default", className: "max-md:h-9" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

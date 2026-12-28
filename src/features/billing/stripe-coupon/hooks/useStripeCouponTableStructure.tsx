@@ -71,7 +71,7 @@ export const useStripeCouponTableStructure: UseTableStructureHook<StripeCouponIn
           </span>
         );
       },
-      meta: { sortFields: ["timesRedeemed", "maxRedemptions"] },
+      meta: { phone: "label", sortFields: ["timesRedeemed", "maxRedemptions"] },
       enableSorting: true,
       enableHiding: false,
     }),
@@ -83,6 +83,7 @@ export const useStripeCouponTableStructure: UseTableStructureHook<StripeCouponIn
         const coupon: StripeCouponInterface = row.original.jsonApiData;
         return <span className="block text-xs tabular-nums text-end">{coupon.codes.length}</span>;
       },
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),

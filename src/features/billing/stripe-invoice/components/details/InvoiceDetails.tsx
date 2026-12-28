@@ -97,7 +97,7 @@ export function InvoiceDetails({
           {/* Line Items */}
           <div>
             <h4 className="text-sm font-medium text-muted-foreground mb-2">{t("billing.ui.invoice.line_items")}</h4>
-            <div className="border rounded-lg overflow-clip">
+            <div className="border rounded-lg overflow-clip max-md:overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-muted">
                   <tr>

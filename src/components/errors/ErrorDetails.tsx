@@ -9,7 +9,7 @@ export function ErrorDetails({ title, message, code }: { title?: string; message
 
   if (code === 403)
     return (
-      <div className="w-xl max-w-xl">
+      <div className="w-[min(36rem,calc(100vw-2rem))]">
         <Card className="w-full">
           <CardHeader>
             <CardTitle className="text-foreground flex flex-col items-center gap-y-4 pb-10 text-4xl">
@@ -27,7 +27,7 @@ export function ErrorDetails({ title, message, code }: { title?: string; message
     );
 
   return (
-    <div className="w-xl max-w-xl">
+    <div className="w-[min(36rem,calc(100vw-2rem))]">
       <Card className="w-full">
         <CardHeader>
           <CardTitle className="text-foreground flex flex-col items-center gap-y-4 pb-10 text-center text-4xl">

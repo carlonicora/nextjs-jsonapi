@@ -644,7 +644,8 @@ export function RoundPageContainer({
               ) : (
                 <div
                   className={cn(
-                    `grow`,
+                    // min-w-0 on phones: a wide table scrolls in its own box instead of stretching the page.
+                    `grow max-md:min-w-0`,
                     isMobile ? `p-2` : `p-4`,
                     activeFillHeight ? cn(`flex flex-col`, innerClip) : innerScrollY,
                     fullWidth && `p-0`,
@@ -709,14 +710,19 @@ export function RoundPageContainer({
                               <TabsContent
                                 key={tabValue(tab)}
                                 value={tabValue(tab)}
-                                className={tab.fillHeight ? `flex flex-1 min-h-0 w-full flex-col` : `pb-20`}
+                                className={cn(
+                                  `max-md:min-w-0`,
+                                  tab.fillHeight ? `flex flex-1 min-h-0 w-full flex-col` : `pb-20`,
+                                )}
                               >
                                 {tab.content}
                               </TabsContent>
                             ))}
                           </div>
                         </Tabs>
-                        {children && <div className={cn(`flex`, isMobile ? `px-2` : `px-4`)}>{children}</div>}
+                        {children && (
+                          <div className={cn(`flex max-md:[&>*]:min-w-0`, isMobile ? `px-2` : `px-4`)}>{children}</div>
+                        )}
                       </>
                     ) : (
                       children

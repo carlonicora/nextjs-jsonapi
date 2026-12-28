@@ -114,7 +114,7 @@ export const useReferralAdminReferralTableStructure: UseTableStructureHook<
         const award = decimal(entry.tokensAwarded, 0);
         return <span className="block text-xs tabular-nums text-end">{`${award} + ${award}`}</span>;
       },
-      meta: { className: "text-end", sortFields: ["tokensAwarded"] },
+      meta: { phone: "label", className: "text-end", sortFields: ["tokensAwarded"] },
       enableSorting: true,
       enableHiding: false,
     }),

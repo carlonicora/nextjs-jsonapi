@@ -64,7 +64,7 @@ export const useNotificationTableStructure: UseTableStructureHook<NotificationIn
       id: "icon",
       accessorKey: "icon",
       header: ``,
-      meta: { className: "w-20" },
+      meta: { phone: "leading", className: "w-20" },
       cell: ({ row }: { row: TableContent<NotificationInterface> }) => {
         const notification: NotificationInterface = row.original.jsonApiData;
 
@@ -111,6 +111,7 @@ export const useNotificationTableStructure: UseTableStructureHook<NotificationIn
           </p>
         );
       },
+      meta: { phone: "title" },
       enableSorting: false,
       enableHiding: false,
     }),

@@ -105,6 +105,7 @@ export const useBlogPostTableStructure: UseTableStructureHook<BlogPostInterface,
           </span>
         );
       },
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),

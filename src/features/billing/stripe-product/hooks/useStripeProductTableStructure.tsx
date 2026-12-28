@@ -64,6 +64,7 @@ export const useStripeProductTableStructure: UseTableStructureHook<StripeProduct
         // font-mono — no monospace font is loaded in these apps.
         return <span className="block text-xs tabular-nums text-end">{product.stripePrices.length}</span>;
       },
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),

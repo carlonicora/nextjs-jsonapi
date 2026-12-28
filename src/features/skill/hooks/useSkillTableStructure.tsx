@@ -105,6 +105,7 @@ export const useSkillTableStructure: UseTableStructureHook<SkillInterface, Skill
           onChanged={refresh}
         />
       ),
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),

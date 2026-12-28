@@ -108,7 +108,7 @@ export const diffWordInlineContentSpec = createReactInlineContentSpec(
           </span>
 
           {!accepted && !rejected && (diffType === "added" || diffType === "removed") && (
-            <span className="absolute -top-8 start-0 z-10 hidden items-center gap-1 rounded border bg-white p-1 shadow-lg group-hover:flex">
+            <span className="absolute -top-8 start-0 z-10 hidden items-center gap-1 rounded border bg-white p-1 shadow-lg group-hover:flex max-md:static max-md:inline-flex">
               <Button
                 size="sm"
                 variant="ghost"

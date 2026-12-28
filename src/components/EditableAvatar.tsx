@@ -150,7 +150,7 @@ export function EditableAvatar({
       {/* Hover overlay */}
       <div
         className={cn(
-          "absolute inset-0 flex items-center justify-center gap-x-2 rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100",
+          "absolute inset-0 flex items-center justify-center gap-x-2 rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 max-md:items-end max-md:gap-x-0 max-md:bg-transparent max-md:opacity-100",
           isUploading && "opacity-100",
         )}
       >
@@ -158,7 +158,7 @@ export function EditableAvatar({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={isUploading}
-          className="rounded-full p-2 text-white hover:bg-white/20 disabled:opacity-50"
+          className="rounded-full p-2 text-white hover:bg-white/20 disabled:opacity-50 max-md:flex max-md:size-[44px] max-md:shrink-0 max-md:items-center max-md:justify-center max-md:bg-black/50"
         >
           <PencilIcon className="h-4 w-4" />
         </button>
@@ -167,7 +167,7 @@ export function EditableAvatar({
             type="button"
             onClick={handleRemove}
             disabled={isUploading}
-            className="rounded-full p-2 text-white hover:bg-white/20 disabled:opacity-50"
+            className="rounded-full p-2 text-white hover:bg-white/20 disabled:opacity-50 max-md:flex max-md:size-[44px] max-md:shrink-0 max-md:items-center max-md:justify-center max-md:bg-black/50"
           >
             <Trash2Icon className="h-4 w-4" />
           </button>

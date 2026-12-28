@@ -87,6 +87,7 @@ export const useEmailAutomationEnrollmentTableStructure: UseTableStructureHook<
         const enrollment: EmailAutomationEnrollmentInterface = row.original.jsonApiData;
         return enrollment.currentStepSubject ? <span className="text-sm">{enrollment.currentStepSubject}</span> : empty;
       },
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -115,6 +116,7 @@ export const useEmailAutomationEnrollmentTableStructure: UseTableStructureHook<
         // Typography role 15 (numeric): tabular-nums, end-aligned.
         return <span className="block text-xs tabular-nums text-end">{enrollment.sentCount ?? 0}</span>;
       },
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),

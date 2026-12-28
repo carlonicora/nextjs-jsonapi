@@ -110,6 +110,7 @@ export const useUserTableStructure: UseTableStructureHook<UserInterface, UserFie
           </div>
         );
       },
+      meta: { phone: "label" },
       enableSorting: false,
       enableHiding: false,
     }),

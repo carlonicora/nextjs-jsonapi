@@ -102,6 +102,7 @@ export const useStripePriceTableStructure: UseTableStructureHook<StripePriceInte
         const price: StripePriceInterface = row.original.jsonApiData;
         return <span className="block text-xs tabular-nums text-end">{price.token ?? ""}</span>;
       },
+      meta: { phone: "label" },
       enableSorting: true,
       enableHiding: false,
     }),

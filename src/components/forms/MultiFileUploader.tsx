@@ -107,7 +107,7 @@ const FilePreviewItem = ({ file, onRemoveClick }: { file: File; onRemoveClick: (
     <div className="text-muted-foreground group relative aspect-square h-full overflow-hidden rounded-lg border">
       <button
         onClick={onRemoveClick}
-        className="absolute top-1.5 end-1.5 z-20 rounded-full bg-black/60 p-1 text-white opacity-0 transition-all duration-200 ease-in-out group-hover:opacity-100 hover:bg-red-600 focus:outline-none"
+        className="absolute top-1.5 end-1.5 z-20 rounded-full bg-black/60 p-1 text-white opacity-0 transition-all duration-200 ease-in-out group-hover:opacity-100 hover:bg-red-600 focus:outline-none max-md:flex max-md:size-[44px] max-md:items-center max-md:justify-center max-md:opacity-100"
         aria-label={t("ui.labels.remove_file")}
       >
         <XIcon className="h-3.5 w-3.5" />

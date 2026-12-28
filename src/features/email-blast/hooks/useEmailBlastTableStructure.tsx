@@ -47,7 +47,7 @@ export const useEmailBlastTableStructure: UseTableStructureHook<EmailBlastInterf
       const blast: EmailBlastInterface = row.original.jsonApiData;
       return <span className="block text-xs tabular-nums text-end">{read(blast) ?? 0}</span>;
     },
-    meta: { sortFields: [sortField] },
+    meta: { phone: "label", sortFields: [sortField] },
     enableSorting: true,
     enableHiding: false,
   });
