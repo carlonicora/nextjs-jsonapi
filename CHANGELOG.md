@@ -1,3 +1,9 @@
+## [6.67.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.66.0...v6.67.0) (2026-12-28)
+
+### 🚀 Features
+
+* **phone:** below 768 px, lists show each record as a two-line row instead of columns that run off the screen, with a sort menu for the sortable columns; phoneLayout="table" keeps the columns, and meta.phone on a column says where it goes in the row; buttons, dialog close buttons and calendar days are 44 px tall, page content no longer stretches past the screen, and controls that appeared on hover are always visible; the new text ui.buttons.sort is optional; CommonDeleter takes phoneLabel to draw a full-width button on phones; nothing changes on desktop ([9548344](https://github.com/carlonicora/nextjs-jsonapi/commit/9548344fd8a5cf8310246ff33a3d5f6ff1e66402))
+
 ## [6.66.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.65.0...v6.66.0) (2026-12-28)
 
 ### 🚀 Features
