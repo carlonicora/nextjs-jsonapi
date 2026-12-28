@@ -1,3 +1,9 @@
+## [6.66.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.65.0...v6.66.0) (2026-12-28)
+
+### 🚀 Features
+
+* **forms:** form fields connect their label, description and error to the control, so a click on a label focuses the input or toggles the checkbox or switch, screen readers announce all three, and a picker with an error gets a red border; FormFieldWrapper takes labelFor and passes the control's ids to its children; the user search ignores answers to older queries, can be retried after a failure, and its clear icon is now a button; refresh() on a list replaces a load that is still running; AuditLogService.findActivityByEntity takes fetchAll for the whole history; UserProvider and UserDeleter take a text for the delete confirmation ([a91a34a](https://github.com/carlonicora/nextjs-jsonapi/commit/a91a34a402d157b2d409fde5f3534e725007ede8))
+
 ## [6.65.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.64.2...v6.65.0) (2026-12-24)
 
 ### 🚀 Features
