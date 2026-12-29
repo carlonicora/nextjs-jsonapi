@@ -75,6 +75,17 @@ export function writeFiles(files: GeneratedFile[], options: WriteOptions = {}): 
   return files.map((file) => writeFile(file, options));
 }
 
+/** Nearest folder above `filePath` with a package.json: Prettier resolves its plugins from its working folder. */
+function packageDir(filePath: string): string {
+  let dir = path.dirname(filePath);
+  while (!fs.existsSync(path.join(dir, "package.json"))) {
+    const parent = path.dirname(dir);
+    if (parent === dir) return process.cwd();
+    dir = parent;
+  }
+  return dir;
+}
+
 /**
  * Format files with Prettier
  *
@@ -84,10 +95,13 @@ export function formatFiles(filePaths: string[]): void {
   if (filePaths.length === 0) return;
 
   console.info(`\n💅 Formatting ${filePaths.length} files with Prettier...`);
+  // The root's own binary: the web app does not declare prettier, and npx would then download one.
+  const rootBin = path.resolve(process.cwd(), "node_modules/.bin/prettier");
+  const prettier = fs.existsSync(rootBin) ? `"${rootBin}"` : "npx prettier";
   try {
-    execSync(`npx prettier --write ${filePaths.map((p) => `"${p}"`).join(" ")}`, {
+    execSync(`${prettier} --write ${filePaths.map((p) => `"${p}"`).join(" ")}`, {
       stdio: "pipe",
-      cwd: process.cwd(),
+      cwd: packageDir(filePaths[0]),
     });
     console.info(`   ✅ Formatted successfully`);
   } catch {

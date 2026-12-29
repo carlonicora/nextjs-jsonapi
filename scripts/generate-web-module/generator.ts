@@ -27,7 +27,7 @@ import {
   generateServiceTemplate,
   generateTableHookTemplate,
 } from "./templates";
-import { filterInheritedFields, mapFields } from "./transformers/field-mapper";
+import { mapFields } from "./transformers/field-mapper";
 import { generateI18nKeys } from "./transformers/i18n-generator";
 import { buildFilePaths, buildImportStatements } from "./transformers/import-resolver";
 import { toCamelCase, transformNames } from "./transformers/name-transformer";
@@ -191,10 +191,6 @@ function buildTemplateData(schema: JsonModuleDefinition, targetHasNameMap?: Map<
     f.readOnly = src?.readOnly === true;
   });
 
-  // Get inherited fields to filter out for forms (Content fields are handled specially)
-  const inheritedFields = extendsContent ? ["name", "tldr", "abstract", "content"] : [];
-  const fields = filterInheritedFields(allFields, inheritedFields);
-
   // Resolve relationships
   const relationships = resolveRelationships(schema.relationships, targetHasNameMap);
 
@@ -220,7 +216,16 @@ function buildTemplateData(schema: JsonModuleDefinition, targetHasNameMap?: Map<
   const imports = buildImportStatements(relationships, extendsContent);
 
   // Generate i18n keys
-  const i18nKeys = generateI18nKeys(names, fields, relationships);
+  // Every field the pages and the form label, plus the two a Content module inherits.
+  const inheritedFields = extendsContent
+    ? mapFields(
+        ["name", "authors"]
+          .filter((name) => !allFields.some((f) => f.name === name))
+          .map((name) => ({ name, type: "string", nullable: false })),
+        names.camelCase,
+      )
+    : [];
+  const i18nKeys = generateI18nKeys(names, [...inheritedFields, ...allFields], relationships);
 
   // Build table field names
   const tableFieldNames = buildTableFieldNames(schema, extendsContent);
@@ -239,7 +244,7 @@ function buildTemplateData(schema: JsonModuleDefinition, targetHasNameMap?: Map<
     tableFieldNames,
     relationshipServiceMethods,
     featureId: schema.featureId,
-    displayProp: schema.displayProp ?? (allFields.some((f) => f.name === "name") ? "name" : "id"),
+    displayProp: schema.displayProp ?? (extendsContent || allFields.some((f) => f.name === "name") ? "name" : "id"),
     containerTabs: {
       // Opt-in: the Activity tab imports an app-level ActivityFeed feature that
       // many apps don't have. Only emit it when the schema explicitly asks.

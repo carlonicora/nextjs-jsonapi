@@ -9,6 +9,7 @@
  */
 
 import { pluralize, toCamelCase } from "../../transformers/name-transformer";
+import { relationshipMessageKey } from "../../transformers/relationship-key";
 import { FrontendTemplateData } from "../../types/template-data.interface";
 
 /**
@@ -22,7 +23,7 @@ export function generateContentTemplate(data: FrontendTemplateData): string {
   const camel = names.camelCase;
 
   // Content-extending modules render their BlockNote body, prop-driven.
-  if (extendsContent) {
+  if (extendsContent && data.fields.some((f) => f.name === "content")) {
     return `"use client";
 
 import { ${names.pascalCase}Interface } from "@/features/${data.importTargetDir}/${names.kebabCase}/data/${names.pascalCase}Interface";
@@ -170,7 +171,7 @@ function generateAttributeElements(data: FrontendTemplateData): string {
         const propName = toCamelCase(rel.alias || rel.variant || rel.name);
         elements.push(`          {${camel}.${propName} && (
             <AttributeElement
-              title={t(\`features.${names.camelCase.toLowerCase()}.relationships.${propName.toLowerCase()}.label\`)}
+              title={t(\`features.${names.camelCase.toLowerCase()}.relationships.${relationshipMessageKey(rel)}.label\`)}
               value={${camel}.${propName}.${displayProp}}
             />
           )}`);

@@ -5,7 +5,8 @@
  */
 
 import { FrontendField, FrontendRelationship, I18nKeySet, NameTransforms } from "../types/template-data.interface";
-import { toTitleCase, pluralize, toCamelCase, toKebabCase } from "./name-transformer";
+import { toTitleCase, pluralize } from "./name-transformer";
+import { relationshipMessageKey } from "./relationship-key";
 
 /**
  * Generate complete i18n key set for a module
@@ -35,8 +36,8 @@ export function generateI18nKeys(
   // Generate relationship keys
   const relationshipKeys: I18nKeySet["relationships"] = {};
   relationships.forEach((rel) => {
-    const effectiveName = rel.variant || rel.name;
-    const effectiveKey = toCamelCase(effectiveName).toLowerCase();
+    const effectiveName = rel.alias || rel.variant || rel.name;
+    const effectiveKey = relationshipMessageKey(rel);
     relationshipKeys[effectiveKey] = {
       label: toTitleCase(effectiveName),
       placeholder: `Select ${toTitleCase(effectiveName).toLowerCase()}`,

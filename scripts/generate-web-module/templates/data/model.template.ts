@@ -4,6 +4,7 @@
  * Generates {Module}.ts class file with rehydrate and createJsonApi methods.
  */
 
+import { getterType } from "../../transformers/field-mapper";
 import { pluralize, toCamelCase, toPascalCase } from "../../transformers/name-transformer";
 import { resolveRelationshipKey } from "../../transformers/relationship-key";
 import { AUTHOR_VARIANT } from "../../types/field-mapping.types";
@@ -102,7 +103,7 @@ function generateImports(data: FrontendTemplateData): string {
   const coreNames = ["JsonApiHydratedDataInterface", "Modules"];
   if (hasDateField(data)) coreNames.push("formatLocalDate");
   if (extendsContent) {
-    imports.push(`import { Content } from "@/features/content/data/Content";`);
+    coreNames.push("Content");
     imports.push(`import { ${coreNames.sort(byName).join(", ")} } from "@carlonicora/nextjs-jsonapi/core";`);
   } else {
     imports.push(
@@ -171,7 +172,7 @@ function generateGetters(data: FrontendTemplateData): string {
 
   fieldsToInclude.forEach((field) => {
     const defaultValue = getDefaultValue(field);
-    lines.push(`  get ${field.name}(): ${field.tsType} {
+    lines.push(`  get ${field.name}(): ${getterType(field)} {
     return this._${field.name} ?? ${defaultValue};
   }`);
   });
@@ -241,7 +242,7 @@ function generateRehydrateMethod(data: FrontendTemplateData): string {
       lines.push(
         `    this._${field.name} = data.jsonApi.attributes.${field.name} ? JSON.parse(data.jsonApi.attributes.${field.name}) : undefined;`,
       );
-    } else if (field.type === "date") {
+    } else if (field.type === "date" || field.type === "datetime") {
       lines.push(
         `    this._${field.name} = data.jsonApi.attributes.${field.name} ? new Date(data.jsonApi.attributes.${field.name}) : undefined;`,
       );
@@ -364,7 +365,7 @@ function generateCreateJsonApiMethod(data: FrontendTemplateData): string {
 
       if (rel.single) {
         lines.push(`    if (data.${payloadKey}) {`);
-        lines.push(`      response.data.relationships.${relationshipKey} = {`);
+        lines.push(`      response.data.relationships${propertyAccess(relationshipKey)} = {`);
         lines.push(`        data: {`);
         lines.push(`          type: Modules.${rel.name}.name,`);
         lines.push(`          id: data.${payloadKey},`);
@@ -386,7 +387,7 @@ function generateCreateJsonApiMethod(data: FrontendTemplateData): string {
         // MANY relationship with edge fields: per-item meta resolved from a meta array.
         const metaProp = `${toCamelCase(effectiveName)}Meta`;
         lines.push(`    if (data.${payloadKey} !== undefined) {`);
-        lines.push(`      response.data.relationships.${relationshipKey} = {`);
+        lines.push(`      response.data.relationships${propertyAccess(relationshipKey)} = {`);
         lines.push(`        data: data.${payloadKey}.map((id) => {`);
         lines.push(`          const meta = data.${metaProp}?.find((m) => m.id === id);`);
         lines.push(`          return {`);
@@ -401,7 +402,7 @@ function generateCreateJsonApiMethod(data: FrontendTemplateData): string {
         lines.push(`    }`);
       } else {
         lines.push(`    if (data.${payloadKey} && data.${payloadKey}.length > 0) {`);
-        lines.push(`      response.data.relationships.${relationshipKey} = {`);
+        lines.push(`      response.data.relationships${propertyAccess(relationshipKey)} = {`);
         lines.push(`        data: data.${payloadKey}.map((id) => ({`);
         lines.push(`          type: Modules.${rel.name}.name,`);
         lines.push(`          id,`);
@@ -417,6 +418,11 @@ function generateCreateJsonApiMethod(data: FrontendTemplateData): string {
   lines.push(`  }`);
 
   return lines.join("\n");
+}
+
+/** `.author`, or `["reviewed-by"]` for a key that is not a valid identifier. */
+function propertyAccess(key: string): string {
+  return /^[A-Za-z_$][\w$]*$/.test(key) ? `.${key}` : `["${key}"]`;
 }
 
 /**
@@ -435,7 +441,9 @@ function getDefaultValue(field: FrontendField): string {
     case "boolean":
       return "false";
     case "date":
-      return "new Date()";
+    case "datetime":
+      // An empty optional date stays empty: today would be written back on the next save.
+      return field.nullable ? "undefined" : "new Date()";
     case "any":
       return "undefined";
     default:

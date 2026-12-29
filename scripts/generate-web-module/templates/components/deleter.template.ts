@@ -37,7 +37,7 @@ function ${names.pascalCase}DeleterInternal({ ${names.camelCase} }: ${names.pasc
 
   return (
     <CommonDeleter
-      type={\`${names.pluralKebab}\`}
+      type={\`${names.pluralCamel.toLowerCase()}\`}
       deleteFunction={() => ${names.pascalCase}Service.delete({ ${names.camelCase}Id: ${names.camelCase}.id })}
       redirectTo={generateUrl({ page: Modules.${names.pascalCase} })}
     />

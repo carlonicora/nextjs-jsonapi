@@ -1,5 +1,5 @@
 import { FrontendRelationship } from "../types/template-data.interface";
-import { toKebabCase, pluralize } from "./name-transformer";
+import { toCamelCase, toKebabCase, pluralize } from "./name-transformer";
 
 /** JSON:API wire key for a relationship. Schema dtoKey wins; otherwise derive
  *  identically to the backend mapper so both sides of the wire agree. */
@@ -15,4 +15,11 @@ export function resolveRelationshipKey(rel: FrontendRelationship): string {
     return rel.single ? toKebabCase(rel.alias) : pluralize(toKebabCase(rel.alias));
   }
   return rel.single ? rel.name.toLowerCase() : pluralize(rel.name.toLowerCase());
+}
+
+/** Key of a relationship in the messages file: `features.<module>.relationships.<key>`.
+ *  The i18n generator writes it and the templates read it, so both must use this.
+ *  Singular for to-many relationships too. */
+export function relationshipMessageKey(rel: FrontendRelationship): string {
+  return toCamelCase(rel.alias || rel.variant || rel.name).toLowerCase();
 }

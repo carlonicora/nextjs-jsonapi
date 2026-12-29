@@ -28,7 +28,7 @@ ${enumEntries}
  * Generate enum entries
  */
 function generateEnumEntries(data: FrontendTemplateData): string {
-  const { names, fields, relationships } = data;
+  const { names, fields, relationships, extendsContent } = data;
   const entries: string[] = [];
 
   // Add module ID field
@@ -37,6 +37,10 @@ function generateEnumEntries(data: FrontendTemplateData): string {
 
   // Add primitive fields
   const fieldNames = fields.map((f) => f.name);
+  // A Content module inherits these two, and its table has a column for each.
+  if (extendsContent) {
+    for (const inherited of ["authors", "name"]) if (!fieldNames.includes(inherited)) fieldNames.unshift(inherited);
+  }
   fieldNames.forEach((name) => {
     entries.push(`  ${name} = "${name}",`);
   });

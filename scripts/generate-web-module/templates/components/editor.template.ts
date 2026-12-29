@@ -8,6 +8,7 @@ import { FrontendTemplateData, FrontendField, FrontendRelationship } from "../..
 import { toCamelCase, pluralize, toPascalCase } from "../../transformers/name-transformer";
 import { AUTHOR_VARIANT } from "../../types/field-mapping.types";
 import { getFormFieldJsx } from "../../transformers/field-mapper";
+import { relationshipMessageKey } from "../../transformers/relationship-key";
 import {
   getRelationshipFormJsx,
   getDefaultValueExpression,
@@ -100,12 +101,12 @@ export function generateEditorTemplate(data: FrontendTemplateData): string {
   const camel = names.camelCase;
   const displayProp = data.displayProp || "name";
 
-  const imports = generateImports(data);
+  const formFields = generateFormFields(data);
+  const imports = generateImports(data, formFields);
   const propsType = generatePropsType(data);
   const schemaInner = generateFormSchemaInner(data);
   const defaultsInner = generateDefaultValuesInner(data);
   const onSubmitBody = generateOnSubmitBody(data);
-  const formFields = generateFormFields(data);
   const dirtyState = generateDirtyState(data);
   const onReset = generateOnReset(data);
   const hasRichText = getRichTextFields(data).length > 0;
@@ -202,7 +203,7 @@ export default function ${names.pascalCase}Editor(props: ${names.pascalCase}Edit
 /**
  * Generate import statements
  */
-function generateImports(data: FrontendTemplateData): string {
+function generateImports(data: FrontendTemplateData, formFields: string): string {
   const { names, relationships, fields, extendsContent } = data;
   const imports: string[] = [];
 
@@ -223,7 +224,7 @@ function generateImports(data: FrontendTemplateData): string {
     if (rel.variant === AUTHOR_VARIANT) {
       if (!seenImports.has("UserInterface")) {
         seenImports.add("UserInterface");
-        imports.push(`import { UserInterface } from "@/features/foundations/user/data/UserInterface";`);
+        imports.push(`import { UserInterface } from "@carlonicora/nextjs-jsonapi/core";`);
       }
     } else {
       // Foundation components use MultiSelect, generated modules use MultiSelector
@@ -244,48 +245,16 @@ function generateImports(data: FrontendTemplateData): string {
   });
 
   // Router import
-  imports.push(`import { useRouter } from "@/i18n/routing";`);
+  imports.push(`import { useRouter } from "@/i18n/navigation";`);
 
   // Utility imports
   imports.push(`import { revalidatePaths } from "@/utils/revalidation";`);
 
   // Library component imports — EditorSheet owns the dialog/header/buttons,
   // so only the EditorSheet wrapper plus the Form* field components are needed.
-  const componentImports: string[] = ["EditorSheet"];
-
-  // Check for field types that need specific components
-  const hasContentField = fields.some((f) => f.isContentField || f.name === "content");
-  if (hasContentField) {
-    componentImports.push("FormBlockNote");
-  }
-
-  const hasStringFields = fields.some((f) => f.formComponent === "FormInput" || f.formComponent === "FormInputNumber");
-  if (hasStringFields) {
-    componentImports.push("FormInput");
-  }
-
-  // Check if any relationship has boolean or date fields that need specific form components
-  const hasRelBooleanFields = relationships.some((rel) => rel.fields?.some((f) => f.type === "boolean"));
-  const hasRelDateFields = relationships.some((rel) =>
-    rel.fields?.some((f) => f.type === "date" || f.type === "datetime"),
-  );
-
-  if (hasRelBooleanFields) {
-    componentImports.push("FormCheckbox");
-  }
-  if (hasRelDateFields) {
-    componentImports.push("FormDate");
-  }
-
-  // Check for description/textarea fields
-  // Rich-text (BlockNote) fields render as FormBlockNote even when named
-  // "description", so they must not pull in FormTextarea.
-  const hasTextareaFields = fields.some(
-    (f) => !f.isContentField && (f.name === "description" || f.type === "textarea"),
-  );
-  if (hasTextareaFields) {
-    componentImports.push("FormTextarea");
-  }
+  // The Form* imports are read off the rendered fields, so the two cannot disagree.
+  const formComponents = [...formFields.matchAll(/<(Form\w+)/g)].map((match) => match[1]);
+  const componentImports = ["EditorSheet", ...[...new Set(formComponents)].sort()];
 
   imports.push(`import {
   ${componentImports.join(",\n  ")},
@@ -380,10 +349,10 @@ function generateFormSchemaInner(data: FrontendTemplateData): string {
   // Relationship fields
   relationships.forEach((rel) => {
     const fieldId = toCamelCase(rel.alias || rel.variant || rel.name);
-    const fieldIdLower = fieldId.toLowerCase();
+    const fieldIdLower = relationshipMessageKey(rel);
     if (rel.variant === AUTHOR_VARIANT) {
       schemaFields.push(`        ${fieldId}: userObjectSchema.refine((data) => data.id && data.id.length > 0, {
-          message: t(\`generic.relationships.author.error\`),
+          message: t(\`features.${names.camelCase.toLowerCase()}.relationships.${fieldIdLower}.error\`),
         }),`);
     } else if (rel.single) {
       if (rel.nullable) {
@@ -611,13 +580,25 @@ function generateFormFields(data: FrontendTemplateData): string {
                 name={t(\`features.${names.camelCase.toLowerCase()}.fields.${field.name}.label\`)}
                 placeholder={t(\`features.${names.camelCase.toLowerCase()}.fields.${field.name}.placeholder\`)}
               />`);
+    } else if (field.type === "boolean") {
+      formElements.push(`              <FormCheckbox
+                form={form}
+                id="${field.name}"
+                name={t(\`features.${names.camelCase.toLowerCase()}.fields.${field.name}.label\`)}
+              />`);
+    } else if (field.type === "date" || field.type === "datetime") {
+      formElements.push(`              <${field.type === "date" ? "FormDate" : "FormDateTime"}
+                form={form}
+                id="${field.name}"
+                name={t(\`features.${names.camelCase.toLowerCase()}.fields.${field.name}.label\`)}${field.nullable ? "" : "\n                isRequired"}
+              />`);
     } else {
       const isRequired = !field.nullable;
       formElements.push(`              <FormInput
                 form={form}
                 id="${field.name}"
                 name={t(\`features.${names.camelCase.toLowerCase()}.fields.${field.name}.label\`)}
-                placeholder={t(\`features.${names.camelCase.toLowerCase()}.fields.${field.name}.placeholder\`)}${isRequired ? "\n                isRequired" : ""}
+                placeholder={t(\`features.${names.camelCase.toLowerCase()}.fields.${field.name}.placeholder\`)}${field.type === "number" ? `\n                type="number"` : ""}${isRequired ? "\n                isRequired" : ""}
               />`);
     }
   });
@@ -630,7 +611,7 @@ function generateFormFields(data: FrontendTemplateData): string {
     }
 
     const fieldId = toCamelCase(rel.alias || rel.variant || rel.name);
-    const fieldIdLower = fieldId.toLowerCase();
+    const fieldIdLower = relationshipMessageKey(rel);
 
     if (rel.single) {
       formElements.push(`              <${rel.name}Selector

@@ -173,20 +173,6 @@ export function getFormFieldJsx(field: FrontendField, moduleName: string): strin
 }
 
 /**
- * Filter out inherited fields that shouldn't be generated
- *
- * @param fields - Array of frontend fields
- * @param inheritedFields - Array of field names inherited from parent
- * @returns Filtered array of fields
- */
-export function filterInheritedFields(
-  fields: FrontendField[],
-  inheritedFields: string[]
-): FrontendField[] {
-  return fields.filter((f) => !inheritedFields.includes(f.name));
-}
-
-/**
  * Get fields that should be included in the editor form
  *
  * @param fields - Array of frontend fields
@@ -196,4 +182,10 @@ export function getEditorFields(fields: FrontendField[]): FrontendField[] {
   // Exclude auto-generated fields like createdAt, updatedAt
   const excludeFields = ["createdAt", "updatedAt", "id"];
   return fields.filter((f) => !excludeFields.includes(f.name));
+}
+
+/** Type a model getter returns. An optional date can be missing; the other types have an empty value. */
+export function getterType(field: FrontendField): string {
+  const isDate = field.type === "date" || field.type === "datetime";
+  return isDate && field.nullable ? `${field.tsType} | undefined` : field.tsType;
 }

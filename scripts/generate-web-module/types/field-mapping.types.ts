@@ -15,6 +15,7 @@ export const JSON_TO_TS_TYPE: Record<string, string> = {
   number: "number",
   boolean: "boolean",
   date: "Date",
+  datetime: "Date",
   any: "any",
   // Rich-text BlockNote content hydrates into a block array (typed as any).
   blocknote: "any",
@@ -28,6 +29,7 @@ export const JSON_TO_ZOD_BASE: Record<string, string> = {
   number: "z.number()",
   boolean: "z.boolean()",
   date: "z.date()",
+  datetime: "z.date()",
   any: "z.any()",
   // BlockNote content is free-form; validated as any.
   blocknote: "z.any()",
@@ -51,6 +53,7 @@ export const TYPE_TO_FORM_COMPONENT: Record<string, FormComponentType> = {
   number: "FormInputNumber",
   boolean: "Checkbox",
   date: "DatePicker",
+  datetime: "DatePicker",
   any: "FormInput",
 };
 

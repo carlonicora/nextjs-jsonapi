@@ -4,6 +4,7 @@
  * Generates {Module}Interface.ts file with Input type and Interface definition.
  */
 
+import { getterType } from "../../transformers/field-mapper";
 import { FrontendTemplateData, FrontendField, FrontendRelationship } from "../../types/template-data.interface";
 import { toCamelCase, toPascalCase, pluralize } from "../../transformers/name-transformer";
 
@@ -74,7 +75,7 @@ function generateImports(data: FrontendTemplateData): string {
 
   // Base interface import
   if (extendsContent) {
-    imports.push(`import { ContentInput, ContentInterface } from "@/features/content/data/ContentInterface";`);
+    imports.push(`import { ContentInput, ContentInterface } from "@carlonicora/nextjs-jsonapi/core";`);
   } else {
     imports.push(`import { ApiDataInterface } from "@carlonicora/nextjs-jsonapi/core";`);
   }
@@ -154,7 +155,7 @@ function generateInterface(data: FrontendTemplateData): string {
     : fields;
 
   fieldsToInclude.forEach((field) => {
-    getterLines.push(`  get ${field.name}(): ${field.tsType};`);
+    getterLines.push(`  get ${field.name}(): ${getterType(field)};`);
   });
 
   // Add relationship getters

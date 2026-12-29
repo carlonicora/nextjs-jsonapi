@@ -6,6 +6,7 @@
 
 import { FrontendTemplateData, FrontendField } from "../types/template-data.interface";
 import { toCamelCase, pluralize } from "../transformers/name-transformer";
+import { relationshipMessageKey } from "../transformers/relationship-key";
 
 /**
  * Generate the table structure hook file content
@@ -131,7 +132,7 @@ function generateFieldColumnEntries(data: FrontendTemplateData): string {
     entries.push(`    [${names.pascalCase}Fields.authors]: () => ({
       id: "authors",
       accessorKey: "authors",
-      header: t(\`generic.relationships.author.label\`),
+      header: t(\`features.${names.camelCase.toLowerCase()}.fields.authors.label\`),
       cell: ({ row }: { row: TableContent<ContentInterface> }) => {
         const content: ContentInterface = row.original.jsonApiData;
         return <ContributorsList content={content} />;
@@ -205,7 +206,7 @@ function generateFieldColumnEntries(data: FrontendTemplateData): string {
       entries.push(`    [${names.pascalCase}Fields.${key}]: () => ({
       id: "${key}",
       accessorKey: "${key}",
-      header: t(\`features.${names.camelCase.toLowerCase()}.relationships.${key.toLowerCase()}.label\`),
+      header: t(\`features.${names.camelCase.toLowerCase()}.relationships.${relationshipMessageKey(rel)}.label\`),
       cell: ({ row }: { row: TableContent<${names.pascalCase}Interface> }) => {
         const ${names.camelCase}: ${names.pascalCase}Interface = row.original.jsonApiData;
         return <span>{${accessor}}</span>;
