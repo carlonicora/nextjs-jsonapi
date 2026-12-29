@@ -14,6 +14,13 @@ const mocks = vi.hoisted(() => ({
   showToast: vi.fn(),
 }));
 
+// No app text for this type (`common.edit.create.types.*`), so the editor shows the generic title.
+vi.mock("next-intl", () => ({
+  useTranslations: () =>
+    Object.assign((key: string) => key, { has: (key: string) => !key.startsWith("common.edit.create.types.") }),
+  useLocale: () => "en",
+}));
+
 vi.mock("../../../../../feature", () => ({
   FeatureService: { findMany: mocks.findMany },
 }));
