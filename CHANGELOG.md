@@ -1,3 +1,9 @@
+## [6.69.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.68.1...v6.69.0) (2026-12-29)
+
+### 🚀 Features
+
+* ContentTableSearch takes an optional term, the text the box shows as already searched, so a page can put back the last search that worked after a load fails, while text typed since then stays and is searched; the calendar of FormDateTime opens on the month of the value when another field has changed it ([83662ee](https://github.com/carlonicora/nextjs-jsonapi/commit/83662ee06ea2bd5c783c58269beddfd328ee3c21))
+
 ## [6.68.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.68.0...v6.68.1) (2026-12-29)
 
 ### 🐛 Bug Fixes
