@@ -1,3 +1,9 @@
+## [6.70.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.69.0...v6.70.0) (2026-12-29)
+
+### 🚀 Features
+
+* an app can write its own title and description for the form that creates a record of one type, under common.edit.create.types.<module name>, so Italian can say "Nuovo ordine" and "Nuova fattura"; EditorSheet reads them from its module, CommonEditorHeader from the new optional module prop, and createLabels gives them to other forms; a type without its own texts keeps the generic ones ([21d71e9](https://github.com/carlonicora/nextjs-jsonapi/commit/21d71e914fd71d25172ae89b97a971aaecd90d9f))
+
 ## [6.69.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.68.1...v6.69.0) (2026-12-29)
 
 ### 🚀 Features
