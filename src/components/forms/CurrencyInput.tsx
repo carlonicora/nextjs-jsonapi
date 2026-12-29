@@ -38,6 +38,8 @@ export type CurrencyInputProps = {
   testId?: string;
   /** Separator the value is displayed with. Defaults to `"."`. */
   decimalSeparator?: "." | ",";
+  /** Names the input for screen readers when no visible label is tied to it. */
+  "aria-label"?: string;
 };
 
 function centsToInput(cents: number, decimalSeparator: "." | ","): string {
@@ -90,6 +92,7 @@ export function CurrencyInput({
   className,
   testId,
   decimalSeparator = ".",
+  "aria-label": ariaLabel,
 }: CurrencyInputProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const display = draft !== null ? draft : centsToInput(valueCents, decimalSeparator);
@@ -114,6 +117,7 @@ export function CurrencyInput({
     onChange: handleChange,
     onBlur: handleBlur,
     "data-testid": testId,
+    "aria-label": ariaLabel,
   };
 
   if (!currencySymbol) {

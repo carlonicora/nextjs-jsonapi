@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Button,
   Select,
   SelectContent,
   SelectGroup,
@@ -8,10 +9,6 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
   Tabs,
   TabsContent,
   TabsList,
@@ -20,6 +17,7 @@ import {
 import { partitionTabs, Tab } from "@/components/containers";
 import { detailsFitsByDefault } from "@/components/containers/detailsFitsByDefault";
 import { HEADER_ROW_MIN_H, RoundPageContainerTitle } from "@/components/containers/RoundPageContainerTitle";
+import { useDetailsPanel } from "@/components/containers/useDetailsPanel";
 import { Header, MobileNavigationBar } from "@/components/navigations";
 import { MicroLabel } from "@/components/typography";
 import {
@@ -34,9 +32,10 @@ import { useUrlRewriter } from "@/hooks";
 import { cn, useIsMobile } from "@/index";
 import { useOptionalSidebar } from "@/shadcnui";
 import { Action, ModuleWithPermissions } from "@/permissions";
+import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Fragment, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 const DETAILS_COOKIE_NAME = "round_page_details_state";
 const DETAILS_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -106,8 +105,8 @@ type RoundPageContainerProps = {
   defaultDetailsOpen?: boolean;
   /**
    * Heading for the `details` panel. Rendered as a fixed header above the
-   * panel's scroll area, used as the mobile `Sheet` title (replacing the old
-   * hardcoded "Details"), and woven into the toggle's tooltip — so the control
+   * panel's scroll area, used as the name of the full-screen panel on phones
+   * ("Details" without it), and woven into the toggle's tooltip — so the control
    * reads "Show conversations" rather than an unlabelled icon.
    *
    * Strongly recommended whenever `details` holds primary navigation: without
@@ -199,12 +198,27 @@ export function RoundPageContainer({
   const headerLogo = useHeaderLogo();
   const headerMobileChildren = useHeaderMobileChildren();
   const [showDetails, setShowDetailsState] = useState(defaultDetailsOpen);
-  // Phone-only open state for the details Sheet. It always starts closed and is
+  // Phone-only open state for the details panel. It always starts closed and is
   // never written to the cookie: on a phone the panel is a full-screen overlay,
   // so a remembered "open" (set on desktop, where it is a side column) covered
   // the page on every visit — the assistant's Conversations panel did exactly that.
   const [showDetailsMobile, setShowDetailsMobile] = useState(false);
   const isMobile = useIsMobile();
+  const detailsTitleId = useId();
+  const {
+    panelRef,
+    closeRef,
+    toggleRef,
+    open: detailsOpen,
+    onFocusCapture,
+  } = useDetailsPanel({
+    // Without `details` there is no panel, so the page behind it must be released.
+    hasDetails: !!details,
+    isMobile,
+    openPhone: showDetailsMobile,
+    openWide: showDetails,
+    setOpenPhone: setShowDetailsMobile,
+  });
   // The bottom bar's "Menu" slot opens the same drawer as the header's sidebar
   // toggle, so the header drops its toggle on a phone whenever the bar renders.
   const hasMobileNavigation = useMobileNavigationItems().length > 0;
@@ -498,7 +512,8 @@ export function RoundPageContainer({
                 details={details}
                 detailsTitle={detailsTitle}
                 detailsIcon={detailsIcon}
-                showDetails={isMobile ? showDetailsMobile : showDetails}
+                detailsToggleRef={toggleRef}
+                showDetails={detailsOpen}
                 setShowDetails={isMobile ? setShowDetailsMobile : setShowDetails}
                 fullWidth={fullWidth}
               />
@@ -732,73 +747,79 @@ export function RoundPageContainer({
               )}
             </div>
           </div>
-          {details &&
-            (isMobile ? (
-              <Sheet open={showDetailsMobile} onOpenChange={setShowDetailsMobile}>
-                {/* Full width: the default 75% left a useless strip of page beside it. */}
-                <SheetContent
-                  side="end"
-                  className="data-[side=left]:w-full data-[side=right]:w-full data-[side=left]:sm:max-w-none data-[side=right]:sm:max-w-none"
-                >
-                  <SheetHeader>
-                    <SheetTitle>{detailsTitle ?? t("ui.labels.details")}</SheetTitle>
-                  </SheetHeader>
-                  <div
-                    data-slot="details-body"
-                    className={cn(
-                      "overflow-y-auto",
-                      detailsSurface === "muted" ? "bg-muted dark:bg-background p-3" : "p-6 pt-0",
-                    )}
-                  >
-                    {details}
+          {details && (
+            // One element at every width: a side column from 768 px, a full-screen
+            // panel over the page below it. A form opened from the content lives in
+            // it, so swapping elements would close the form and drop its text. Not a
+            // Sheet: its portal comes and goes, and forms would nest in a dialog.
+            <div
+              ref={panelRef}
+              data-slot="details-panel"
+              tabIndex={-1}
+              inert={!detailsOpen}
+              onFocusCapture={onFocusCapture}
+              role={isMobile && detailsOpen ? "dialog" : undefined}
+              aria-modal={isMobile && detailsOpen ? true : undefined}
+              aria-labelledby={isMobile && detailsOpen ? detailsTitleId : undefined}
+              className={cn(
+                // `flex-col` + a separate scroll body below: the header must stay
+                // put while the panel content scrolls. Scrolling on this element
+                // (as it did before) would carry the header away with the content.
+                //
+                // `relative` is load-bearing: the panel content mounts Base UI
+                // dialog headers marked `sr-only`, which are `position: absolute`
+                // with no offsets. Without a positioned ancestor their containing
+                // block is the initial containing block, so when the panel is
+                // collapsed (`w-0`) their static position lands a few px past the
+                // viewport's right edge and adds to the DOCUMENT's scroll area —
+                // `overflow-hidden` here cannot clip them, because it only clips
+                // descendants whose containing block is inside this element. That
+                // produced a page-wide horizontal scrollbar, which in turn stole
+                // 15px of height and made every `100vh`/`100svh` box overflow
+                // vertically too. Making this the containing block lets
+                // `overflow-hidden` clip them again. On phones `fixed` does the same.
+                "flex h-full shrink-0 flex-col overflow-hidden outline-none",
+                "md:relative md:transition-all md:duration-300 md:ease-in-out",
+                "max-md:bg-background max-md:fixed max-md:inset-0 max-md:z-50 max-md:text-xs/relaxed max-md:pt-[env(safe-area-inset-top)]",
+                showDetails ? "md:w-96 md:border-s md:opacity-100" : "md:ms-0 md:w-0 md:border-s-0 md:opacity-0",
+                showDetailsMobile ? "max-md:w-full" : "max-md:hidden",
+              )}
+            >
+              {(detailsTitle || isMobile) && (
+                // Mirrors RoundPageContainerTitle's structure exactly — border on an
+                // OUTER wrapper, height floor on the INNER row. Putting the border
+                // inside the measured row instead leaves this header 1px short of
+                // the page title bar, since `box-sizing: border-box` absorbs it.
+                <div className="shrink-0 border-b max-md:border-b-0">
+                  <div className={cn("flex items-center p-4 max-md:ps-6 max-md:pe-[52px]", HEADER_ROW_MIN_H)}>
+                    <span id={detailsTitleId} className="text-primary truncate text-sm font-semibold">
+                      {detailsTitle ?? t("ui.labels.details")}
+                    </span>
                   </div>
-                </SheetContent>
-              </Sheet>
-            ) : (
+                </div>
+              )}
+              {/* Hidden by CSS, never removed: a crossing reads whether it held the focus. */}
+              <Button
+                ref={closeRef}
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("ui.labels.close")}
+                className="absolute end-2 top-[calc(0.5rem+env(safe-area-inset-top))] md:hidden"
+                onClick={() => setShowDetailsMobile(false)}
+              >
+                <XIcon />
+              </Button>
               <div
+                data-slot="details-body"
                 className={cn(
-                  // `flex-col` + a separate scroll body below: the header must stay
-                  // put while the panel content scrolls. Scrolling on this element
-                  // (as it did before) would carry the header away with the content.
-                  //
-                  // `relative` is load-bearing: the panel content mounts Base UI
-                  // dialog headers marked `sr-only`, which are `position: absolute`
-                  // with no offsets. Without a positioned ancestor their containing
-                  // block is the initial containing block, so when the panel is
-                  // collapsed (`w-0`) their static position lands a few px past the
-                  // viewport's right edge and adds to the DOCUMENT's scroll area —
-                  // `overflow-hidden` here cannot clip them, because it only clips
-                  // descendants whose containing block is inside this element. That
-                  // produced a page-wide horizontal scrollbar, which in turn stole
-                  // 15px of height and made every `100vh`/`100svh` box overflow
-                  // vertically too. Making this the containing block lets
-                  // `overflow-hidden` clip them again.
-                  "relative flex h-full shrink-0 flex-col overflow-hidden transition-all duration-300 ease-in-out",
-                  showDetails ? "w-96 border-s opacity-100" : "ms-0 w-0 border-s-0 opacity-0",
+                  "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+                  detailsSurface === "muted" ? "bg-muted dark:bg-background p-3" : "p-4 max-md:p-6 max-md:pt-0",
                 )}
               >
-                {detailsTitle && (
-                  // Mirrors RoundPageContainerTitle's structure exactly — border on an
-                  // OUTER wrapper, height floor on the INNER row. Putting the border
-                  // inside the measured row instead leaves this header 1px short of
-                  // the page title bar, since `box-sizing: border-box` absorbs it.
-                  <div className="shrink-0 border-b">
-                    <div className={cn("flex items-center p-4", HEADER_ROW_MIN_H)}>
-                      <span className="text-primary truncate text-sm font-semibold">{detailsTitle}</span>
-                    </div>
-                  </div>
-                )}
-                <div
-                  data-slot="details-body"
-                  className={cn(
-                    "min-h-0 flex-1 overflow-y-auto",
-                    detailsSurface === "muted" ? "bg-muted dark:bg-background p-3" : "p-4",
-                  )}
-                >
-                  {details}
-                </div>
+                {details}
               </div>
-            ))}
+            </div>
+          )}
         </div>
         <MobileNavigationBar className={mobileBarClass} />
       </main>

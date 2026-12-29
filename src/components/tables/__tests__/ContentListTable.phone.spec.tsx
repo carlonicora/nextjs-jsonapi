@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Badge } from "../../../shadcnui";
 import { cellId } from "../cells";
 import { ContentListTable } from "../ContentListTable";
+import { Button } from "../../../shadcnui";
 
 const mocks = vi.hoisted(() => ({
   columns: [] as any[],
@@ -35,7 +36,12 @@ vi.mock("next-intl", async () => ({
 }));
 
 vi.mock("../ContentTableSearch", () => ({
-  ContentTableSearch: () => <div data-testid="content-table-search">Search</div>,
+  ContentTableSearch: () => (
+    <div data-testid="content-table-search">
+      Search
+      <input aria-label="Search box" />
+    </div>
+  ),
 }));
 
 const col = (id: string, cell?: (item: any) => ReactNode, extra: Record<string, unknown> = {}) => ({
@@ -418,12 +424,176 @@ describe("ContentListTable phone rows: crossing 768 px", () => {
     for (const isMobile of [false, true]) {
       mocks.isMobile = isMobile;
       rerender(<Ticked />);
-      expect(screen.queryByTestId("content-list-table-title-bar") !== null).toBe(isMobile);
+      expect(screen.getByTestId("content-list-table-title-bar")).toBeInTheDocument();
       expect(screen.getByLabelText("Note")).toBe(input);
       expect(input).toHaveValue("half written");
       expect(screen.getByText("Detail")).toBeInTheDocument();
       expect(screen.getByRole("checkbox")).toBeChecked();
     }
+  });
+});
+
+describe("ContentListTable title bar: crossing 768 px", () => {
+  const directions = [
+    ["phone to wide", true],
+    ["wide to phone", false],
+  ] as const;
+
+  function CreateForm() {
+    const [open, setOpen] = useState(false);
+    return open ? <input aria-label="Form field" /> : <button onClick={() => setOpen(true)}>Create</button>;
+  }
+
+  /** A filter that owns its open state and draws its picker in a portal. */
+  function FilterPicker() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>Filters</button>
+        {open && createPortal(<input aria-label="Open filter" />, document.body)}
+      </>
+    );
+  }
+
+  /** Draws the list at one width, types into a field, crosses, and expects the same field with its text. */
+  const expectFieldKept = (props: TableProps, label: string, startsOnPhone: boolean, open?: () => void) => {
+    mocks.isMobile = startsOnPhone;
+    mocks.columns = [col("name", undefined, { enableSorting: true })];
+    const { rerender } = render(tableOf({ title: "Things", ...props }));
+    open?.();
+    const input = screen.getByLabelText<HTMLInputElement>(label);
+    fireEvent.change(input, { target: { value: "half written" } });
+
+    mocks.isMobile = !startsOnPhone;
+    rerender(tableOf({ title: "Things", ...props }));
+    expect(screen.queryByTestId("list-sort-menu") !== null).toBe(!startsOnPhone);
+    expect(screen.getByLabelText(label)).toBe(input);
+    expect(input).toHaveValue("half written");
+  };
+
+  it.each(directions)("keeps a form opened from functions, with its text: %s", (_name, startsOnPhone) => {
+    expectFieldKept({ functions: <CreateForm /> }, "Form field", startsOnPhone, () =>
+      fireEvent.click(screen.getByText("Create")),
+    );
+  });
+
+  it.each(directions)("keeps a field in filters, with its text: %s", (_name, startsOnPhone) => {
+    expectFieldKept({ filters: <input aria-label="Filter" /> }, "Filter", startsOnPhone);
+  });
+
+  it.each(directions)("keeps an open filter, with its text: %s", (_name, startsOnPhone) => {
+    expectFieldKept({ filters: <FilterPicker /> }, "Open filter", startsOnPhone, () =>
+      fireEvent.click(screen.getByText("Filters")),
+    );
+  });
+
+  it.each(directions)("keeps the search box: %s", (_name, startsOnPhone) => {
+    expectFieldKept({ allowSearch: true }, "Search box", startsOnPhone);
+  });
+
+  it.each(directions)("names the table by its title: %s", (_name, startsOnPhone) => {
+    mocks.columns = [col("name")];
+    mocks.isMobile = startsOnPhone;
+    const { rerender } = render(tableOf({ title: "Things" }));
+    expect(screen.getByRole("table", { name: "Things" })).toBeInTheDocument();
+
+    mocks.isMobile = !startsOnPhone;
+    rerender(tableOf({ title: "Things" }));
+    expect(screen.getByRole("table", { name: "Things" })).toBeInTheDocument();
+
+    rerender(tableOf());
+    expect(screen.getByRole("table")).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it.each(directions)("draws the title bar once, outside the table: %s", (_name, startsOnPhone) => {
+    mocks.columns = [col("name")];
+    mocks.isMobile = startsOnPhone;
+    const { rerender } = render(tableOf({ title: "Things" }));
+    const bar = screen.getByTestId("content-list-table-title-bar");
+    expect(bar.closest("table")).toBeNull();
+    expect(screen.getAllByText("Things")).toHaveLength(1);
+
+    mocks.isMobile = !startsOnPhone;
+    rerender(tableOf({ title: "Things" }));
+    expect(screen.getByTestId("content-list-table-title-bar")).toBe(bar);
+    expect(bar.closest("table")).toBeNull();
+    expect(screen.getAllByText("Things")).toHaveLength(1);
+  });
+
+  it.each([
+    ["the button", false],
+    ["the open menu", true],
+  ])("moves focus to the next control when the sort menu goes: focus on %s", async (_name, opened) => {
+    mocks.columns = [col("name", undefined, { enableSorting: true })];
+    const props: TableProps = {
+      title: "Things",
+      titleActions: <button>Before</button>,
+      functions: (
+        <>
+          <button disabled>Off</button>
+          <button>Create</button>
+        </>
+      ),
+    };
+    const { rerender } = render(tableOf(props));
+    act(() => screen.getByTestId("list-sort-menu").focus());
+    if (opened) {
+      fireEvent.click(screen.getByTestId("list-sort-menu"));
+      const menu = await screen.findByRole("menu");
+      await waitFor(() => expect(menu.contains(document.activeElement)).toBe(true));
+    }
+
+    mocks.isMobile = false;
+    rerender(tableOf(props));
+    expect(screen.queryByTestId("list-sort-menu")).toBeNull();
+    await waitFor(() => expect(screen.getByText("Create")).toHaveFocus());
+  });
+
+  it("hands the focus to the library's own Create button, which is not a button element", () => {
+    mocks.columns = [col("name", undefined, { enableSorting: true })];
+    const props: TableProps = {
+      title: "Things",
+      allowSearch: false,
+      functions: (
+        <>
+          <Button render={<div />} nativeButton={false} disabled>
+            Off
+          </Button>
+          <Button render={<div />} nativeButton={false}>
+            Create
+          </Button>
+        </>
+      ),
+    };
+    const { rerender } = render(tableOf(props));
+    act(() => screen.getByTestId("list-sort-menu").focus());
+
+    mocks.isMobile = false;
+    rerender(tableOf(props));
+    expect(screen.getByText("Create")).toHaveFocus();
+  });
+
+  it("leaves focus alone when the sort menu did not have it", () => {
+    mocks.columns = [col("name", undefined, { enableSorting: true })];
+    const props: TableProps = {
+      title: "Things",
+      functions: <button>Create</button>,
+      filters: <input aria-label="Filter" />,
+    };
+    const { rerender } = render(tableOf(props));
+    act(() => screen.getByTestId("list-sort-menu").focus());
+    act(() => screen.getByText("Create").focus());
+
+    mocks.isMobile = false;
+    rerender(tableOf(props));
+    expect(screen.getByText("Create")).toHaveFocus();
+  });
+
+  it("an untitled list keeps its sort menu on phones", () => {
+    mocks.columns = [col("name", undefined, { enableSorting: true })];
+    render(tableOf());
+    expect(screen.getByTestId("list-sort-menu")).toBeInTheDocument();
+    expect(screen.queryByTestId("content-list-table-title-bar")).toBeNull();
   });
 });
 

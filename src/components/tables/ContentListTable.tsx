@@ -17,7 +17,7 @@ import {
 import { cn } from "@/index";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import React, { ReactNode, memo, useMemo, useRef, useState } from "react";
+import React, { ReactNode, memo, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DataListRetriever, TableContent, useListSortParam, useTableGenerator } from "../../hooks";
 import { ModuleWithPermissions } from "../../permissions";
 import { Button, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "../../shadcnui";
@@ -44,6 +44,10 @@ import { usePhoneEmptyCells } from "./usePhoneEmptyCells";
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
 
 const EMPTY_ARRAY: any[] = [];
+
+/** The library's own Create button is a `div` with a role. */
+const FOCUSABLE =
+  'button:not([disabled]), input:not([disabled]):not([type=hidden]), a[href], [role=button][tabindex="0"]:not([aria-disabled=true])';
 
 function getGroupKeys(item: TableContent<any>, field: string): string[] {
   const value = item.jsonApiData[field];
@@ -317,6 +321,26 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   usePhoneEmptyCells(bodyRef, isMobile && rowsLayout);
 
+  const titleId = useId();
+  const barRef = useRef<HTMLDivElement>(null);
+  const sortRef = useRef<HTMLSpanElement>(null);
+  const sortFocused = useRef(false);
+
+  // The sort menu goes when the width leaves the phone range. If it had focus, the next control in the bar gets it.
+  useLayoutEffect(() => {
+    if (isMobile || !sortFocused.current) return;
+    sortFocused.current = false;
+    const sortSlot = sortRef.current;
+    if (!sortSlot) return;
+    const controls = barRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [];
+    for (const control of controls) {
+      if (sortSlot.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        control.focus();
+        return;
+      }
+    }
+  }, [isMobile]);
+
   // `display` other than table drops the table roles in browsers, so rows layout writes them out.
   const groupProps = rowsLayout ? { role: "rowgroup", className: "max-md:block" } : {};
   const fullRowProps = rowsLayout ? { role: "row", className: "max-md:block" } : {};
@@ -434,7 +458,7 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
       {props.tableGeneratorType.icon && (
         <props.tableGeneratorType.icon className={cn(`text-primary`, titleIsLarge ? `h-6 w-6` : `h-4 w-4`)} />
       )}
-      {props.title}
+      <span id={titleId}>{props.title}</span>
     </div>
   );
 
@@ -442,7 +466,20 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
   const hasTitleControls = hasOwnControls || !!sortMenu;
   const titleControls = (
     <>
-      {sortMenu}
+      {/* Always here, so the menu's coming and going never remounts the controls after it.
+          React sends the focus events of the menu's portal through it too. */}
+      <span
+        ref={sortRef}
+        className="contents"
+        onFocusCapture={() => {
+          sortFocused.current = true;
+        }}
+        onBlurCapture={() => {
+          sortFocused.current = false;
+        }}
+      >
+        {sortMenu}
+      </span>
       {props.filters}
       {props.functions}
       {/* `allowSearch !== false`, not `allowSearch`: the search box has
@@ -461,38 +498,29 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
     <div data-help="list.table" className="flex w-full flex-col">
       {/* <div className="overflow-clip rounded-md border"> */}
       <div className={cn(`overflow-clip`, fullWidth ? `` : `rounded-md border`)}>
-        {/* On a phone the title bar sits above the table instead of inside its
-            header: inside, it is as wide as the table, so on a table wider than
-            the screen "Create New", search and filters land off-screen. Above it,
-            it wraps within the card while the table scrolls sideways on its own. */}
-        {props.title && isMobile && (
+        {/* The title bar sits above the table at every width, so that crossing 768 px
+            never remounts its controls: an open form or a typed search keeps its text.
+            It wraps within the card, which clips, while the table scrolls sideways on its own. */}
+        {props.title && (
           <div
+            ref={barRef}
             data-testid="content-list-table-title-bar"
-            className="bg-card text-primary flex flex-wrap items-center gap-2 border-b p-4 font-bold"
+            className="bg-card text-primary flex flex-wrap items-center justify-end gap-2 border-b p-4 text-start font-bold md:rounded-t-lg md:text-xs md:whitespace-nowrap"
           >
-            <div className="shrink-0">{titleLabel}</div>
+            <div className="shrink-0 md:grow">{titleLabel}</div>
             {hasTitleControls && (
-              <div className="ms-auto flex flex-wrap items-center justify-end gap-2">{titleControls}</div>
+              <div className="max-md:ms-auto max-md:flex max-md:flex-wrap max-md:items-center max-md:justify-end max-md:gap-2 md:contents">
+                {titleControls}
+              </div>
             )}
           </div>
         )}
         {!props.title && sortMenu && <div className="flex justify-end p-2">{sortMenu}</div>}
-        <Table {...(rowsLayout && { "data-phone-layout": "rows", role: "table", className: "max-md:block" })}>
+        <Table
+          aria-labelledby={props.title ? titleId : undefined}
+          {...(rowsLayout && { "data-phone-layout": "rows", role: "table", className: "max-md:block" })}
+        >
           <TableHeader className={cn("bg-muted font-semibold", rowsLayout && "max-md:hidden")}>
-            {props.title && !isMobile && (
-              <TableRow>
-                <TableHead
-                  className="bg-card rounded-t-lg text-primary p-4 text-start font-bold"
-                  colSpan={tableColumns.length}
-                >
-                  <div className="flex w-full items-center justify-between gap-x-2">
-                    {/* <div className="w-full">{fullWidth ? `` : props.title}</div> */}
-                    <div className="w-full">{titleLabel}</div>
-                    {hasTitleControls && titleControls}
-                  </div>
-                </TableHead>
-              </TableRow>
-            )}
             {!props.hideHeader &&
               table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>

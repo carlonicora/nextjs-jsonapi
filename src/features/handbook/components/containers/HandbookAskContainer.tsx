@@ -66,7 +66,7 @@ export function HandbookAskContainer({ handbookThreadId }: HandbookAskContainerP
     () => (
       // The panel supplies its own padding and border; cancel both so the list
       // reads as the panel body rather than a card inside it.
-      <div className="-m-4 flex h-full min-h-0 [&>aside]:w-full [&>aside]:border-e-0 [&>aside]:bg-transparent">
+      <div className="-m-4 max-md:mt-0 flex h-full min-h-0 [&>aside]:w-full [&>aside]:border-e-0 [&>aside]:bg-transparent">
         <AssistantSidebar
           threads={threads}
           activeId={thread?.id}

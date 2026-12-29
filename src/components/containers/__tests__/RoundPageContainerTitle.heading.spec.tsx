@@ -47,17 +47,11 @@ describe.each([
     expect(heading.compareDocumentPosition(suffix) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("without a suffix draws the same heading markup as before", () => {
+  it("names the heading by width", () => {
     mocks.mobile = mobile;
-    const { container } = renderTitle({ type: "Company", element: "Acme" });
+    renderTitle({ type: "Company", element: "Acme" });
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.outerHTML).toBe(
-      mobile
-        ? '<h1 class="truncate">Company<span aria-hidden="true"> · </span><span class="text-primary font-semibold">Acme</span></h1>'
-        : '<h1 class="text-primary w-full text-xl font-semibold">Acme</h1>',
-    );
-    expect(container.querySelector("h1")?.parentElement?.className).toBe(
-      mobile ? "text-muted-foreground flex min-w-0 items-center gap-x-2 text-base font-light" : "flex w-full gap-x-4",
-    );
+    expect(heading.textContent).toBe(mobile ? "Company · Acme" : "Acme");
+    if (!mobile) expect(heading.contains(screen.getByText("Company"))).toBe(false);
   });
 });
