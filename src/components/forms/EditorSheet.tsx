@@ -20,6 +20,7 @@ import {
 import { Form } from "../../shadcnui/ui/form";
 import { CommonEditorButtons } from "./CommonEditorButtons";
 import { CommonEditorDiscardDialog } from "./CommonEditorDiscardDialog";
+import { createLabels } from "./createLabels";
 import { useEditorDialog } from "./useEditorDialog";
 import { errorToast } from "../errors/errorToast";
 
@@ -290,16 +291,14 @@ export function EditorSheet<T extends FieldValues>({
     ],
   );
 
+  const createTexts = createLabels(t, { type: entityType, module });
   const headerTitle =
-    titleOverride ??
-    (isEdit
-      ? t("common.edit.update.title", { type: entityType })
-      : t("common.edit.create.title", { type: entityType }));
+    titleOverride ?? (isEdit ? t("common.edit.update.title", { type: entityType }) : createTexts.title);
   const headerDescription =
     descriptionOverride ??
     (isEdit
       ? t("common.edit.update.description", { type: entityType, name: entityName ?? "" })
-      : t("common.edit.create.description", { type: entityType }));
+      : createTexts.description);
 
   return (
     <>

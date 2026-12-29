@@ -5,6 +5,7 @@ export * from "./CommonEditorButtons";
 export * from "./CommonEditorDiscardDialog";
 export * from "./CommonEditorHeader";
 export * from "./CommonEditorTrigger";
+export * from "./createLabels";
 export * from "./CurrencyInput";
 export * from "./DatePickerPopover";
 export * from "./DateRangeSelector";
