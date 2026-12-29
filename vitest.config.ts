@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react()],
   test: {
+    // At most 3 processes, so a run leaves the machine usable for other work.
+    maxWorkers: 3,
     globals: true,
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
