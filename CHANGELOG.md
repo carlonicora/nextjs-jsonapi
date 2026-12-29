@@ -1,3 +1,9 @@
+## [6.68.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.68.0...v6.68.1) (2026-12-29)
+
+### 🐛 Bug Fixes
+
+* **generator:** a module from generate-web-module compiles and its forms save: numbers, dates and yes/no fields get their own control instead of a text box, a record with a date and time can be saved, an empty optional date stays empty instead of becoming today, relationships with an alias and modules that extend Content find their texts and types, and the delete dialog names two-word entities ([2aadb44](https://github.com/carlonicora/nextjs-jsonapi/commit/2aadb445365af8700c4fc36519587b082075a1cd))
+
 ## [6.68.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.67.0...v6.68.0) (2026-12-29)
 
 ### 🚀 Features
