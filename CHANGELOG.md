@@ -1,3 +1,9 @@
+## [6.70.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.70.0...v6.70.1) (2026-12-29)
+
+### 🚨 Tests
+
+* the test suite runs on at most 3 processes, so the machine stays usable during a run ([d66a6c9](https://github.com/carlonicora/nextjs-jsonapi/commit/d66a6c96be28664811b751e0b41470d575c927e0))
+
 ## [6.70.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.69.0...v6.70.0) (2026-12-29)
 
 ### 🚀 Features
