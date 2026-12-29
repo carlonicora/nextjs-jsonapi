@@ -1,3 +1,9 @@
+## [6.70.2](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.70.1...v6.70.2) (2026-12-29)
+
+### 🚨 Tests
+
+* **billing:** the price editor spec no longer claims that every text exists, so it finds the generic title of the create form again ([6ace256](https://github.com/carlonicora/nextjs-jsonapi/commit/6ace256ed535eace42efcefdb5899457cd5290c7))
+
 ## [6.70.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.70.0...v6.70.1) (2026-12-29)
 
 ### 🚨 Tests
