@@ -68,6 +68,13 @@ export function FormDateTime({
     return currentValue || defaultMonth || reference?.date || new Date();
   });
 
+  // The value can be written from outside while the popover is closed: it opens on the value's month.
+  const handleOpenChange = (next: boolean) => {
+    const currentValue = form.getValues(id);
+    if (next && currentValue) setDisplayMonth(currentValue);
+    setOpen(next);
+  };
+
   // Format date-time for display; the clock (12/24-hour) follows the resolved locale
   const formatDateTime = (date: Date): string => format(date, "dateTimeLong");
 
@@ -161,7 +168,7 @@ export function FormDateTime({
       <FormFieldWrapper form={form} name={id} label={name} isRequired={isRequired} description={description}>
         {(field) => (
           <div className="relative flex flex-row">
-            <Popover open={open} onOpenChange={setOpen} modal={true}>
+            <Popover open={open} onOpenChange={handleOpenChange} modal={true}>
               <div className="flex w-full flex-row items-center justify-between">
                 <PopoverTrigger
                   render={

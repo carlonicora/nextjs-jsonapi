@@ -8,15 +8,21 @@ import { Button, Input } from "../../shadcnui";
 
 type ContentTableSearchProps = {
   data: DataListRetriever<any>;
+  /** When given and different from the last searched term, the box shows it and takes it as the last
+   *  searched term, without calling `data.search`. Text typed since the last search stays, and is searched. */
+  term?: string;
 };
 
-export function ContentTableSearch({ data }: ContentTableSearchProps) {
+export function ContentTableSearch({ data, term }: ContentTableSearchProps) {
   const t = useTranslations();
   const searchTermRef = useRef<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isFocused, setIsFocused] = useState<boolean>(false);
   const [isSearching, setIsSearching] = useState<boolean>(false);
+
+  const typedRef = useRef<string>(searchTerm);
+  typedRef.current = searchTerm;
 
   const isExpanded = isFocused || searchTerm.length > 0;
 
@@ -40,6 +46,14 @@ export function ContentTableSearch({ data }: ContentTableSearchProps) {
     setIsSearching(true);
     updateSearchTerm(searchTerm);
   }, [updateSearchTerm, searchTerm]);
+
+  useEffect(() => {
+    if (term === undefined || term === searchTermRef.current) return;
+    const typing = typedRef.current !== searchTermRef.current;
+    // Set before the debounced search runs, so its guard skips the call.
+    searchTermRef.current = term;
+    if (!typing) setSearchTerm(term);
+  }, [term]);
 
   const handleSearchIconClick = () => {
     if (!isExpanded) {
