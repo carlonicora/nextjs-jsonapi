@@ -1,3 +1,9 @@
+## [6.68.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.67.0...v6.68.0) (2026-12-29)
+
+### 🚀 Features
+
+* **phone:** a form opened from the page header, a list's title bar or the details panel stays open with its text when the width passes 768 px, and so do a list's search and filters; the list title bar moved out of the table, which is now named by it; the details panel is no longer a sheet on phones, its content is mounted while closed, and a closed panel can no longer be reached by keyboard; CurrencyInput takes an aria-label ([5a43a12](https://github.com/carlonicora/nextjs-jsonapi/commit/5a43a120eeb608f05dbbd6acf8acf4cec8cc3fa4))
+
 ## [6.67.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.66.0...v6.67.0) (2026-12-28)
 
 ### 🚀 Features
