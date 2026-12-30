@@ -1,3 +1,9 @@
+## [6.72.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.71.0...v6.72.0) (2026-12-30)
+
+### 🚀 Features
+
+* a model can throw MissingRelationError for a linked record the API did not send, and optionalRelation reads such a record as undefined while every other error still shows; the author of a content record throws it ([8cbdacb](https://github.com/carlonicora/nextjs-jsonapi/commit/8cbdacbcac960de8dcc19ed517b65890f439e6f2))
+
 ## [6.71.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.70.2...v6.71.0) (2026-12-30)
 
 ### 🚀 Features
