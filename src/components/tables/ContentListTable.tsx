@@ -20,7 +20,17 @@ import { useTranslations } from "next-intl";
 import React, { ReactNode, memo, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DataListRetriever, TableContent, useListSortParam, useTableGenerator } from "../../hooks";
 import { ModuleWithPermissions } from "../../permissions";
-import { Button, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "../../shadcnui";
+import {
+  Button,
+  Link,
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../shadcnui";
 import { useIsMobile } from "../../utils/use-mobile";
 import { MicroLabel } from "../typography";
 import { ContentTableSearch } from "./ContentTableSearch";
@@ -33,13 +43,15 @@ import {
   PHONE_HOVER,
   PHONE_PLACE,
   PHONE_ROW,
-  handlePhoneRowTap,
+  handleRowClick,
+  handleRowMouseDown,
   phoneCells,
 } from "./phoneRow";
 import { PhoneSortMenu, type PhoneSortOption } from "./PhoneSortMenu";
 import { SortableHeader } from "./SortableHeader";
 import { nextSortValue, sortFieldsOf, sortStateFor } from "./sorting";
 import { usePhoneEmptyCells } from "./usePhoneEmptyCells";
+import { useRowOpens } from "./useRowOpens";
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
 
@@ -102,7 +114,15 @@ type ContentListTableProps = {
    * rows) whose header link goes to the full page instead.
    */
   hidePagination?: boolean;
+  /** Replaces what a click on a row does. Without it, the click opens what the row's title opens. */
   onRowClick?: (rowData: any) => void;
+  /**
+   * What a click on a row opens instead of its title, when the title leads elsewhere.
+   * Receives the row's `jsonApiData`; return undefined to keep the title. It is also a
+   * link in the title cell, named `label`, for the keyboard and screen readers.
+   * Not used with `onRowClick`.
+   */
+  rowTarget?: (rowData: any) => { href: string; label: string } | undefined;
   /**
    * Renders a full-width detail row under an expanded row. Receives the row's
    * `jsonApiData`. Setting it makes every row expandable; the row's own cell
@@ -320,6 +340,7 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
   const rowsLayout = props.phoneLayout !== "table" && !props.summaryCells && !props.summaryRows;
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   usePhoneEmptyCells(bodyRef, isMobile && rowsLayout);
+  useRowOpens(bodyRef, !onRowClick);
 
   const titleId = useId();
   const barRef = useRef<HTMLDivElement>(null);
@@ -342,14 +363,21 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
   }, [isMobile]);
 
   // `display` other than table drops the table roles in browsers, so rows layout writes them out.
-  const groupProps = rowsLayout ? { role: "rowgroup", className: "max-md:block" } : {};
+  const groupProps: { role?: string; className?: string } = rowsLayout
+    ? { role: "rowgroup", className: "max-md:block" }
+    : {};
   const fullRowProps = rowsLayout ? { role: "row", className: "max-md:block" } : {};
   const fullCellRole = rowsLayout ? "cell" : undefined;
   const fullCellClass = rowsLayout ? PHONE_FULL : undefined;
 
-  const places = rowsLayout
-    ? phoneCells(table.getVisibleLeafColumns().map(({ id, columnDef }) => ({ id, meta: columnDef.meta as ColumnMeta })))
-    : undefined;
+  const places = phoneCells(
+    table.getVisibleLeafColumns().map(({ id, columnDef }) => ({ id, meta: columnDef.meta as ColumnMeta })),
+  );
+
+  const rowEvents = (row: Row<any>) =>
+    onRowClick
+      ? { onClick: () => onRowClick(row.original.jsonApiData) }
+      : { onClick: handleRowClick, onAuxClick: handleRowClick, onMouseDown: handleRowMouseDown };
 
   const headerLabel = (header: Header<any, unknown>): ReactNode =>
     header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext());
@@ -380,7 +408,7 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
       const { id, columnDef } = header.column;
       const meta = columnDef.meta as ColumnMeta | undefined;
       const label = meta?.phoneLabel ?? headerLabel(header);
-      if (places?.[id]?.labelled) phoneLabels[id] = label;
+      if (places[id]?.labelled) phoneLabels[id] = label;
       if (!isMobile || props.hideHeader) continue;
       if (meta?.phoneSort) {
         sortOptions.push({ id, ...meta.phoneSort });
@@ -395,51 +423,63 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
   }
   const sortMenu = sortOptions.length > 0 ? <PhoneSortMenu options={sortOptions} /> : null;
 
-  const renderDataRow = (row: Row<any>) => (
-    <React.Fragment key={row.id}>
-      <TableRow
-        role={rowsLayout ? "row" : undefined}
-        onClick={(event) => {
-          if (onRowClick) onRowClick(row.original.jsonApiData);
-          else if (isMobile && rowsLayout) handlePhoneRowTap(event);
-        }}
-        className={cn("group", onRowClick && "hover:bg-muted/50 cursor-pointer", rowsLayout && PHONE_ROW)}
-        style={rowsLayout && row.depth > 0 ? ({ "--phone-depth": row.depth } as React.CSSProperties) : undefined}
-      >
-        {row.getVisibleCells().map((cell) => {
-          const meta = cell.column.columnDef.meta as ColumnMeta | undefined;
-          const place = places?.[cell.column.id]?.cell;
-          const label = phoneLabels[cell.column.id];
-          return (
-            <TableCell
-              key={cell.id}
-              role={place && "cell"}
-              data-phone-cell={place}
-              className={cn(meta?.className, PHONE_HOVER, place && [PHONE_CELL, PHONE_PLACE[place]])}
-            >
-              {label ? (
-                <span data-phone-label className="text-muted-foreground me-1 hidden text-xs max-md:inline">
-                  {label}:
-                </span>
-              ) : null}
-              {renderCell(cell.column.columnDef.cell, cell.getContext())}
-            </TableCell>
-          );
-        })}
-      </TableRow>
-      {props.renderExpandedRow && row.getIsExpanded() && (
-        <TableRow data-testid="content-list-table-expanded-row" {...fullRowProps}>
-          <TableCell
-            colSpan={tableColumns.length}
-            role={fullCellRole}
-            className={cn("bg-muted/30 px-4 py-3", fullCellClass)}
-          >
-            {props.renderExpandedRow(row.original.jsonApiData)}
-          </TableCell>
+  const renderDataRow = (row: Row<any>) => {
+    const target = onRowClick ? undefined : props.rowTarget?.(row.original.jsonApiData);
+    return (
+      <React.Fragment key={row.id}>
+        <TableRow
+          role={rowsLayout ? "row" : undefined}
+          {...rowEvents(row)}
+          className={cn("group", onRowClick && "hover:bg-muted/50 cursor-pointer", rowsLayout && PHONE_ROW)}
+          style={rowsLayout && row.depth > 0 ? ({ "--phone-depth": row.depth } as React.CSSProperties) : undefined}
+        >
+          {row.getVisibleCells().map((cell) => {
+            const meta = cell.column.columnDef.meta as ColumnMeta | undefined;
+            const place = places[cell.column.id]?.cell;
+            const phonePlace = rowsLayout ? place : undefined;
+            const label = phoneLabels[cell.column.id];
+            return (
+              <TableCell
+                key={cell.id}
+                role={phonePlace && "cell"}
+                data-row-cell={place}
+                data-phone-cell={phonePlace}
+                className={cn(meta?.className, PHONE_HOVER, phonePlace && [PHONE_CELL, PHONE_PLACE[phonePlace]])}
+              >
+                {label ? (
+                  <span data-phone-label className="text-muted-foreground me-1 hidden text-xs max-md:inline">
+                    {label}:
+                  </span>
+                ) : null}
+                {renderCell(cell.column.columnDef.cell, cell.getContext())}
+                {target && place === "title" ? (
+                  <Link
+                    href={target.href}
+                    data-row-target
+                    data-testid="list-row-target"
+                    className="sr-only focus-visible:not-sr-only"
+                  >
+                    {target.label}
+                  </Link>
+                ) : null}
+              </TableCell>
+            );
+          })}
         </TableRow>
-      )}
-    </React.Fragment>
-  );
+        {props.renderExpandedRow && row.getIsExpanded() && (
+          <TableRow data-testid="content-list-table-expanded-row" {...fullRowProps}>
+            <TableCell
+              colSpan={tableColumns.length}
+              role={fullCellRole}
+              className={cn("bg-muted/30 px-4 py-3", fullCellClass)}
+            >
+              {props.renderExpandedRow(row.original.jsonApiData)}
+            </TableCell>
+          </TableRow>
+        )}
+      </React.Fragment>
+    );
+  };
 
   const showFooter = !props.hidePagination && !!(data.next || data.previous);
 
@@ -554,7 +594,11 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
                 </TableRow>
               ))}
           </TableHeader>
-          <TableBody ref={bodyRef} {...groupProps}>
+          <TableBody
+            ref={bodyRef}
+            {...groupProps}
+            className={cn("*:data-[row-opens]:cursor-pointer", groupProps.className)}
+          >
             {loadFailed ? (
               // A failed load is said, not shown as an empty list: rows still held from an earlier load
               // would read as the answer to the request that failed.

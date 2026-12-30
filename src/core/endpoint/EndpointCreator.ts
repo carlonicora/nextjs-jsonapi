@@ -74,6 +74,12 @@ export class EndpointCreator {
     return this;
   }
 
+  /** Adds one `filter[<name>]=<value>` per entry of a list's filters; nothing when there are none. */
+  addListFilter(filter?: Record<string, string>): this {
+    Object.entries(filter ?? {}).forEach(([name, value]) => this.addAdditionalParam(`filter[${name}]`, value));
+    return this;
+  }
+
   generate(): string {
     let additionalParams = "";
     if (this._endpoint.additionalParams) {

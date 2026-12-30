@@ -9,6 +9,7 @@ import {
   type ClientTotalRef,
 } from "../core/abstracts/ClientAbstractService";
 import { getLastApiMeta, getLastApiTotal } from "../core/abstracts/AbstractService";
+import type { ListFilters } from "./useListFilters";
 import { useListSortParam } from "./useListSortParam";
 
 export type PageInfo = {
@@ -72,6 +73,7 @@ function buildRetrieverParams(params: {
   additional: Record<string, any>;
   search: string;
   sort: string | undefined;
+  filter: Record<string, string> | undefined;
   refs: PageRefs;
 }): Record<string, any> {
   const built: Record<string, any> = { ...(params.base ?? {}), ...params.additional };
@@ -79,6 +81,7 @@ function buildRetrieverParams(params: {
   // with the internal term (only ever set by `search()`) silently dropped it.
   if (params.additional.search === undefined) built.search = params.search;
   if (params.sort !== undefined) built.sort = params.sort;
+  if (params.filter !== undefined) built.filter = params.filter;
   built.next = params.refs.next;
   built.previous = params.refs.previous;
   built.self = params.refs.self;
@@ -107,6 +110,11 @@ export function useDataListRetriever<T>(params: {
   sortKey?: string;
   /** Display-only default order, exposed for the table header and never passed to the retriever. */
   defaultSort?: string;
+  /**
+   * The list's filters, from `useListFilters`. Nothing is loaded until they are ready; the retriever then
+   * receives `filter`, and a changed `query` loads page one again with the current search and sort.
+   */
+  filters?: Pick<ListFilters, "query" | "ready">;
 }): DataListRetriever<T> {
   const [data, setData] = useState<T[] | undefined>(undefined);
   const [total, setTotal] = useState<number | undefined>(undefined);
@@ -146,6 +154,15 @@ export function useDataListRetriever<T>(params: {
   useEffect(() => {
     sortRef.current = sortParam.sort;
   }, [sortParam.sort]);
+
+  // The filters live in the page address too, and hold the first fetch for the same reason.
+  // Declared before the load effect, so the load of the same commit already reads them.
+  const filtersReady = params.filters?.ready !== false;
+  const filterQuery = params.filters?.query;
+  const filterRef = useRef<Record<string, string> | undefined>(undefined);
+  useEffect(() => {
+    filterRef.current = filterQuery;
+  }, [filterQuery]);
 
   const resolvedType = params.module;
   const resolvedService = ClientAbstractService; // We'll just use ClientAbstractService directly for pagination
@@ -221,10 +238,12 @@ export function useDataListRetriever<T>(params: {
       isRefresh?: boolean;
       callNext?: boolean;
       callPrevious?: boolean;
+      /** The link of the page `callNext` or `callPrevious` asks for: this callback does not follow the page state. */
+      pageLink?: string;
       /** Re-fetch even though a single-page list is already loaded. */
       force?: boolean;
     }) => {
-      if (ready === false || !sortReady) return;
+      if (ready === false || !sortReady || !filtersReady) return;
 
       // Prevent concurrent pagination calls
       if ((fetchParams?.callNext || fetchParams?.callPrevious) && isPaginatingRef.current) {
@@ -281,23 +300,23 @@ export function useDataListRetriever<T>(params: {
         let response: T[];
         const refs = newPageRefs();
 
-        if (nextPage && fetchParams?.callNext && fetchParams?.isRefine !== true) {
+        if (fetchParams?.pageLink && fetchParams.callNext && fetchParams.isRefine !== true) {
           const ServiceClass = stableParams.service as typeof ClientAbstractService;
 
           response = await ServiceClass.next<T[]>({
             type: stableParams.type,
-            endpoint: nextPage,
+            endpoint: fetchParams.pageLink,
             next: refs.next,
             previous: refs.previous,
             self: refs.self,
             total: refs.total,
           });
-        } else if (previousPage && fetchParams?.callPrevious && fetchParams?.isRefine !== true) {
+        } else if (fetchParams?.pageLink && fetchParams.callPrevious && fetchParams.isRefine !== true) {
           const ServiceClass = stableParams.service as typeof ClientAbstractService;
 
           response = await ServiceClass.previous<T[]>({
             type: stableParams.type,
-            endpoint: previousPage,
+            endpoint: fetchParams.pageLink,
             next: refs.next,
             previous: refs.previous,
             self: refs.self,
@@ -310,6 +329,7 @@ export function useDataListRetriever<T>(params: {
               additional: additionalParamsRef.current,
               search: currentSearchTerm,
               sort: sortRef.current,
+              filter: filterRef.current,
               refs,
             }),
           );
@@ -353,7 +373,7 @@ export function useDataListRetriever<T>(params: {
         }
       }
     },
-    [stableParams, ready, sortReady, params.search],
+    [stableParams, ready, sortReady, filtersReady, params.search],
   );
 
   const setRefreshedElement = useCallback(
@@ -396,10 +416,25 @@ export function useDataListRetriever<T>(params: {
   // and ready effect fired simultaneously on initial render
   useEffect(() => {
     // Only fetch if ready and haven't loaded yet
-    if (ready && sortReady && !isLoaded) {
+    if (ready && sortReady && filtersReady && !isLoaded) {
       fetchData({ isRefresh: true });
     }
-  }, [ready, sortReady, fetchData]);
+  }, [ready, sortReady, filtersReady, fetchData]);
+
+  // A changed filter loads page one again. Compared by content, and only once the load effect above has
+  // started the first load, which reads the filters itself.
+  const filterText = JSON.stringify(filterQuery);
+  const appliedFilterRef = useRef<{ text: string | undefined } | undefined>(undefined);
+  useEffect(() => {
+    if (!ready || !sortReady || !filtersReady) return;
+    const applied = appliedFilterRef.current;
+    appliedFilterRef.current = { text: filterText };
+    if (applied === undefined || applied.text === filterText) return;
+    setNextPage(undefined);
+    setPreviousPage(undefined);
+    // `force`: a new filter must be fetched even when the loaded list fits on one page.
+    fetchData({ isRefine: true, isRefresh: true, force: true });
+  }, [ready, sortReady, filtersReady, filterText, fetchData]);
 
   // Cache Components keeps a visited route alive in a hidden <Activity>: leaving it cleans up
   // its effects, coming back re-runs them with the old state intact. A loaded list would then
@@ -415,11 +450,11 @@ export function useDataListRetriever<T>(params: {
   // What a reload reads, mirrored after every commit so it never depends on a stale closure.
   const dataRef = useRef(data);
   const stableParamsRef = useRef(stableParams);
-  const canFetchRef = useRef(ready && sortReady);
+  const canFetchRef = useRef(ready && sortReady && filtersReady);
   useEffect(() => {
     dataRef.current = data;
     stableParamsRef.current = stableParams;
-    canFetchRef.current = ready && sortReady;
+    canFetchRef.current = ready && sortReady && filtersReady;
   });
   const wasHiddenRef = useRef(false);
   useEffect(() => {
@@ -432,7 +467,7 @@ export function useDataListRetriever<T>(params: {
   const loadNext = useCallback(
     async (onlyNewRecords?: boolean) => {
       if (nextPage) {
-        fetchData({ isRefresh: onlyNewRecords, callNext: true });
+        fetchData({ isRefresh: onlyNewRecords, callNext: true, pageLink: nextPage });
       }
     },
     [fetchData, nextPage],
@@ -440,7 +475,7 @@ export function useDataListRetriever<T>(params: {
 
   const loadPrevious = useCallback(
     async (onlyNewRecords?: boolean) => {
-      if (previousPage) fetchData({ isRefresh: onlyNewRecords, callPrevious: true });
+      if (previousPage) fetchData({ isRefresh: onlyNewRecords, callPrevious: true, pageLink: previousPage });
     },
     [fetchData, previousPage],
   );
@@ -537,6 +572,7 @@ export function useDataListRetriever<T>(params: {
             additional: additionalParamsRef.current,
             search: searchTermRef.current,
             sort: sortRef.current,
+            filter: filterRef.current,
             refs: firstRefs,
           }),
         )),

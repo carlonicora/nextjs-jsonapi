@@ -2225,6 +2225,13 @@
     "error_states": {
       "load_failed": "The data could not be loaded. Try again later."
     },
+    "filters": {
+      "clear": "Remove the {label} filter",
+      "clear_all": "Clear the filters",
+      "no_match": "No record matches the filters.",
+      "selected_count": "{count} selected",
+      "value": "{label}: {value}"
+    },
     "labels": {
       "accepted_file_types": "Accepted file types",
       "close": "Close",

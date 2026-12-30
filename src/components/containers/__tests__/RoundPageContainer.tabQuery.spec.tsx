@@ -105,6 +105,31 @@ describe("RoundPageContainer tab change keeps the URL's other parameters", () =>
     expect(params.get("sort[x]")).toBe("name");
   });
 
+  it("keeps the filters of a list when the tab changes and changes back", async () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const query = new URLSearchParams({
+      section: "one",
+      "filter[orders][account]": id,
+      "filterName[orders][account]": "Rossi, Bianchi & C.",
+      "filter[orders][status]": "draft,sent",
+    });
+    openAt(`/things/1?${query}`);
+    await renderPage({ module: pageModule, id: "1" });
+
+    for (const [tab, section] of [
+      ["Two", "two"],
+      ["One", "one"],
+    ]) {
+      await userEvent.click(screen.getByRole("tab", { name: tab }));
+
+      const params = new URLSearchParams(window.location.search);
+      expect(params.get("section")).toBe(section);
+      expect(params.get("filter[orders][account]")).toBe(id);
+      expect(params.get("filterName[orders][account]")).toBe("Rossi, Bianchi & C.");
+      expect(params.get("filter[orders][status]")).toBe("draft,sent");
+    }
+  });
+
   it("keeps both values of a repeated key as two parameters", async () => {
     openAt("/things/1?section=one&k=a&k=b");
     await renderPage({ module: pageModule, id: "1" });

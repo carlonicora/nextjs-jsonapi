@@ -240,7 +240,7 @@ describe("ContentListTable phone rows: structure", () => {
     expect(document.querySelector('[data-phone-layout="rows"]')).toBeNull();
     expect(document.querySelector("[data-phone-cell]")).toBeNull();
     fireEvent.click(screen.getByText("Rental"));
-    expect(open).not.toHaveBeenCalled();
+    expect(open).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId("list-sort-menu")).toBeNull();
   });
 });
@@ -389,13 +389,13 @@ describe("ContentListTable phone rows: tap", () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it("does nothing on a wider screen", () => {
+  it("opens the title on a wider screen", () => {
     mocks.isMobile = false;
     const open = vi.fn();
     mocks.columns = [col("name", () => link("Open", open)), col("type")];
     render(tableOf());
     fireEvent.click(cellAt("detail"));
-    expect(open).not.toHaveBeenCalled();
+    expect(open).toHaveBeenCalledTimes(1);
   });
 });
 

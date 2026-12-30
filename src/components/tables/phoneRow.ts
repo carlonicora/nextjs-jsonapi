@@ -98,31 +98,79 @@ export function isCellEmpty(cell: HTMLElement): boolean {
 }
 
 const OWN_ACTION =
-  "a, button, input, select, textarea, label, summary, [role=button], [role=checkbox], [role=switch], [role=combobox], [role=menuitem], [contenteditable=true], [data-phone-tap]:not([data-phone-tap=none])";
+  "a, button, input, select, textarea, label, summary, [role=button], [role=checkbox], [role=switch], [role=combobox], [role=menuitem], [role=option], [role=menuitemcheckbox], [role=menuitemradio], [role=radio], [role=menu], [role=listbox], [role=textbox], [role=spinbutton], [role=slider], [contenteditable=true], [data-phone-tap]:not([data-phone-tap=none])";
 const ENABLED = ":not(:disabled):not([aria-disabled=true]):not([data-disabled])";
 
-/** A tap anywhere on a two-line row does what a tap on its title does. */
-export function handlePhoneRowTap(event: MouseEvent<HTMLElement>): void {
+const cellsOf = (row: HTMLElement) => Array.from(row.children) as HTMLElement[];
+const placeOfCell = (cell: HTMLElement | undefined) => cell?.dataset.rowCell ?? cell?.dataset.phoneCell;
+const isLink = (control: HTMLElement | undefined): control is HTMLAnchorElement => !!control?.matches("a[href]");
+
+/** What a click on a row activates: the target the list named, or what the row's title opens. */
+export function rowControl(row: HTMLElement): HTMLElement | undefined {
+  const target = row.querySelector<HTMLElement>("a[data-row-target]");
+  if (target) return target;
+
+  const title = cellsOf(row).find((cell) => placeOfCell(cell) === "title");
+  if (!title || title.querySelector("[data-phone-tap=none]")) return undefined;
+
+  return (
+    title.querySelector<HTMLElement>("[data-phone-tap]") ??
+    title.querySelector<HTMLElement>("a[href]") ??
+    title.querySelector<HTMLElement>(`button${ENABLED}, [role=button]${ENABLED}`) ??
+    undefined
+  );
+}
+
+/** What the event activates, or undefined when the place it landed on keeps its own click. */
+function controlFor(event: MouseEvent<HTMLElement>): HTMLElement | undefined {
   const row = event.currentTarget;
   const target = event.target as Element;
   // React bubbles a click inside a dialog opened from the row up to the row, though the DOM does not hold it.
-  if (!row.contains(target)) return;
+  if (!row.contains(target)) return undefined;
 
   const ownAction = target.closest(OWN_ACTION);
-  if (ownAction && row.contains(ownAction)) return;
+  if (ownAction && row.contains(ownAction)) return undefined;
 
-  const cells = Array.from(row.children) as HTMLElement[];
-  const tapped = cells.find((cell) => cell.contains(target));
-  // A disabled button lets the tap through to its cell.
-  if (tapped?.dataset.phoneCell === "actions") return;
-  if (tapped?.dataset.phoneCell === "leading" && tapped.querySelector("[role=checkbox], input[type=checkbox]")) return;
+  const clicked = cellsOf(row).find((cell) => cell.contains(target));
+  const place = placeOfCell(clicked);
+  // A disabled button lets the click through to its cell.
+  if (place === "actions") return undefined;
+  if (place === "leading" && clicked?.querySelector("[role=checkbox], input[type=checkbox]")) return undefined;
 
-  const title = cells.find((cell) => cell.dataset.phoneCell === "title");
-  if (!title || title.querySelector("[data-phone-tap=none]")) return;
+  return rowControl(row);
+}
 
-  const control =
-    title.querySelector<HTMLElement>("[data-phone-tap]") ??
-    title.querySelector<HTMLElement>("a[href]") ??
-    title.querySelector<HTMLElement>(`button${ENABLED}, [role=button]${ENABLED}`);
-  control?.click();
+function holdsSelectedText(row: HTMLElement): boolean {
+  const selection = window.getSelection();
+  return !!selection && !selection.isCollapsed && selection.getRangeAt(0).intersectsNode(row);
+}
+
+/**
+ * A click anywhere on a row does what a click on its title, or on the target the list
+ * named, does. For `onClick` and `onAuxClick`: with Ctrl, Cmd or the middle button a
+ * link opens in a new tab.
+ */
+export function handleRowClick(event: MouseEvent<HTMLElement>): void {
+  if (event.button > 1) return;
+  const control = controlFor(event);
+  if (!control) return;
+
+  if (holdsSelectedText(event.currentTarget)) return;
+
+  const isMiddle = event.button === 1;
+  if (isLink(control) && (isMiddle || event.ctrlKey || event.metaKey)) {
+    window.open(control.href, "_blank", "noopener");
+  } else if (!isMiddle) {
+    control.click();
+  }
+}
+
+/** Stops the browser's scroll mode where a middle click opens the row in a new tab. */
+export function handleRowMouseDown(event: MouseEvent<HTMLElement>): void {
+  if (event.button === 1 && isLink(controlFor(event))) event.preventDefault();
+}
+
+/** A tap anywhere on a two-line row does what a tap on its title does. */
+export function handlePhoneRowTap(event: MouseEvent<HTMLElement>): void {
+  handleRowClick(event);
 }

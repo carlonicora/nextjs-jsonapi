@@ -64,6 +64,13 @@ type DateRangeSelectorProps = {
   disabledAfter?: Date;
   /** `data-testid` on the trigger button, before and after mount. */
   triggerTestId?: string;
+  /**
+   * The size of the buttons beside it, for a title bar, instead of 300 px wide. Closed with only one day
+   * picked, it shows the applied range again.
+   */
+  compact?: boolean;
+  /** What the button says without a range, instead of "Pick a date". */
+  placeholder?: string;
 };
 
 export function DateRangeSelector({
@@ -73,6 +80,8 @@ export function DateRangeSelector({
   initialRange,
   disabledAfter,
   triggerTestId,
+  compact,
+  placeholder,
 }: DateRangeSelectorProps) {
   const t = useTranslations();
   const { format } = useDateFormatter();
@@ -117,59 +126,51 @@ export function DateRangeSelector({
     setDate(nextDateRange({ current: date, computed: range, triggerDate }));
   };
 
+  // A compact selector shows what is applied, so closing it drops a range that was started and not finished.
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (compact && !nextOpen) setDate(prevRange);
+    setOpen(nextOpen);
+  };
+
+  const triggerProps = {
+    id: compact ? undefined : "date",
+    "data-testid": triggerTestId,
+    variant: "outline",
+    size: compact ? "sm" : "default",
+    className: compact
+      ? "w-auto"
+      : cn("w-[300px] justify-start text-start font-normal", !date && "text-muted-foreground"),
+  } as const;
+  const triggerContent = (
+    <>
+      <CalendarIcon />
+      {date?.from ? (
+        date.to ? (
+          <>
+            {format(date.from, "dateMedium")} - {format(date.to, "dateMedium")}
+          </>
+        ) : (
+          format(date.from, "dateMedium")
+        )
+      ) : (
+        <span>{placeholder ?? t("ui.labels.pick_a_date")}</span>
+      )}
+    </>
+  );
+
   // Show placeholder button during SSR to prevent hydration mismatch
   if (!mounted) {
     return (
       <div className={cn("grid gap-2")}>
-        <Button
-          id="date"
-          data-testid={triggerTestId}
-          variant={"outline"}
-          className={cn("w-[300px] justify-start text-start font-normal", !date && "text-muted-foreground")}
-        >
-          <CalendarIcon />
-          {date?.from ? (
-            date.to ? (
-              <>
-                {format(date.from, "dateMedium")} - {format(date.to, "dateMedium")}
-              </>
-            ) : (
-              format(date.from, "dateMedium")
-            )
-          ) : (
-            <span>{t("ui.labels.pick_a_date")}</span>
-          )}
-        </Button>
+        <Button {...triggerProps}>{triggerContent}</Button>
       </div>
     );
   }
 
   return (
     <div className={cn("grid gap-2")}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <Button
-              id="date"
-              data-testid={triggerTestId}
-              variant={"outline"}
-              className={cn("w-[300px] justify-start text-start font-normal", !date && "text-muted-foreground")}
-            />
-          }
-        >
-          <CalendarIcon />
-          {date?.from ? (
-            date.to ? (
-              <>
-                {format(date.from, "dateMedium")} - {format(date.to, "dateMedium")}
-              </>
-            ) : (
-              format(date.from, "dateMedium")
-            )
-          ) : (
-            <span>{t("ui.labels.pick_a_date")}</span>
-          )}
-        </PopoverTrigger>
+      <Popover open={open} onOpenChange={handleOpenChange}>
+        <PopoverTrigger render={<Button {...triggerProps} />}>{triggerContent}</PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
           <div className="flex flex-col gap-2 p-2">
             <Calendar

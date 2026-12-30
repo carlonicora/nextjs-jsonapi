@@ -9,6 +9,7 @@ export * from "./editors";
 export { BlockNoteViewerContainer } from "./viewers/BlockNoteViewerContainer";
 export { BlockNoteStaticViewer } from "./viewers/BlockNoteStaticViewer";
 export * from "./errors";
+export * from "./filters";
 export * from "./forms";
 export * from "./navigations";
 export * from "./pages";

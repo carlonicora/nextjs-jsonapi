@@ -50,6 +50,12 @@ const APP_WORD_EXEMPT_KEYS = new Map([
   ["howto.howToType.how-to", 'Italian "pratica" = practical (how-to guide), not a case file'],
 ]);
 
+// Texts of a control this library defines the contract for but a package built
+// on it draws, so no t() call in src reaches them. Each entry carries its reason.
+const PACKAGE_RENDERED_KEYS = new Map([
+  ["ui.filters.clear", "the clear button of a record filter, drawn by the package that renders it (nja-crm)"],
+]);
+
 // Template keys whose ids an app backend defines at runtime: there is nothing
 // in the library to enumerate, so they are not checked against messages/.
 export const DYNAMIC_KEY_ALLOWLIST = [
@@ -349,6 +355,7 @@ export function validate({ en, it, usages, literals }) {
       findings.push({ rule: "app-word", key, detail: "app-provided key must not ship in the library" });
       continue;
     }
+    if (PACKAGE_RENDERED_KEYS.has(key)) continue;
     const used =
       staticKeys.has(key) || patterns.some((p) => p.test(key)) || dottedPrefixes(key).some((p) => literals.has(p));
     if (!used) findings.push({ rule: "unused", key, detail: "no t() call or literal reaches it" });

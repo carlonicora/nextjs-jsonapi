@@ -2225,6 +2225,13 @@
     "error_states": {
       "load_failed": "Non è stato possibile caricare i dati. Riprova più tardi."
     },
+    "filters": {
+      "clear": "Rimuovi il filtro {label}",
+      "clear_all": "Rimuovi i filtri",
+      "no_match": "Nessun record corrisponde ai filtri.",
+      "selected_count": "{count} selezionati",
+      "value": "{label}: {value}"
+    },
     "labels": {
       "accepted_file_types": "Tipi di file accettati",
       "close": "Chiudi",
