@@ -1,3 +1,9 @@
+## [6.71.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.70.2...v6.71.0) (2026-12-30)
+
+### 🚀 Features
+
+* a click anywhere on a table row opens what the row's title opens, on desktop as on phones, Cmd-click and middle click open it in a new tab, and rowTarget sends the row somewhere else than its title; a list can have filters with useListFilters and ListFilterBar (a period, a set of options, or a control the app supplies), kept in the page address and sent with every page of the list, with one button that removes them all and a message when no record matches ([d8278f9](https://github.com/carlonicora/nextjs-jsonapi/commit/d8278f9672df9062884ae85a3501156d0165eddc))
+
 ## [6.70.2](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.70.1...v6.70.2) (2026-12-29)
 
 ### 🚨 Tests
