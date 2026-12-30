@@ -37,6 +37,10 @@ function renderFilter(definition: ListFilterDefinition, filters: ListFilters): R
         </Button>
       );
     }
+    default: {
+      const unhandled: never = definition;
+      throw new Error(`Unknown list filter: ${JSON.stringify(unhandled)}`);
+    }
   }
 }
 

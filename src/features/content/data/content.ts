@@ -1,4 +1,4 @@
-import { AbstractApiData, JsonApiHydratedDataInterface, Modules } from "../../../core";
+import { AbstractApiData, JsonApiHydratedDataInterface, MissingRelationError, Modules } from "../../../core";
 import { SearchResultInterface } from "../../search/interfaces/search.result.interface";
 import { UserInterface } from "../../user";
 import { ContentInput, ContentInterface } from "./content.interface";
@@ -45,7 +45,7 @@ export class Content extends AbstractApiData implements ContentInterface, Search
   }
 
   get author(): UserInterface {
-    if (this._author === undefined) throw new Error("JsonApi error: document author is missing");
+    if (this._author === undefined) throw new MissingRelationError("document author");
     return this._author;
   }
 

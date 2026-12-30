@@ -91,6 +91,10 @@ function readValue(params: {
     }
     case "toggle":
       return text === definition.value ? { values: [text] } : undefined;
+    default: {
+      const unhandled: never = definition;
+      throw new Error(`Unknown list filter: ${JSON.stringify(unhandled)}`);
+    }
   }
 }
 
