@@ -12,7 +12,7 @@ export function PriceContainer() {
 
   // No tabs: a price is a single flat record. RoundPageContainer without
   // `tabs` and without `fullWidth` gives the centred max-w-6xl column and the
-  // title bar that PriceContext's chrome fills.
+  // title, with the row below the title, that PriceContext's chrome fills.
   return (
     <RoundPageContainer module={Modules.StripePrice} id={price.id}>
       <PriceDetails />

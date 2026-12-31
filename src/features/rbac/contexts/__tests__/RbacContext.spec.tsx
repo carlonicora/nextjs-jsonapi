@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useSharedContext } from "../../../../contexts/SharedContext";
+import { TitleProbe, actionBarButtons } from "../../../../contexts/__tests__/titleProbe";
 import { RbacService } from "../../data/RbacService";
 import { RbacProvider } from "../RbacContext";
 
@@ -38,5 +39,17 @@ describe("RbacContext", () => {
 
     await waitFor(() => expect(RbacService.fetchMatrix).toHaveBeenCalled());
     expect(screen.getByTestId("breadcrumbs")).toHaveTextContent(JSON.stringify([{ name: "entities.rbac" }]));
+  });
+
+  it("puts the save button in the row below the title", async () => {
+    render(
+      <RbacProvider>
+        <TitleProbe />
+      </RbacProvider>,
+    );
+
+    await waitFor(() => expect(RbacService.fetchMatrix).toHaveBeenCalled());
+    expect(actionBarButtons()).toEqual(["rbac.save_to_file"]);
+    expect(screen.getByTestId("functions")).toBeEmptyDOMElement();
   });
 });

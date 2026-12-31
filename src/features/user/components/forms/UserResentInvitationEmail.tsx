@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { showToast } from "../../../../utils/toast";
 import { errorToast } from "../../../../components";
+import { useIsInActionBar } from "../../../../contexts/ActionBarContext";
 import { Modules } from "../../../../core";
 import { Action } from "../../../../permissions";
 import {
@@ -30,6 +31,7 @@ type UserResentInvitationEmailProps = {
 function UserResentInvitationEmailInternal({ user }: UserResentInvitationEmailProps) {
   const [open, setOpen] = useState<boolean>(false);
   const t = useTranslations();
+  const inActionBar = useIsInActionBar();
 
   const sendInvitationEmail = async () => {
     try {
@@ -47,12 +49,22 @@ function UserResentInvitationEmailInternal({ user }: UserResentInvitationEmailPr
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <Tooltip>
-        <TooltipTrigger>
-          <DialogTrigger>
-            <Button size="sm" variant={`ghost`} className="text-muted-foreground">
-              <MailIcon />
-            </Button>
-          </DialogTrigger>
+        <TooltipTrigger
+          render={
+            <DialogTrigger
+              render={
+                <Button
+                  size="sm"
+                  variant={inActionBar ? "outline" : "ghost"}
+                  className={inActionBar ? undefined : "text-muted-foreground"}
+                  aria-label={inActionBar ? undefined : t(`user.buttons.resend_activation`)}
+                />
+              }
+            />
+          }
+        >
+          <MailIcon />
+          {inActionBar && t(`user.buttons.resend_activation`)}
         </TooltipTrigger>
         <TooltipContent>{t(`user.buttons.resend_activation`)}</TooltipContent>
       </Tooltip>

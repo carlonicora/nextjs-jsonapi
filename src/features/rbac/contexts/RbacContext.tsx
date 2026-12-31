@@ -2,7 +2,16 @@
 
 import { DownloadIcon, Loader2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { SharedProvider } from "../../../contexts";
 import { BreadcrumbItemData } from "../../../interfaces";
 import { Button } from "../../../shadcnui";
@@ -56,7 +65,7 @@ type RbacProviderProps = {
 /**
  * RbacProvider — owns the matrix state, the save handler, and the breadcrumb +
  * title wiring. Renders the "Save to permissions.ts" button into
- * `title.functions` so it appears in the page header, following the same
+ * `title.actionBar` so it appears in the row below the title, following the same
  * convention as CompanyContext / other context providers in this codebase.
  *
  * The child `RbacContainer` is stateless — it consumes state via
@@ -154,21 +163,18 @@ export const RbacProvider = ({
   };
 
   const title = () => {
-    const response: {
-      type: string;
-      functions?: ReactNode;
-    } = {
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = {
       type: t(`entities.rbac`, { count: 2 }),
     };
 
-    const functions: ReactNode[] = [];
-    functions.push(
+    const actionBar: ReactNode[] = [];
+    actionBar.push(
       <Button key="rbacSave" size="sm" onClick={handleSave} disabled={!canSave} className="gap-1">
         {saving ? <Loader2Icon className="h-3.5 w-3.5 animate-spin" /> : <DownloadIcon className="h-3.5 w-3.5" />}
         {t("rbac.save_to_file")}
       </Button>,
     );
-    if (functions.length > 0) response.functions = functions;
+    if (actionBar.length > 0) response.actionBar = actionBar;
 
     return response;
   };

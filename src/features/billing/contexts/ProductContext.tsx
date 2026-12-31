@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import { type ComponentProps, createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { SharedProvider } from "../../../contexts/SharedContext";
 import { JsonApiHydratedDataInterface, Modules, rehydrate } from "../../../core";
 import { usePageUrlGenerator } from "../../../hooks";
@@ -35,7 +35,7 @@ export type ProductProviderProps = {
    * Publish breadcrumbs + title into SharedProvider. Pass `false` when this
    * provider is mounted INSIDE another entity's page (the prices tab mounts
    * PriceProvider that way): SharedProvider replaces its value for the subtree
-   * rather than merging (SharedContext.tsx:35-37), so a nested provider that
+   * rather than merging, so a nested provider that
    * publishes chrome would blank the host page's title.
    */
   publishChrome?: boolean;
@@ -158,14 +158,16 @@ export const ProductProvider = ({ children, dehydratedProduct, publishChrome = t
   };
 
   const title = () => {
-    const response: any = { type: t("billing.admin.products.title") };
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = {
+      type: t("billing.admin.products.title"),
+    };
     if (!product) return response;
 
     response.element = product.name;
 
     // narr8 note: gate on hasRole ONLY.
     if (hasRole(getRoleId().Administrator)) {
-      response.functions = [
+      response.actionBar = [
         <ProductArchiver key="productArchiver" product={product} />,
         <ProductEditor key="productEditor" product={product} propagateChanges={setProduct} />,
       ];

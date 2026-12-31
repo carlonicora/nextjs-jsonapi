@@ -2,7 +2,16 @@
 
 import { PlusCircleIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  type ComponentProps,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { SharedProvider } from "../../../contexts";
 import { Button } from "../../../shadcnui";
 import { useSocketContext } from "../../../contexts/SocketContext";
@@ -575,10 +584,10 @@ export function AssistantProvider({
   // `entities.tasks` was a copy-paste from another feature and rendered
   // "Tasks" as the page heading of every assistant page.
   // Shaped like the conversations page heading: the open thread's title as the
-  // element, and the new-thread action in the shared header so it stays
+  // element, and the new-thread action in the row below the title so it stays
   // reachable when the thread-list panel is collapsed.
   const title = useMemo(() => {
-    const response: { type: string; element?: string; functions?: React.ReactNode } = {
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = {
       type: titleOverride ?? t("entities.assistants", { count: assistant ? 1 : 2 }),
     };
 
@@ -586,7 +595,7 @@ export function AssistantProvider({
       response.element = assistant.title.length > 25 ? `${assistant.title.substring(0, 25)}...` : assistant.title;
     }
 
-    response.functions = [
+    response.actionBar = [
       <Button
         key="new-assistant"
         data-testid="assistant-new-button"

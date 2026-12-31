@@ -106,10 +106,10 @@ type AnalyticsAdminProviderProps = {
 /**
  * Owns every filter the administrative analytics page reads (the selected
  * audience tab included), fetches only that tab's panels, and publishes the
- * filter bar into the page title bar.
+ * filter bar into the row below the title.
  *
- * The filter bar is rendered into `title.functions` here — NOT in the container —
- * because `RoundPageContainer`'s title bar reads `title.functions` from
+ * The filter bar is rendered into `title.actionBar` here — NOT in the container —
+ * because `RoundPageContainer` reads `title.actionBar` from
  * `SharedContext`, and a descendant cannot inject nodes into an ancestor's
  * provider value. That is why the filter state lives at this level.
  */
@@ -240,7 +240,7 @@ export const AnalyticsAdminProvider = ({
 
   const title = () => ({
     type: t("analytics.admin.title"),
-    functions: (
+    actionBar: (
       <AnalyticsAdminFilterBar
         key="analyticsAdminFilterBar"
         from={from}

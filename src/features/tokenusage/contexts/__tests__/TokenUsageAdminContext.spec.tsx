@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSharedContext } from "../../../../contexts/SharedContext";
+import { TitleProbe, actionBarButtons } from "../../../../contexts/__tests__/titleProbe";
 import { TokenUsageAdminService } from "../../data/TokenUsageAdminService";
 import { TokenUsageAdminProvider, useTokenUsageAdmin } from "../TokenUsageAdminContext";
 
@@ -10,6 +11,11 @@ vi.mock("../../data/TokenUsageAdminService", () => ({
     getTimeline: vi.fn(async () => []),
     getBreakdown: vi.fn(async () => []),
   },
+}));
+
+// The real filter bar brings the date pickers; only where it is drawn matters here.
+vi.mock("../../components/TokenUsageAdminFilterBar", () => ({
+  TokenUsageAdminFilterBar: () => <button type="button">filters</button>,
 }));
 
 function Probe() {
@@ -93,5 +99,17 @@ describe("TokenUsageAdminContext", () => {
 
     await waitFor(() => expect(TokenUsageAdminService.getSummary).toHaveBeenCalled());
     expect(screen.getByTestId("breadcrumbs")).toHaveTextContent(JSON.stringify([{ name: "token_usage.admin.title" }]));
+  });
+
+  it("puts the filter bar in the row below the title", async () => {
+    render(
+      <TokenUsageAdminProvider>
+        <TitleProbe />
+      </TokenUsageAdminProvider>,
+    );
+
+    await waitFor(() => expect(TokenUsageAdminService.getSummary).toHaveBeenCalled());
+    expect(actionBarButtons()).toEqual(["filters"]);
+    expect(screen.getByTestId("functions")).toBeEmptyDOMElement();
   });
 });

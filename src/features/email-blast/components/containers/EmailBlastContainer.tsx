@@ -76,7 +76,7 @@ export function EmailBlastContainer({ blastId }: EmailBlastContainerProps) {
   ];
 
   // Only a draft can be edited, test-sent, sent or deleted (the API refuses the rest).
-  const functions: ReactNode[] =
+  const actionBar: ReactNode[] =
     blast.status === "draft"
       ? [
           <EmailBlastEditor key="emailBlastEditor" blast={blast} onSuccess={reload} />,
@@ -91,7 +91,7 @@ export function EmailBlastContainer({ blastId }: EmailBlastContainerProps) {
         ]
       : [];
 
-  // The page chrome (title + header functions) is published here rather than by
+  // The page chrome (title + the row below it) is published here rather than by
   // AdministrationProvider: SharedProvider replaces its value for the subtree,
   // so this one carries the administration title type plus the blast subject.
   return (
@@ -101,7 +101,7 @@ export function EmailBlastContainer({ blastId }: EmailBlastContainerProps) {
         title: {
           type: t("emailBlasts.admin.title"),
           element: blast.subject,
-          functions,
+          actionBar,
         },
       }}
     >

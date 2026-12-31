@@ -763,7 +763,7 @@ describe("AssistantContext", () => {
       return (
         <div>
           <span data-testid="element">{title.element}</span>
-          {title.functions}
+          {title.actionBar}
         </div>
       );
     }

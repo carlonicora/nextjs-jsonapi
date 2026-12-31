@@ -14,7 +14,7 @@ interface Props {
   onSelect: (id: string) => void;
   /**
    * Starts a new thread. Omit it when the host renders the "new" action
-   * elsewhere (the `/assistants` page puts it in the page header), and the
+   * elsewhere (the `/assistants` page puts it in the row below the title), and the
    * sidebar then shows only the thread list.
    */
   onNew?: () => void;

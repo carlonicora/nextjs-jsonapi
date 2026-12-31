@@ -31,7 +31,7 @@ const STACK_BY_VALUES: StackBy[] = ["scope", "type", "company"];
  *
  * Stateless by design — every value it renders comes from
  * `useTokenUsageAdmin()`. The filter bar is deliberately NOT here: it belongs to
- * the page title bar, which `RoundPageContainer` fills from `SharedContext`, so
+ * the row below the title, which `RoundPageContainer` fills from `SharedContext`, so
  * the provider publishes it (see TokenUsageAdminContext).
  */
 export function TokenUsageAdminContainer() {
@@ -88,7 +88,7 @@ export function TokenUsageAdminContainer() {
     );
   }
 
-  // Loading renders nothing in the body: the title bar (with the filter bar) is
+  // Loading renders nothing in the body: the title and the row below it (with the filter bar) are
   // already mounted, so a spinner would only make the controls jump on arrival.
   if (isLoading) return <RoundPageContainer module={Modules.TokenUsageAdminSummary} fullWidth forceHeader />;
 

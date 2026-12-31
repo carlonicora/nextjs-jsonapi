@@ -20,7 +20,7 @@ function HowToDetailsInternal({ howTo }: HowToDetailsProps) {
 
   return (
     <div className="flex w-full flex-col gap-y-4">
-      <ContentTitle type={title.type} element={title.element} functions={title.functions} module={Modules.HowTo} />
+      <ContentTitle type={title.type} element={title.element} module={Modules.HowTo} />
 
       {pagesList.length > 0 && (
         <div className="border-t pt-4">

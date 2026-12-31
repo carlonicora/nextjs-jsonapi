@@ -2,9 +2,14 @@ import { render, screen } from "@testing-library/react";
 import { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSharedContext } from "../../../../contexts/SharedContext";
+import { TitleProbe, actionBarButtons } from "../../../../contexts/__tests__/titleProbe";
 import { UserProvider } from "../UserContext";
 
-const access = vi.hoisted(() => ({ isAdministrator: false, canUpdateUsers: false }));
+const access = vi.hoisted(() => ({
+  isAdministrator: false,
+  canUpdateUsers: false,
+  isDeletionEnabled: false,
+}));
 
 vi.mock("../CurrentUserContext", () => ({
   useCurrentUserContext: () => ({
@@ -17,12 +22,22 @@ vi.mock("../../../../roles", () => ({
   getRoleId: () => ({ Administrator: "administrator" }),
 }));
 
-// The title functions are not under test; the real forms pull in the editor stack.
+// Only which buttons are drawn, and in what order, is under test; the real forms pull in the editor stack.
 vi.mock("../../components/forms", () => ({
-  UserDeleter: ({ description }: { description?: ReactNode }) => <div data-testid="deleter">{description}</div>,
-  UserEditor: () => null,
-  UserReactivator: () => null,
-  UserResentInvitationEmail: () => null,
+  UserDeleter: ({ description }: { description?: ReactNode }) => (
+    <div data-testid="deleter">
+      <button type="button">deleter</button>
+      {description}
+    </div>
+  ),
+  UserEditor: () => <button type="button">editor</button>,
+  UserReactivator: () => <button type="button">reactivator</button>,
+  UserResentInvitationEmail: () => <button type="button">resend</button>,
+}));
+
+vi.mock("../../../account-deletion/components/AccountDeletionAdminTrigger", () => ({
+  AccountDeletionAdminTrigger: () => <button type="button">deletion trigger</button>,
+  isAccountDeletionEnabled: () => access.isDeletionEnabled,
 }));
 
 // The registry throws for modules nobody registered. The dehydrated user is
@@ -41,11 +56,6 @@ vi.mock("../../../../core", async (importOriginal) => {
 function BreadcrumbProbe() {
   const { breadcrumbs } = useSharedContext();
   return <span data-testid="breadcrumbs">{JSON.stringify(breadcrumbs)}</span>;
-}
-
-function ActionBarProbe() {
-  const { title } = useSharedContext();
-  return <>{title.actionBar}</>;
 }
 
 const user = { id: "u1", name: "Ada", isDeleted: false, isActivated: true } as any;
@@ -101,12 +111,45 @@ describe("UserContext breadcrumb", () => {
 });
 
 describe("UserContext action bar", () => {
+  beforeEach(() => {
+    access.isAdministrator = false;
+    access.canUpdateUsers = false;
+    access.isDeletionEnabled = false;
+  });
+
   it("passes userDeleterDescription to the delete button", () => {
     render(
       <UserProvider dehydratedUser={user} userDeleterDescription={<p>Their files go too.</p>}>
-        <ActionBarProbe />
+        <TitleProbe />
       </UserProvider>,
     );
     expect(screen.getByTestId("deleter")).toHaveTextContent("Their files go too.");
+  });
+
+  const expectButtons = (dehydratedUser: any, buttons: string[]) => {
+    render(
+      <UserProvider dehydratedUser={dehydratedUser}>
+        <TitleProbe />
+      </UserProvider>,
+    );
+    expect(actionBarButtons()).toEqual(buttons);
+    expect(screen.getByTestId("functions")).toBeEmptyDOMElement();
+  };
+
+  it("offers reactivate and edit on a deleted user", () => {
+    expectButtons({ ...user, isDeleted: true }, ["reactivator", "editor"]);
+  });
+
+  it("offers an administrator every button on a user who is not activated", () => {
+    access.isAdministrator = true;
+    access.isDeletionEnabled = true;
+
+    expectButtons({ ...user, isActivated: false }, ["resend", "deletion trigger", "deleter", "editor"]);
+  });
+
+  it("offers only delete and edit on an activated user to a viewer who is not an administrator", () => {
+    access.isDeletionEnabled = true;
+
+    expectButtons(user, ["deleter", "editor"]);
   });
 });

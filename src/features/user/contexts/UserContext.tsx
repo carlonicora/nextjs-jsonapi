@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, ReactNode, useContext, useState } from "react";
+import { type ComponentProps, createContext, ReactNode, useContext, useState } from "react";
 import { SharedProvider } from "../../../contexts";
 import { JsonApiHydratedDataInterface, Modules, rehydrate } from "../../../core";
 import { usePageUrlGenerator } from "../../../hooks";
@@ -73,35 +73,31 @@ export const UserProvider = ({ children, dehydratedUser, userDeleterDescription 
   };
 
   const title = () => {
-    const response: any = {
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = {
       type: t(`entities.users`, { count: user ? 1 : 2 }),
     };
 
-    const functions: ReactNode[] = [];
     const actionBar: ReactNode[] = [];
 
     if (user) {
       response.element = `${user.name}${user.isDeleted ? ` (${t(`user.deleted`)})` : ""}`;
 
       if (user.isDeleted) {
-        functions.push(<UserReactivator key={`UserReactivator`} user={user} propagateChanges={setUser} />);
+        actionBar.push(<UserReactivator key={`UserReactivator`} user={user} propagateChanges={setUser} />);
       } else {
         if (!user.isActivated)
-          functions.push(<UserResentInvitationEmail key={`UserResentInvitationEmail`} user={user} />);
-
-        actionBar.push(<UserDeleter key={`UserDeleter`} user={user} description={userDeleterDescription} />);
+          actionBar.push(<UserResentInvitationEmail key={`UserResentInvitationEmail`} user={user} />);
 
         // Opt-in: only apps that registered AccountDeletionModule, platform administrators only.
         if (hasRole(getRoleId().Administrator) && isAccountDeletionEnabled())
-          functions.push(<AccountDeletionAdminTrigger key={`AccountDeletionAdminTrigger`} user={user} />);
+          actionBar.push(<AccountDeletionAdminTrigger key={`AccountDeletionAdminTrigger`} user={user} />);
+
+        actionBar.push(<UserDeleter key={`UserDeleter`} user={user} description={userDeleterDescription} />);
       }
 
-      // Delete and Edit live in the secondary header (action bar), where they
-      // render as labelled buttons, like every other entity page.
       actionBar.push(<UserEditor key={`UserEditor`} user={user} propagateChanges={setUser} />);
     }
 
-    if (functions.length > 0) response.functions = functions;
     if (actionBar.length > 0) response.actionBar = actionBar;
 
     return response;

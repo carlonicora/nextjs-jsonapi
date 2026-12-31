@@ -22,7 +22,8 @@ export type EmailBlastSendDialogProps = {
 };
 
 /**
- * Header action on a draft blast: asks how many people it reaches now, then sends.
+ * Action in the row below the title on a draft blast: asks how many people it
+ * reaches now, then sends.
  * Same AlertDialog shape as AccountDeletionAdminTrigger.
  */
 export function EmailBlastSendDialog({ blast, onSuccess }: EmailBlastSendDialogProps) {

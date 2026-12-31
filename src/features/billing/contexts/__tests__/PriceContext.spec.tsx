@@ -1,7 +1,9 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 import { ReactNode } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ModuleRegistry } from "../../../../core/registry/ModuleRegistry";
+import { TitleProbe, actionBarButtons } from "../../../../contexts/__tests__/titleProbe";
+import { StripeProduct } from "../../stripe-product/data/stripe-product";
 import { StripePrice } from "../../stripe-price/data/stripe-price";
 import { StripePriceService } from "../../stripe-price/data/stripe-price.service";
 import { PriceProvider, usePriceContext } from "../PriceContext";
@@ -30,6 +32,20 @@ const listModeWrapper = ({ children }: { children: ReactNode }) => (
   </PriceProvider>
 );
 
+// The real forms pull in the editor stack.
+vi.mock("../../stripe-price/components/forms/PriceArchiver", () => ({
+  PriceArchiver: () => <button type="button">archiver</button>,
+}));
+vi.mock("../../stripe-price/components/forms/PriceEditor", () => ({
+  default: () => <button type="button">editor</button>,
+}));
+
+// The dehydrated price is handed back as-is, so the title does not depend on the model.
+vi.mock("../../../../core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../core")>()),
+  rehydrate: (_module: unknown, data: unknown) => data,
+}));
+
 describe("PriceContext", () => {
   beforeAll(() => {
     ModuleRegistry.register("StripePrice", {
@@ -37,6 +53,12 @@ describe("PriceContext", () => {
       pageUrl: "/administration/prices",
       model: StripePrice,
     } as any);
+    // The breadcrumb links back to the products page.
+    ModuleRegistry.register("StripeProduct", {
+      name: "stripe-products",
+      pageUrl: "/administration/products",
+      model: StripeProduct,
+    });
   });
 
   beforeEach(() => vi.clearAllMocks());
@@ -85,5 +107,16 @@ describe("PriceContext", () => {
     const { result } = renderHook(() => usePriceContext(), { wrapper: listModeWrapper });
 
     expect(result.current.price).toBeUndefined();
+  });
+
+  it("puts an administrator's archive and edit buttons in the row below the title", () => {
+    render(
+      <PriceProvider dehydratedPrice={{ jsonApi: { type: "stripe-prices", id: "x1" }, included: [] }}>
+        <TitleProbe />
+      </PriceProvider>,
+    );
+
+    expect(actionBarButtons()).toEqual(["archiver", "editor"]);
+    expect(screen.getByTestId("functions")).toBeEmptyDOMElement();
   });
 });

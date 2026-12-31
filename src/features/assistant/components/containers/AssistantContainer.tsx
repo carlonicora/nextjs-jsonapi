@@ -68,6 +68,7 @@ export function AssistantContainer({
     [ctx.threads, ctx.assistant?.id, ctx.selectThread, renderThreadBadge],
   );
 
+  const { assistant } = ctx;
   const thread = (
     <>
       {!showThread ? (
@@ -79,11 +80,11 @@ export function AssistantContainer({
         />
       ) : (
         <>
-          {ctx.assistant ? (
+          {assistant ? (
             <AssistantThreadHeader
-              assistant={ctx.assistant}
-              onRename={(title) => ctx.renameThread(ctx.assistant!.id, title)}
-              onDelete={() => ctx.deleteThread(ctx.assistant!.id)}
+              assistant={assistant}
+              onRename={(title) => ctx.renameThread(assistant.id, title)}
+              onDelete={() => ctx.deleteThread(assistant.id)}
             />
           ) : (
             <div className="flex items-center justify-between border-b px-5 py-3" aria-hidden>
@@ -122,7 +123,7 @@ export function AssistantContainer({
   }
 
   // The page mirrors the conversations page: the thread list lives in the
-  // page's details panel, the new-thread action in the page header (set by
+  // page's details panel, the new-thread action in the row below the title (set by
   // AssistantProvider), and the conversation fills the card.
   return (
     <RoundPageContainer

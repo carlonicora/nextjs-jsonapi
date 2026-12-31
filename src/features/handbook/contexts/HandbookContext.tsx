@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, ReactNode, useContext } from "react";
+import { type ComponentProps, createContext, ReactNode, useContext } from "react";
 import { SharedProvider } from "../../../contexts";
 import { Modules } from "../../../core";
 import { usePageUrlGenerator } from "../../../hooks";
@@ -39,7 +39,7 @@ type HandbookProviderProps = {
   page?: HandbookPageInterface;
   /** The page's section, when one is loaded and resolvable. */
   section?: HandbookSectionInterface;
-  /** Rendered into `title.functions`. */
+  /** Rendered into `title.actionBar`. */
   functions?: ReactNode;
   /** Overrides the default `title.type`. Used by the ask surface. */
   titleType?: string;
@@ -67,7 +67,7 @@ export const HandbookProvider = ({ children, page, section, functions, titleType
   };
 
   const title = () => {
-    const response: any = {
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = {
       // The reader is titled by where the page sits, not by the manual it
       // belongs to: the section is the `type` and the page is the `element`,
       // the same split every entity detail page in the product uses. Sections
@@ -81,7 +81,7 @@ export const HandbookProvider = ({ children, page, section, functions, titleType
       response.element = handbookPageTitle(page);
     }
 
-    if (functions) response.functions = functions;
+    if (functions) response.actionBar = functions;
 
     return response;
   };

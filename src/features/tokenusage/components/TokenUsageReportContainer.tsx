@@ -21,7 +21,7 @@ type Props = {
  * Page body for the self-service token-usage dashboard.
  *
  * Stateless by design — every value comes from useTokenUsageReport(). The filter
- * bar is deliberately NOT here: it belongs to the page title bar, which
+ * bar is deliberately NOT here: it belongs to the row below the title, which
  * RoundPageContainer fills from SharedContext, so the provider publishes it.
  *
  * The timeline and the ranked bars are the PACKAGE'S EXISTING components, used
@@ -46,7 +46,7 @@ export function TokenUsageReportContainer({ balances = null }: Props) {
     );
   }
 
-  // Loading renders nothing in the body: the title bar (with the filter bar) is
+  // Loading renders nothing in the body: the title and the row below it (with the filter bar) are
   // already mounted, so a spinner would only make the controls jump on arrival.
   if (isLoading) return <RoundPageContainer fullWidth forceHeader />;
 

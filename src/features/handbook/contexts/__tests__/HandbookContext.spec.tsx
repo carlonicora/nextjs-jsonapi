@@ -71,18 +71,18 @@ describe("HandbookProvider", () => {
     expect(screen.getByTestId("type")).toHaveTextContent("09-workflow");
   });
 
-  it("lets the ask surface override the type and passes functions through", () => {
-    function FunctionsProbe() {
+  it("lets the ask surface override the type and puts its buttons in title.actionBar", () => {
+    function ActionBarProbe() {
       const { title } = useSharedContext();
-      return <span data-testid="functions">{title.functions}</span>;
+      return <span data-testid="action-bar">{title.actionBar}</span>;
     }
 
     render(
       <HandbookProvider titleType="handbook.chat.title" functions={<button type="button">ask</button>}>
-        <FunctionsProbe />
+        <ActionBarProbe />
       </HandbookProvider>,
     );
-    expect(screen.getByTestId("functions")).toHaveTextContent("ask");
+    expect(screen.getByTestId("action-bar")).toHaveTextContent("ask");
   });
 
   it("titles the reader with the translation when the page and section carry one", () => {

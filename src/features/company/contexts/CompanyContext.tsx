@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Fragment, createContext, ReactNode, useContext, useState } from "react";
+import { type ComponentProps, Fragment, createContext, ReactNode, useContext, useState } from "react";
 import { SharedProvider } from "../../../contexts";
 import { JsonApiHydratedDataInterface, Modules, rehydrate } from "../../../core";
 import { usePageUrlGenerator } from "../../../hooks";
@@ -65,31 +65,31 @@ export const CompanyProvider = ({ children, dehydratedCompany, configurationEdit
   };
 
   const title = () => {
-    const response: any = {
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = {
       type: t(`entities.companies`, { count: company ? 1 : 2 }),
     };
 
     if (company) response.element = company.name;
 
-    const functions: ReactNode[] = [];
+    const actionBar: ReactNode[] = [];
 
     if (
       company &&
       (hasRole(getRoleId().Administrator) || hasRole(getRoleId().CompanyAdministrator)) &&
       hasPermissionToModule({ module: Modules.Company, action: Action.Delete })
     )
-      functions.push(<CompanyDeleter key="companyDeleter" company={company} />);
+      actionBar.push(<CompanyDeleter key="companyDeleter" company={company} />);
 
     if (
       hasRole(getRoleId().Administrator) ||
       hasPermissionToModule({ module: Modules.Company, action: Action.Update })
     ) {
       if (company && configurationEditorSlot)
-        functions.push(<Fragment key="configurationEditorSlot">{configurationEditorSlot}</Fragment>);
-      functions.push(<CompanyEditor key="companyEditor" company={company} propagateChanges={setCompany} />);
+        actionBar.push(<Fragment key="configurationEditorSlot">{configurationEditorSlot}</Fragment>);
+      actionBar.push(<CompanyEditor key="companyEditor" company={company} propagateChanges={setCompany} />);
     }
 
-    if (functions.length > 0) response.functions = functions;
+    if (actionBar.length > 0) response.actionBar = actionBar;
 
     return response;
   };

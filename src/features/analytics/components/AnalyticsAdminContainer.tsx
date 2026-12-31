@@ -19,8 +19,8 @@ import { AnalyticsTimelineChart } from "./AnalyticsTimelineChart";
  *
  * Stateless by design — every value it renders comes from
  * `useAnalyticsAdmin()`, which holds the selected audience and fetches only that
- * tab's panels. The filter bar is deliberately NOT here: it belongs to the page
- * title bar, which `RoundPageContainer` fills from `SharedContext`, so the
+ * tab's panels. The filter bar is deliberately NOT here: it belongs to the row
+ * below the title, which `RoundPageContainer` fills from `SharedContext`, so the
  * provider publishes it (see AnalyticsAdminContext).
  */
 export function AnalyticsAdminContainer() {
@@ -54,7 +54,7 @@ export function AnalyticsAdminContainer() {
                       <p className="text-destructive text-xs/relaxed">{error}</p>
                     </CardContent>
                   </Card>
-                ) : // Loading renders nothing in the panel: the title bar and the tabs
+                ) : // Loading renders nothing in the panel: the title, the row below it and the tabs
                 // are already mounted, so a spinner would only make the controls jump.
                 isLoading ? null : (
                   <AudiencePanels audience={audience} />

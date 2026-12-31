@@ -8,6 +8,7 @@ import { UseFormReturn, useForm } from "react-hook-form";
 import { showToast } from "../../../../utils/toast";
 import z from "zod";
 import { EditorSheet } from "../../../../components";
+import { useIsInActionBar } from "../../../../contexts/ActionBarContext";
 import { Modules } from "../../../../core";
 import { getRoleId } from "../../../../roles";
 import { Button } from "../../../../shadcnui";
@@ -36,6 +37,7 @@ function CompanyConfigurationEditorInternal({
   triggerTestId,
 }: CompanyConfigurationEditorProps) {
   const t = useTranslations();
+  const inActionBar = useIsInActionBar();
   const { setUser } = useCurrentUserContext<UserInterface>();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -57,11 +59,13 @@ function CompanyConfigurationEditorInternal({
           render={<div />}
           nativeButton={false}
           size="sm"
-          variant="ghost"
-          className="cursor-pointer"
+          variant={inActionBar ? "outline" : "ghost"}
+          className={inActionBar ? undefined : "cursor-pointer"}
+          aria-label={inActionBar ? undefined : t(`entities.configurations`, { count: 2 })}
           data-testid={triggerTestId}
         >
           <Settings2Icon className="h-3.5 w-3.5" />
+          {inActionBar && t(`entities.configurations`, { count: 2 })}
         </Button>
       }
       onSubmit={async (values) => {

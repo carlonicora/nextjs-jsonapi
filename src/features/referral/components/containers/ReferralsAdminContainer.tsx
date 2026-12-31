@@ -68,7 +68,7 @@ function useRefetchOnChange(retriever: DataListRetriever<unknown>, key: string, 
 }
 
 /**
- * Administrative referral report: period buttons in the title bar, the KPI
+ * Administrative referral report: period buttons in the row below the title, the KPI
  * tiles, the visit-to-paying funnel, the referrers ranking and every referral.
  * Client component by necessity: `module={Modules.ReferralAdminSummary}` is a
  * registry entry carrying an icon component, which a Server Component cannot
@@ -166,7 +166,7 @@ export function ReferralsAdminContainer() {
   const breadcrumbs: BreadcrumbItemData[] = [{ name: t("referral.admin.title") }];
 
   return (
-    <SharedProvider value={{ breadcrumbs, title: { type: t("referral.admin.title"), functions: periodButtons } }}>
+    <SharedProvider value={{ breadcrumbs, title: { type: t("referral.admin.title"), actionBar: periodButtons } }}>
       <RoundPageContainer module={Modules.ReferralAdminSummary} fullWidth forceHeader testId="page-admin-referrals">
         <div className="flex w-full flex-col gap-6 p-4">
           <p className="text-muted-foreground text-xs">{t("referral.admin.description")}</p>

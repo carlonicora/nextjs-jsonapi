@@ -4,6 +4,7 @@ import { LoaderCircleIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { errorToast } from "../../../../components";
+import { useIsInActionBar } from "../../../../contexts/ActionBarContext";
 import { Modules } from "../../../../core";
 import { usePageUrlGenerator } from "../../../../hooks";
 import { Action } from "../../../../permissions";
@@ -36,6 +37,7 @@ type CompanyDeleterInternalProps = CompanyDeleterProps & {
 function CompanyDeleterInternal({ company, isAdministrator }: CompanyDeleterInternalProps) {
   const t = useTranslations();
   const generateUrl = usePageUrlGenerator();
+  const inActionBar = useIsInActionBar();
   const [open, setOpen] = useState<boolean>(false);
   const [finalWarningOpen, setFinalWarningOpen] = useState<boolean>(false);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
@@ -71,16 +73,18 @@ function CompanyDeleterInternal({ company, isAdministrator }: CompanyDeleterInte
     <>
       {/* Dialog 1: Company Name Confirmation */}
       <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogTrigger>
-          <Button
-            render={<div />}
-            nativeButton={false}
-            size="sm"
-            variant="ghost"
-            className="text-muted-foreground hover:text-destructive"
-          >
-            <Trash2Icon />
-          </Button>
+        <AlertDialogTrigger
+          render={
+            <Button
+              size="sm"
+              variant={inActionBar ? "outline" : "ghost"}
+              className="text-muted-foreground hover:text-destructive"
+              aria-label={inActionBar ? undefined : t(`ui.buttons.delete`)}
+            />
+          }
+        >
+          <Trash2Icon />
+          {inActionBar && t(`ui.buttons.delete`)}
         </AlertDialogTrigger>
         <AlertDialogContent className={`flex max-h-[70vh] max-w-3xl flex-col overflow-y-auto`}>
           <AlertDialogHeader>

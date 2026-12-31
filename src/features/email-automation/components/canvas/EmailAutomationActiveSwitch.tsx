@@ -8,7 +8,7 @@ import { useEmailAutomation } from "../../contexts/EmailAutomationContext";
 import { EmailAutomationService } from "../../data/EmailAutomationService";
 
 /**
- * Inline on/off for the automation page header, so pausing never needs the
+ * Inline on/off for the row below the automation page's title, so pausing never needs the
  * editor sheet. Off holds every enrolment in place (spec § "Sending" 3).
  */
 export function EmailAutomationActiveSwitch() {

@@ -17,7 +17,7 @@ type Props = {
  * The whole administrative analytics page as one client component, so a host
  * app's server page renders a single element. `AnalyticsAdminContainer` owns
  * the `RoundPageContainer`; the provider sits above it because it publishes the
- * filter bar into the title bar.
+ * filter bar into the row below the title.
  */
 export function AnalyticsAdminPageContainer({ sessionPageUrl }: Props) {
   return (

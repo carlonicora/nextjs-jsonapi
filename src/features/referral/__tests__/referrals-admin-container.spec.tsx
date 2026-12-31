@@ -34,7 +34,7 @@ vi.mock("../../../utils", async (importOriginal) => ({
 }));
 
 // The real page chrome needs the whole app shell; the stand-in renders the
-// title bar functions (the period buttons) and the body. The table stand-in
+// row below the title (the period buttons) and the body. The table stand-in
 // runs the registered table generator so the cells under test render, without
 // the TanStack and responsive machinery of the real ContentListTable.
 vi.mock("../../../components", async (importOriginal) => {
@@ -46,7 +46,7 @@ vi.mock("../../../components", async (importOriginal) => {
     const { title } = useSharedContext();
     return (
       <div data-testid={testId}>
-        <div>{title.functions}</div>
+        <div>{title.actionBar}</div>
         {children}
       </div>
     );

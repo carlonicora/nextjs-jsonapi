@@ -76,13 +76,8 @@ function BlogPostShell() {
         title: {
           type: t("blog.admin.title"),
           element: title,
-          functions: [
-            <Badge key="blogPostStatus" variant={BLOG_STATUS_BADGE[post.status]}>
-              {statusLabel}
-            </Badge>,
-            <BlogPostPublishButton key="blogPostPublish" />,
-            <BlogPostDeleter key="blogPostDeleter" />,
-          ],
+          elementSuffix: <Badge variant={BLOG_STATUS_BADGE[post.status]}>{statusLabel}</Badge>,
+          actionBar: [<BlogPostPublishButton key="blogPostPublish" />, <BlogPostDeleter key="blogPostDeleter" />],
         },
       }}
     >

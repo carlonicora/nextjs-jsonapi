@@ -9,7 +9,7 @@ import { useBlogPost } from "../../contexts/BlogPostContext";
 import { BlogPostService } from "../../data";
 
 /**
- * Publish / Unpublish in the post page header. Publishing an unpublished post
+ * Publish / Unpublish in the row below the post page's title. Publishing an unpublished post
  * republishes it (the first publish date is kept server-side).
  * Mirrors features/email-automation/components/canvas/EmailAutomationActiveSwitch.tsx.
  */

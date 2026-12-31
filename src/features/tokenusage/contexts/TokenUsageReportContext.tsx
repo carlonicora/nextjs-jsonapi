@@ -81,10 +81,10 @@ type TokenUsageReportProviderProps = {
 
 /**
  * Owns the date range of the self-service token-usage page, fetches the three
- * panels behind it, and publishes the filter bar into the page title bar.
+ * panels behind it, and publishes the filter bar into the row below the title.
  *
- * The filter bar is rendered into `title.functions` here — NOT in the container —
- * because `RoundPageContainer`'s title bar reads `title.functions` from
+ * The filter bar is rendered into `title.actionBar` here — NOT in the container —
+ * because `RoundPageContainer` reads `title.actionBar` from
  * `SharedContext`, and a descendant cannot inject nodes into an ancestor's
  * provider value. That is why the filter state lives at this level.
  */
@@ -175,7 +175,7 @@ export const TokenUsageReportProvider = ({
 
   const title = () => ({
     type: t("token_usage.report.title"),
-    functions: <TokenUsageReportFilterBar key="tokenUsageReportFilterBar" onChange={setFilters} />,
+    actionBar: <TokenUsageReportFilterBar key="tokenUsageReportFilterBar" onChange={setFilters} />,
   });
 
   const contextValue = useMemo<TokenUsageReportContextType>(

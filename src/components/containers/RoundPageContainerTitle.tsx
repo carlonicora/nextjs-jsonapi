@@ -129,11 +129,15 @@ export function RoundPageContainerTitle({
         <div
           data-testid="round-page-action-bar"
           data-help="page.action-bar"
-          className="flex w-full items-center gap-x-2 border-t px-4 py-2 max-md:flex-wrap max-md:gap-y-2"
+          className="flex w-full flex-wrap items-center gap-x-2 gap-y-2 border-t px-4 py-2 empty:hidden"
         >
           {/* The bar is the page's command row, so the commands inside it label
               themselves ("Edit", "Delete") instead of rendering the bare glyph
-              they use in a table row. See ActionBarContext. */}
+              they use in a table row. See ActionBarContext.
+              `empty:hidden` on the row: its commands may all draw nothing (no
+              permission, data still loading), and then its border and padding
+              must not show. They stay mounted, because their dialogs live here
+              and a button can appear later. */}
           <ActionBarProvider value={true}>{title.actionBar}</ActionBarProvider>
         </div>
       )}

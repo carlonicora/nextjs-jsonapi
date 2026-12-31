@@ -57,7 +57,7 @@ export function UserStanadaloneDetails({ user }: UserDetailsProps) {
       )}
 
       <div className="flex w-full flex-col gap-y-2">
-        <ContentTitle module={Modules.User} type={title.type} element={title.element} functions={title.functions} />
+        <ContentTitle module={Modules.User} type={title.type} element={title.element} />
         {user.isDeleted ? (
           <div>
             <Badge variant="destructive">{t(`user.errors.deleted`)}</Badge>

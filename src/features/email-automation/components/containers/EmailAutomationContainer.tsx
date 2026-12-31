@@ -36,7 +36,7 @@ function EmailAutomationShell() {
     { name: automation.name },
   ];
 
-  // The page chrome (title + header functions) is published here rather than by
+  // The page chrome (title + the row below it) is published here rather than by
   // AdministrationProvider: SharedProvider replaces its value for the subtree,
   // so this one carries the administration title type plus the automation name.
   return (
@@ -46,7 +46,7 @@ function EmailAutomationShell() {
         title: {
           type: t("emailAutomations.admin.title"),
           element: automation.name,
-          functions: [
+          actionBar: [
             <EmailAutomationActiveSwitch key="emailAutomationActiveSwitch" />,
             <EmailAutomationEditor key="emailAutomationEditor" automation={automation} onSuccess={reload} />,
           ],

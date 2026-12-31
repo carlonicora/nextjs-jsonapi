@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { errorToast } from "../../../components/errors/errorToast";
 import { ModuleRegistry } from "../../../core/registry/ModuleRegistry";
+import { useIsInActionBar } from "../../../contexts/ActionBarContext";
 import { useDateFormatter } from "../../../contexts/DateLocaleContext";
 import { getRoleId } from "../../../roles";
 import {
@@ -48,6 +49,7 @@ function matchesConfirmation(status: AccountDeletionInterface, email: string, va
 function AccountDeletionAdminTriggerInternal({ user }: AccountDeletionAdminTriggerProps) {
   const t = useTranslations();
   const dates = useDateFormatter();
+  const inActionBar = useIsInActionBar();
   const [status, setStatus] = useState<AccountDeletionInterface | undefined>();
   const [open, setOpen] = useState<boolean>(false);
   const [confirmation, setConfirmation] = useState<string>("");
@@ -109,14 +111,16 @@ function AccountDeletionAdminTriggerInternal({ user }: AccountDeletionAdminTrigg
         render={
           <Button
             size="sm"
-            variant="ghost"
-            className="text-muted-foreground hover:text-destructive"
-            aria-label={t("accountDeletion.admin.trigger")}
-            title={t("accountDeletion.admin.trigger")}
+            variant={inActionBar ? "outline" : "ghost"}
+            className={inActionBar ? undefined : "text-muted-foreground hover:text-destructive"}
+            // In the row the visible text already says it.
+            aria-label={inActionBar ? undefined : t("accountDeletion.admin.trigger")}
+            title={inActionBar ? undefined : t("accountDeletion.admin.trigger")}
           />
         }
       >
         <UserXIcon />
+        {inActionBar && t("accountDeletion.admin.trigger")}
       </AlertDialogTrigger>
       <AlertDialogContent className="flex max-h-[70vh] max-w-3xl flex-col overflow-y-auto">
         <AlertDialogHeader>
@@ -169,7 +173,7 @@ function AccountDeletionAdminTriggerInternal({ user }: AccountDeletionAdminTrigg
 }
 
 /**
- * Header action on the user detail page: starts the same 7-day deletion request
+ * Action in the row below the title on the user detail page: starts the same 7-day deletion request
  * the user can make, on their behalf. Platform administrators only, and only in
  * apps that registered AccountDeletionModule.
  */

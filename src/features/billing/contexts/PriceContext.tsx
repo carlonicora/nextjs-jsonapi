@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import { type ComponentProps, createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { SharedProvider } from "../../../contexts/SharedContext";
 import { JsonApiHydratedDataInterface, Modules, rehydrate } from "../../../core";
 import { usePageUrlGenerator } from "../../../hooks";
@@ -43,7 +43,7 @@ export type PriceProviderProps = {
    * Publish breadcrumbs + title into SharedProvider. Pass `false` when this
    * provider is mounted INSIDE another entity's page (the prices tab mounts
    * PriceProvider that way): SharedProvider replaces its value for the subtree
-   * rather than merging (SharedContext.tsx:35-37), so a nested provider that
+   * rather than merging, so a nested provider that
    * publishes chrome would blank the host page's title.
    */
   publishChrome?: boolean;
@@ -187,14 +187,14 @@ export const PriceProvider = ({
   };
 
   const title = () => {
-    const response: any = { type: t("billing.admin.prices.title") };
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = { type: t("billing.admin.prices.title") };
     if (!price) return response;
 
     response.element = priceLabel(price, fmt);
 
     // narr8 note: gate on hasRole ONLY.
     if (hasRole(getRoleId().Administrator)) {
-      response.functions = [
+      response.actionBar = [
         <PriceArchiver key="priceArchiver" price={price} />,
         <PriceEditor key="priceEditor" price={price} propagateChanges={setPrice} />,
       ];

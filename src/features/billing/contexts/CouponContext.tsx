@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import { type ComponentProps, createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { SharedProvider } from "../../../contexts/SharedContext";
 import { JsonApiHydratedDataInterface, Modules, rehydrate } from "../../../core";
 import { usePageUrlGenerator } from "../../../hooks";
@@ -46,7 +46,7 @@ export type CouponProviderProps = {
    * Publish breadcrumbs + title into SharedProvider. Pass `false` when this
    * provider is mounted INSIDE another entity's page (the Codes tab of the
    * products page mounts CouponProvider that way): SharedProvider replaces its
-   * value for the subtree rather than merging (SharedContext.tsx:35-37), so a
+   * value for the subtree rather than merging, so a
    * nested provider that publishes chrome would blank the host page's title.
    */
   publishChrome?: boolean;
@@ -184,13 +184,15 @@ export const CouponProvider = ({ children, dehydratedCoupon, publishChrome = tru
   };
 
   const title = () => {
-    const response: any = { type: t("billing.admin.coupons.title") };
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = {
+      type: t("billing.admin.coupons.title"),
+    };
     if (!coupon) return response;
 
     response.element = coupon.name;
 
     if (hasRole(getRoleId().Administrator)) {
-      response.functions = [
+      response.actionBar = [
         <CouponRefresher key="couponRefresher" coupon={coupon} />,
         <CouponEditor key="couponEditor" coupon={coupon} propagateChanges={setCoupon} />,
       ];

@@ -81,18 +81,18 @@ export const ${names.pascalCase}Provider = ({ children, dehydrated${names.pascal
       type: t(\`entities.${i18nKey}\`, { count: ${names.camelCase} ? 1 : 2 }),
     };
 
-    const functions: ReactNode[] = [];
+    const actionBar: ReactNode[] = [];
 
     if (${names.camelCase}) {${hasNameField ? `
       response.element = ${names.camelCase}.name;` : ""}
 
-      functions.push(<${names.pascalCase}Deleter key={\`${names.pascalCase}Deleter\`} ${names.camelCase}={${names.camelCase}} />);
-      functions.push(<${names.pascalCase}Editor key={\`${names.pascalCase}Editor\`} ${names.camelCase}={${names.camelCase}} propagateChanges={set${names.pascalCase}} />);
+      actionBar.push(<${names.pascalCase}Deleter key={\`${names.pascalCase}Deleter\`} ${names.camelCase}={${names.camelCase}} />);
+      actionBar.push(<${names.pascalCase}Editor key={\`${names.pascalCase}Editor\`} ${names.camelCase}={${names.camelCase}} propagateChanges={set${names.pascalCase}} />);
     } else {
-      functions.push(<${names.pascalCase}Editor key={\`${names.pascalCase}Editor\`} />);
+      actionBar.push(<${names.pascalCase}Editor key={\`${names.pascalCase}Editor\`} />);
     }
 
-    if (functions.length > 0) response.functions = functions;
+    if (actionBar.length > 0) response.actionBar = actionBar;
 
     return response;
   };

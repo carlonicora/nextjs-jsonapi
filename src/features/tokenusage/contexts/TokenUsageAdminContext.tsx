@@ -30,7 +30,6 @@ export interface TokenUsageAdminContextType {
   timeline: TokenUsageAdminTimelineInterface[];
   byCompany: TokenUsageAdminBreakdownInterface[];
   byUser: TokenUsageAdminBreakdownInterface[];
-  /** Platform-side spend split by operation. Always empty in single-customer mode. */
   /** Platform spend by operation — empty in single-customer mode. */
   byOperation: TokenUsageAdminBreakdownInterface[];
   /** Customer spend by operation — the customer-side mirror of byOperation. */
@@ -67,10 +66,10 @@ type TokenUsageAdminProviderProps = {
 
 /**
  * Owns every filter the administrative token-usage page reads, fetches the five
- * panels behind it, and publishes the filter bar into the page title bar.
+ * panels behind it, and publishes the filter bar into the row below the title.
  *
- * The filter bar is rendered into `title.functions` here — NOT in the container —
- * because `RoundPageContainer`'s title bar reads `title.functions` from
+ * The filter bar is rendered into `title.actionBar` here — NOT in the container —
+ * because `RoundPageContainer` reads `title.actionBar` from
  * `SharedContext`, and a descendant cannot inject nodes into an ancestor's
  * provider value. That is why the filter state lives at this level.
  */
@@ -167,7 +166,7 @@ export const TokenUsageAdminProvider = ({
 
   const title = () => ({
     type: t("token_usage.admin.title"),
-    functions: (
+    actionBar: (
       <TokenUsageAdminFilterBar
         key="tokenUsageAdminFilterBar"
         from={from}

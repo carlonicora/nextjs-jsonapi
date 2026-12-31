@@ -9,7 +9,7 @@ import { HowToService } from "../data/HowToService";
 import HowToDeleter from "../components/forms/HowToDeleter";
 import HowToEditor from "../components/forms/HowToEditor";
 import { useTranslations } from "next-intl";
-import { createContext, ReactNode, useContext, useState } from "react";
+import { type ComponentProps, createContext, ReactNode, useContext, useState } from "react";
 
 interface HowToContextType {
   howTo: HowToInterface | undefined;
@@ -57,22 +57,22 @@ export const HowToProvider = ({ children, dehydratedHowTo }: HowToProviderProps)
   };
 
   const title = () => {
-    const response: any = {
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = {
       type: t(`entities.howtos`, { count: howTo ? 1 : 2 }),
     };
 
-    const functions: ReactNode[] = [];
+    const actionBar: ReactNode[] = [];
 
     if (howTo) {
       response.element = howTo.name;
 
-      functions.push(<HowToDeleter key={`HowToDeleter`} howTo={howTo} />);
-      functions.push(<HowToEditor key={`HowToEditor`} howTo={howTo} propagateChanges={setHowTo} />);
+      actionBar.push(<HowToDeleter key={`HowToDeleter`} howTo={howTo} />);
+      actionBar.push(<HowToEditor key={`HowToEditor`} howTo={howTo} propagateChanges={setHowTo} />);
     } else {
-      functions.push(<HowToEditor key={`HowToEditor`} />);
+      actionBar.push(<HowToEditor key={`HowToEditor`} />);
     }
 
-    if (functions.length > 0) response.functions = functions;
+    if (actionBar.length > 0) response.actionBar = actionBar;
 
     return response;
   };

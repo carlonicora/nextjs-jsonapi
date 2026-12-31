@@ -1,7 +1,8 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { ReactNode } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ModuleRegistry } from "../../../../core/registry/ModuleRegistry";
+import { TitleProbe, actionBarButtons } from "../../../../contexts/__tests__/titleProbe";
 import { StripeProduct } from "../../stripe-product/data/stripe-product";
 import { StripeProductService } from "../../stripe-product/data/stripe-product.service";
 import { ProductProvider, useProductContext } from "../ProductContext";
@@ -25,6 +26,20 @@ vi.mock("../../../../roles", () => ({
 }));
 
 const wrapper = ({ children }: { children: ReactNode }) => <ProductProvider>{children}</ProductProvider>;
+
+// The real forms pull in the editor stack.
+vi.mock("../../stripe-product/components/forms/ProductArchiver", () => ({
+  ProductArchiver: () => <button type="button">archiver</button>,
+}));
+vi.mock("../../stripe-product/components/forms/ProductEditor", () => ({
+  default: () => <button type="button">editor</button>,
+}));
+
+// The dehydrated product is handed back as-is, so the title does not depend on the model.
+vi.mock("../../../../core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../core")>()),
+  rehydrate: (_module: unknown, data: unknown) => data,
+}));
 
 describe("ProductContext", () => {
   beforeAll(() => {
@@ -77,5 +92,16 @@ describe("ProductContext", () => {
     });
 
     expect(StripeProductService.reactivateProduct).toHaveBeenCalledWith({ id: "p9" });
+  });
+
+  it("puts an administrator's archive and edit buttons in the row below the title", () => {
+    render(
+      <ProductProvider dehydratedProduct={{ jsonApi: { type: "stripe-products", id: "x1" }, included: [] }}>
+        <TitleProbe />
+      </ProductProvider>,
+    );
+
+    expect(actionBarButtons()).toEqual(["archiver", "editor"]);
+    expect(screen.getByTestId("functions")).toBeEmptyDOMElement();
   });
 });

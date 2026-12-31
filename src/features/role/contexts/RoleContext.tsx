@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { createContext, ReactNode, useContext, useState } from "react";
+import { type ComponentProps, createContext, ReactNode, useContext, useState } from "react";
 import { SharedProvider } from "../../../contexts";
 import { JsonApiHydratedDataInterface, Modules, rehydrate } from "../../../core";
 import { usePageUrlGenerator } from "../../../hooks";
@@ -46,17 +46,17 @@ export const RoleProvider = ({ children, dehydratedRole }: RoleProviderProps) =>
   };
 
   const title = () => {
-    const response: any = {
+    const response: ComponentProps<typeof SharedProvider>["value"]["title"] = {
       type: t(`entities.roles`, { count: role ? 1 : 2 }),
     };
 
-    const functions: ReactNode[] = [];
+    const actionBar: ReactNode[] = [];
 
     if (role) {
       response.element = role.name;
     }
 
-    if (functions.length > 0) response.functions = functions;
+    if (actionBar.length > 0) response.actionBar = actionBar;
 
     return response;
   };

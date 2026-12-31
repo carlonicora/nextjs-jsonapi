@@ -75,7 +75,7 @@ function BreadcrumbProbe() {
 
 function TitleProbe() {
   const { title } = useSharedContext();
-  return <div data-testid="title-functions">{title.functions}</div>;
+  return <div data-testid="title-action-bar">{title.actionBar}</div>;
 }
 
 const renderProvider = () =>
@@ -307,10 +307,10 @@ describe("AnalyticsAdminContext", () => {
     );
 
     await waitFor(() => expect(AnalyticsAdminService.getSessions).toHaveBeenCalled());
-    const functions = screen.getByTestId("title-functions");
-    expect(functions.querySelector('[role="group"][aria-label="analytics.admin.filter.granularity"]')).not.toBeNull();
-    expect(functions.querySelector('[role="group"][aria-label="analytics.admin.filter.section"]')).toBeNull();
-    expect(functions.querySelector('[role="group"][aria-label="Section"]')).toBeNull();
+    const actionBar = screen.getByTestId("title-action-bar");
+    expect(actionBar.querySelector('[role="group"][aria-label="analytics.admin.filter.granularity"]')).not.toBeNull();
+    expect(actionBar.querySelector('[role="group"][aria-label="analytics.admin.filter.section"]')).toBeNull();
+    expect(actionBar.querySelector('[role="group"][aria-label="Section"]')).toBeNull();
   });
 
   it("publishes the dashboard as an unlinked breadcrumb, since it is the current page", async () => {

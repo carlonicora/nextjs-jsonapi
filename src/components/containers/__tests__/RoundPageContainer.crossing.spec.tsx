@@ -121,15 +121,18 @@ function MenuProbe() {
 
 type PageProps = {
   functions?: ReactNode;
+  actionBar?: ReactNode;
   titleActions?: ReactNode;
   details?: ReactNode;
   detailsTitle?: string;
   defaultDetailsOpen?: boolean;
 };
 
-function page({ functions, titleActions, ...props }: PageProps) {
+function page({ functions, actionBar, titleActions, ...props }: PageProps) {
   return (
-    <SharedProvider value={{ breadcrumbs: [], title: { type: "Company", element: "Acme", functions, titleActions } }}>
+    <SharedProvider
+      value={{ breadcrumbs: [], title: { type: "Company", element: "Acme", functions, actionBar, titleActions } }}
+    >
       <RoundPageContainer {...props}>content</RoundPageContainer>
     </SharedProvider>
   );
@@ -172,6 +175,14 @@ describe.each(directions)("RoundPageContainer crossing 768 px, %s", (_name, star
   it("keeps a form opened from title.functions, with its text", () => {
     // An array, as the feature contexts pass it. A lone element would survive a split tree by luck.
     const { cross } = draw(startsOnPhone, { functions: [<Probe key="edit" />] });
+    fireEvent.click(screen.getByText("Open form"));
+    const input = typeNote();
+    cross();
+    expectNoteKept(input);
+  });
+
+  it("keeps a form opened from title.actionBar, with its text", () => {
+    const { cross } = draw(startsOnPhone, { actionBar: [<Probe key="edit" />] });
     fireEvent.click(screen.getByText("Open form"));
     const input = typeNote();
     cross();
