@@ -1,3 +1,9 @@
+## [6.73.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.72.0...v6.73.0) (2026-12-31)
+
+### 🚀 Features
+
+* an app can choose the key that opens the help menu with shortcutKey, and open and close the menu itself with open and onOpenChange; hasUnsavedEditors, hasSavingEditors and closeAllEditors tell an app whether an open form has unsaved changes or is saving, and close every open form without the warning; the unsaved changes warning also dims a dialog it opens over, and any AlertDialogContent can do the same with dimParentDialog ([202222b](https://github.com/carlonicora/nextjs-jsonapi/commit/202222b6e1ed0967a2df1731ff5c5bfa7baec512))
+
 ## [6.72.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.71.0...v6.72.0) (2026-12-30)
 
 ### 🚀 Features
