@@ -1,7 +1,8 @@
 import { render, waitFor } from "@testing-library/react";
 import { createStore, Provider } from "jotai";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { recentPagesAtom, type RecentPage } from "../../atoms";
+import { configureI18n } from "../../i18n";
 import { usePageTracker } from "../usePageTracker";
 
 // usePathname is globally mocked to "/" in vitest.setup.ts. Override it here so
@@ -62,6 +63,18 @@ function pages(store: ReturnType<typeof createStore>): RecentPage[] {
   return store.get(recentPagesAtom);
 }
 
+beforeAll(() => {
+  // As in the apps: next/navigation's pathname keeps the language prefix, the
+  // configured one does not.
+  configureI18n({
+    useRouter: vi.fn(),
+    useTranslations: () => (key: string) => key,
+    usePathname: () => pathnameRef.current.replace(/^\/en(?=\/|$)/, "") || "/",
+    Link: () => null,
+    getLocale: async () => "en",
+  });
+});
+
 beforeEach(() => {
   pathnameRef.current = "/";
   document.title = "Home | App";
@@ -78,6 +91,23 @@ describe("usePageTracker", () => {
 
     await waitFor(() => expect(pages(store)).toHaveLength(1));
     expect(pages(store)[0]).toMatchObject({ url: "/npcs/npc-1", title: "Charlie", moduleType: "npcs" });
+  });
+
+  it("records a page opened at an address with a language prefix, without the prefix", async () => {
+    pathnameRef.current = "/en/npcs/npc-1";
+    document.title = "[NPC] Charlie | App";
+    const store = createStore();
+    store.set(recentPagesAtom, []);
+
+    mount(store);
+
+    await waitFor(() => expect(pages(store)).toHaveLength(1));
+    expect(pages(store)[0]).toMatchObject({ url: "/npcs/npc-1", title: "Charlie", moduleType: "npcs" });
+
+    // The title observer reads the browser's own address, prefix included.
+    document.title = "[NPC] Charlotte | App";
+    await waitFor(() => expect(pages(store)[0]?.title).toBe("Charlotte"));
+    expect(pages(store)).toHaveLength(1);
   });
 
   it("never stamps an entity with the previous page's name, then upgrades when the title lands", async () => {

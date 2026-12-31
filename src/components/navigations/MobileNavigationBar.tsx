@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { usePathname } from "next/navigation";
 import { useMobileNavigationItems, type MobileNavigationItem } from "../../contexts/MobileNavigationContext";
+import { useI18nPathname } from "../../i18n";
 import { Link } from "../../shadcnui";
 import { cn } from "../../utils/cn";
 import { useIsMobile } from "../../utils/use-mobile";
@@ -54,7 +54,7 @@ export function MobileNavigationBar({ className }: { className?: string } = {}) 
   const t = useTranslations();
   const items = useMobileNavigationItems();
   const isMobile = useIsMobile();
-  const pathname = usePathname();
+  const pathname = useI18nPathname();
 
   if (!isMobile || items.length === 0) return null;
 

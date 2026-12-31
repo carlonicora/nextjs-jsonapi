@@ -1,10 +1,10 @@
 "use client";
 
 import { useAtom } from "jotai";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { RecentPage, recentPagesAtom } from "../atoms";
 import { getTrackablePages } from "../client/config";
+import { useI18nPathname } from "../i18n";
 
 // Routes to exclude from tracking
 const EXCLUDED_ROUTES = ["/", "/login", "/register", "/forgot-password", "/reset-password", "/activate"];
@@ -35,7 +35,7 @@ function readEntityTitle(): string | null {
 }
 
 export function usePageTracker() {
-  const pathname = usePathname();
+  const pathname = useI18nPathname();
   const [_recentPages, setRecentPages] = useAtom(recentPagesAtom);
   const previousPathname = useRef<string | null>(null);
   const previousTitle = useRef<string | null>(null);
@@ -51,7 +51,7 @@ export function usePageTracker() {
       return;
     }
 
-    // Extract page information from pathname (already locale-free from next-intl)
+    // Extract page information from pathname (already without the language prefix)
     const pathParts = pathname.split("/").filter(Boolean);
 
     if (pathParts.length === 0) return;

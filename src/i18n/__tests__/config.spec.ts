@@ -4,6 +4,7 @@ import {
   getI18nDefaultLocale,
   getI18nServerLocale,
   getI18nSupportedLocales,
+  useI18nPathname,
   type I18nConfig,
 } from "../config";
 
@@ -29,6 +30,21 @@ describe("getI18nServerLocale", () => {
 
   it("throws when i18n is not configured", async () => {
     await expect(getI18nServerLocale()).rejects.toThrow(/configureI18n/);
+  });
+});
+
+describe("useI18nPathname", () => {
+  afterEach(() => {
+    configureI18n(null as unknown as I18nConfig);
+  });
+
+  it("returns the pathname from the configured usePathname", () => {
+    configureI18n({ ...config(async () => "en"), usePathname: () => "/accounts/a1" });
+    expect(useI18nPathname()).toBe("/accounts/a1");
+  });
+
+  it("throws when i18n is not configured", () => {
+    expect(() => useI18nPathname()).toThrow(/configureI18n/);
   });
 });
 

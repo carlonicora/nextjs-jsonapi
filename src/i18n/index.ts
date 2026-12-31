@@ -1,6 +1,7 @@
 export {
   configureI18n,
   useI18nRouter,
+  useI18nPathname,
   useI18nTranslations,
   useI18nLocale,
   useI18nDateFnsLocale,

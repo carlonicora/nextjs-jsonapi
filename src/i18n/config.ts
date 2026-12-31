@@ -56,6 +56,14 @@ export function useI18nRouter(): I18nRouter {
   return _config.useRouter();
 }
 
+/** The current pathname without the language prefix, unlike `usePathname` from `next/navigation`. */
+export function useI18nPathname(): string {
+  if (!_config?.usePathname) {
+    throw new Error("i18n not configured. Call configureI18n() at app startup.");
+  }
+  return _config.usePathname();
+}
+
 export function useI18nTranslations(namespace?: string): (key: string, values?: Record<string, any>) => string {
   if (!_config?.useTranslations) {
     // Fallback: return key as-is (safe for server/client)

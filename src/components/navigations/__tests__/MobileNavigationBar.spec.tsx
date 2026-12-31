@@ -40,7 +40,9 @@ beforeAll(() => {
       prefetch: vi.fn(),
     }),
     useTranslations: () => (key: string) => key,
-    usePathname: () => pathnameRef.current,
+    // As in the apps: next/navigation's pathname keeps the language prefix, the
+    // configured one does not.
+    usePathname: () => pathnameRef.current.replace(/^\/en(?=\/|$)/, "") || "/",
     Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode; [key: string]: any }) => (
       <a href={href} {...rest}>
         {children}
@@ -138,6 +140,21 @@ describe("MobileNavigationBar", () => {
     pathnameRef.current = "/conversations/abc-123";
     renderBar([{ key: "ai", label: "Chiedi all'AI", icon: SearchIcon, href: "/conversations" }]);
     expect(screen.getByRole("link", { name: "Chiedi all'AI" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("marks the current page active on an address with a language prefix", () => {
+    const settingsItem = { key: "settings", label: "Settings", icon: SearchIcon, href: "/settings" };
+
+    pathnameRef.current = "/en/settings";
+    const { unmount } = renderBar([homeItem, settingsItem]);
+    expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
+    unmount();
+
+    pathnameRef.current = "/en";
+    renderBar([homeItem, settingsItem]);
+    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Settings" })).not.toHaveAttribute("aria-current");
   });
 
   it("never marks an action slot active", () => {

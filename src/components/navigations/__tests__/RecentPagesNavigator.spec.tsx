@@ -45,7 +45,9 @@ beforeAll(() => {
       prefetch: vi.fn(),
     }),
     useTranslations: () => (key: string) => key,
-    usePathname: () => "/",
+    // As in the apps: next/navigation's pathname keeps the language prefix, the
+    // configured one does not. Null stands for a pathname that is unavailable.
+    usePathname: () => (pathnameRef.current?.replace(/^\/en(?=\/|$)/, "") ?? null) as string,
     Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode; [key: string]: any }) => (
       <a href={href} {...rest}>
         {children}
@@ -170,6 +172,14 @@ describe("RecentPagesNavigator", () => {
     renderNavigator({
       pages: [{ url: "/npcs/npc-1", title: "Charlie", moduleType: "npcs", timestamp: 1 }],
       pathname: "/npcs/npc-1",
+    });
+    expect(screen.queryByTestId("sidebar-recent-pages")).toBeNull();
+  });
+
+  it("hides the page being viewed when its address has a language prefix", () => {
+    renderNavigator({
+      pages: [{ url: "/npcs/npc-1", title: "Charlie", moduleType: "npcs", timestamp: 1 }],
+      pathname: "/en/npcs/npc-1",
     });
     expect(screen.queryByTestId("sidebar-recent-pages")).toBeNull();
   });

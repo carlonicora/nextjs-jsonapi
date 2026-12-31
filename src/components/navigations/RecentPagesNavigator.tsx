@@ -3,9 +3,9 @@
 import { useAtomValue } from "jotai";
 import { HistoryIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { recentPagesAtom } from "../../atoms";
+import { useI18nPathname } from "../../i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,7 +36,7 @@ export function RecentPagesNavigator() {
   const recentPages = useAtomValue(recentPagesAtom);
   const t = useTranslations();
   const { isMobile } = useSidebar();
-  const pathname = usePathname();
+  const pathname = useI18nPathname();
   const [mounted, setMounted] = useState(false);
 
   // The list lives in localStorage, which the server cannot read, so the server
@@ -53,7 +53,7 @@ export function RecentPagesNavigator() {
   // moment they leave. A sub-path counts as being on the entity: the
   // /campaigns/:id entry is hidden while the user is at /campaigns/:id/canvas.
   //
-  // usePathname is typed non-nullable but is not trusted to be — usePageTracker
+  // useI18nPathname is typed non-nullable but is not trusted to be — usePageTracker
   // guards it the same way. With no path known, hide nothing rather than
   // throwing inside a component that renders on every page.
   const isCurrentPage = (url: string) => !!pathname && (pathname === url || pathname.startsWith(`${url}/`));
