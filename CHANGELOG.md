@@ -1,3 +1,9 @@
+## [6.75.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.74.1...v6.75.0) (2026-12-31)
+
+### 🚀 Features
+
+* ContentListGrid takes an emptyState, shown instead of "No results" when the list is empty, as ContentListTable does ([a4650e9](https://github.com/carlonicora/nextjs-jsonapi/commit/a4650e91539acdbe743181b77388d092ab97e5aa))
+
 ## [6.74.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.74.0...v6.74.1) (2026-12-31)
 
 ### 🐛 Bug Fixes
