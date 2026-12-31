@@ -1,3 +1,9 @@
+## [6.73.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.73.0...v6.73.1) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* the web module generator adds a module to Bootstrapper.ts when the allModules object holds nested objects, strings or comments, and says so when it cannot find that object ([ce44018](https://github.com/carlonicora/nextjs-jsonapi/commit/ce440182e05d31c6e940165facbf4fc8111be0e2))
+
 ## [6.73.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.72.0...v6.73.0) (2026-12-31)
 
 ### 🚀 Features
