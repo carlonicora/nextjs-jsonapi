@@ -1,3 +1,9 @@
+## [6.74.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.74.0...v6.74.1) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* pages opened at an address with a language prefix, such as /en, are added to the recent pages, stored without the prefix, and the menu leaves out the page the user is on; the mobile navigation bar highlights the current page there too; useI18nPathname returns the pathname without the language prefix ([08fcd6c](https://github.com/carlonicora/nextjs-jsonapi/commit/08fcd6c124cbd00666de1c299f81e6e1584bfbb0))
+
 ## [6.74.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.73.1...v6.74.0) (2026-12-31)
 
 ### 🚀 Features
