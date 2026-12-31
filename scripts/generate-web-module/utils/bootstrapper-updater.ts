@@ -28,6 +28,76 @@ export interface BootstrapperUpdateResult {
   alreadyRegistered?: boolean;
 }
 
+const ALL_MODULES_OPENING = "const allModules = {";
+
+/**
+ * Insert a module entry as the last one of the `allModules` object.
+ *
+ * Braces are matched outside strings and comments, so entries may hold nested objects.
+ *
+ * @param content - Bootstrapper.ts source
+ * @param entry - Entry to insert, with its indentation and trailing comma
+ * @returns The updated source
+ * @throws When the object, or its closing brace, is not found
+ */
+export function insertModuleEntry(content: string, entry: string): string {
+  const openingIndex = content.indexOf(ALL_MODULES_OPENING);
+  if (openingIndex === -1) throw new Error("allModules object not found");
+
+  const openingBrace = openingIndex + ALL_MODULES_OPENING.length - 1;
+  // Open "{" and "`" still to be closed: a template literal can hold code, which can hold another one.
+  const open: string[] = [];
+  // Last character that is neither whitespace nor comment: where a missing comma goes.
+  let lastCode = openingBrace;
+  let closingBrace = -1;
+
+  for (let i = openingBrace; i < content.length; i++) {
+    const char = content[i];
+
+    if (open[open.length - 1] === "`") {
+      if (char === "\\") i++;
+      else if (char === "`") open.pop();
+      else if (char === "$" && content[i + 1] === "{") {
+        open.push("{");
+        i++;
+      }
+      lastCode = i;
+      continue;
+    }
+
+    if (content.startsWith("//", i) || content.startsWith("/*", i)) {
+      const terminator = content[i + 1] === "/" ? "\n" : "*/";
+      const end = content.indexOf(terminator, i + 2);
+      if (end === -1) break;
+      i = end + terminator.length - 1;
+      continue;
+    }
+
+    if (/\s/.test(char)) continue;
+
+    if (char === '"' || char === "'") {
+      i++;
+      while (i < content.length && content[i] !== char) i += content[i] === "\\" ? 2 : 1;
+    } else if (char === "{" || char === "`") {
+      open.push(char);
+    } else if (char === "}") {
+      open.pop();
+      if (open.length === 0) {
+        closingBrace = i;
+        break;
+      }
+    }
+    lastCode = i;
+  }
+
+  if (closingBrace === -1) throw new Error("allModules object not found");
+
+  const needsComma = lastCode !== openingBrace && content[lastCode] !== ",";
+  const body = content.slice(0, lastCode + 1) + (needsComma ? "," : "") + content.slice(lastCode + 1, closingBrace);
+
+  return `${body.trimEnd()}\n${entry}\n${content.slice(closingBrace)}`;
+}
+
 /**
  * Update Bootstrapper.ts to add a new module
  *
@@ -97,34 +167,13 @@ export function updateBootstrapper(
   }
 
   // Add module to allModules object
-  const allModulesPattern = /const allModules = \{[^}]+\}/s;
-  const allModulesMatch = content.match(allModulesPattern);
-
-  if (allModulesMatch) {
-    const allModulesBlock = allModulesMatch[0];
-    // Find the last line before closing brace
-    const lines = allModulesBlock.split("\n");
-    const lastEntryIndex = lines.length - 1;
-
-    // Add new module entry before the closing brace
-    const newEntry = `  ${names.pascalCase}: ${names.pascalCase}Module(moduleFactory),`;
-
-    // Find if there's a trailing comma on the last entry
-    for (let i = lastEntryIndex - 1; i >= 0; i--) {
-      const line = lines[i].trim();
-      if (line && !line.startsWith("//")) {
-        // Add comma if needed
-        if (!line.endsWith(",")) {
-          lines[i] = lines[i].replace(/(\s*)$/, ",$1");
-        }
-        break;
-      }
-    }
-
-    // Insert new entry
-    lines.splice(lastEntryIndex, 0, newEntry);
-    const updatedBlock = lines.join("\n");
-    content = content.replace(allModulesBlock, updatedBlock);
+  try {
+    content = insertModuleEntry(content, generateModuleEntry(data));
+  } catch (error) {
+    return {
+      success: false,
+      message: `Bootstrapper.ts not updated: ${error instanceof Error ? error.message : String(error)}`,
+    };
   }
 
   if (dryRun) {
