@@ -1,3 +1,9 @@
+## [6.74.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.73.1...v6.74.0) (2026-12-31)
+
+### 🚀 Features
+
+* the buttons of a page are in the row below the title (title.actionBar) on every page of the library, on desktop and phone, and each shows its text there; an icon button outside the row has a name for screen readers; the row is hidden while no button is drawn in it; the details of a user, a company and a how-to no longer repeat the buttons; a module made by the generator puts its buttons in the row too ([2f1708a](https://github.com/carlonicora/nextjs-jsonapi/commit/2f1708a22c29446b3fd7e024115dfbd2e7681f45))
+
 ## [6.73.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.73.0...v6.73.1) (2026-12-31)
 
 ### 🐛 Bug Fixes
