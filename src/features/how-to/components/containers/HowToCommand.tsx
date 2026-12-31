@@ -44,12 +44,38 @@ type HowToCommandProps = {
   extraGroups?: ReactNode;
   /** Called when user starts a chat from the viewer */
   onStartChat?: () => void;
+  /** Key that toggles the menu together with ⌘ or Ctrl. Default `"k"` */
+  shortcutKey?: string;
+  /** Controls the menu from outside, with `onOpenChange`. Omitted, it manages itself */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
-export default function HowToCommand({ pathname, contextKeys, extraGroups, onStartChat }: HowToCommandProps) {
+export default function HowToCommand({
+  pathname,
+  contextKeys,
+  extraGroups,
+  onStartChat,
+  shortcutKey = "k",
+  open,
+  onOpenChange,
+}: HowToCommandProps) {
   const t = useTranslations();
 
   const [dialogOpen, setDialogOpen] = useState<boolean>(false);
+  const isControlled = open !== undefined;
+  const isOpen = open ?? dialogOpen;
+
+  const changeOpen = (next: boolean) => {
+    if (!isControlled) setDialogOpen(next);
+    onOpenChange?.(next);
+  };
+
+  // The key listener reads the latest values from here, so it is not attached
+  // again at each render.
+  const latestRef = useRef({ isOpen, isControlled, changeOpen });
+  latestRef.current = { isOpen, isControlled, changeOpen };
+
   const [selectedHowTo, setSelectedHowTo] = useState<HowToInterface | null>(null);
 
   const searchTermRef = useRef<string>("");
@@ -104,27 +130,33 @@ export default function HowToCommand({ pathname, contextKeys, extraGroups, onSta
 
   // Reset search when dialog closes
   useEffect(() => {
-    if (!dialogOpen) {
+    if (!isOpen) {
       setSearchTerm("");
       searchTermRef.current = "";
     }
-  }, [dialogOpen]);
+  }, [isOpen]);
 
-  // Keyboard shortcut: Cmd+K or Ctrl+K to toggle dialog
+  // Keyboard shortcut: Cmd or Ctrl with `shortcutKey` to toggle dialog
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+      const latest = latestRef.current;
+      // With caps lock on the key arrives in capitals. A menu that opens by itself keeps the exact match.
+      const isShortcut =
+        e.key === shortcutKey || (latest.isControlled && !e.shiftKey && e.key.toLowerCase() === shortcutKey);
+      if (isShortcut && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        setDialogOpen((open) => !open);
+        // A key held down counts once.
+        if (latest.isControlled && e.repeat) return;
+        latest.changeOpen(!latest.isOpen);
       }
     };
 
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
-  }, []);
+  }, [shortcutKey]);
 
   const handleStartChat = () => {
-    setDialogOpen(false);
+    changeOpen(false);
     setSelectedHowTo(null);
     if (onStartChat) onStartChat();
   };
@@ -133,7 +165,7 @@ export default function HowToCommand({ pathname, contextKeys, extraGroups, onSta
     <>
       <SidebarMenuButton
         tooltip={t(`howto.command.trigger`)}
-        onClick={() => setDialogOpen(true)}
+        onClick={() => changeOpen(true)}
         className="text-muted-foreground"
       >
         <LifeBuoyIcon />
@@ -142,10 +174,10 @@ export default function HowToCommand({ pathname, contextKeys, extraGroups, onSta
 
       {/* Search HowTos Dialog */}
       <Dialog
-        open={dialogOpen}
-        onOpenChange={(open) => {
-          setDialogOpen(open);
-          if (!open) setSelectedHowTo(null);
+        open={isOpen}
+        onOpenChange={(next) => {
+          changeOpen(next);
+          if (!next) setSelectedHowTo(null);
         }}
         modal={true}
       >

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act, render } from "@testing-library/react";
 import { Activity, StrictMode, createElement, useState } from "react";
-import { useEditorDialog } from "../useEditorDialog";
+import { closeAllEditors, hasSavingEditors, hasUnsavedEditors, useEditorDialog } from "../useEditorDialog";
 
 type ActivityMode = "visible" | "hidden";
 type HookApi = ReturnType<typeof useEditorDialog>;
@@ -520,6 +520,117 @@ describe("useEditorDialog", () => {
       act(() => result.current.handleOpenChange(false));
 
       expect(result.current.open).toBe(false);
+    });
+  });
+
+  describe("the list of open forms", () => {
+    function renderForm(initial: { dirty?: boolean; isSubmitting?: boolean } = {}) {
+      const onDialogOpenChange = vi.fn();
+      const form = renderHook(
+        ({ dirty, isSubmitting }: { dirty?: boolean; isSubmitting?: boolean }) =>
+          useEditorDialog(() => dirty ?? false, { isSubmitting, onDialogOpenChange }),
+        { initialProps: initial },
+      );
+      act(() => form.result.current.setOpen(true));
+      onDialogOpenChange.mockClear();
+      return { ...form, onDialogOpenChange };
+    }
+
+    it("reports nothing and closes nothing with no form open", () => {
+      const onDialogOpenChange = vi.fn();
+      const { result } = renderHook(() => useEditorDialog(() => true, { isSubmitting: true, onDialogOpenChange }));
+      onDialogOpenChange.mockClear();
+
+      expect(hasUnsavedEditors()).toBe(false);
+      expect(hasSavingEditors()).toBe(false);
+      act(() => closeAllEditors());
+
+      expect(result.current.open).toBe(false);
+      expect(onDialogOpenChange).not.toHaveBeenCalled();
+    });
+
+    it("a clean form is neither unsaved nor saving", () => {
+      renderForm();
+      expect(hasUnsavedEditors()).toBe(false);
+      expect(hasSavingEditors()).toBe(false);
+    });
+
+    it("a form that turns dirty after opening is unsaved", () => {
+      const { rerender } = renderForm({ dirty: false });
+      rerender({ dirty: true });
+      expect(hasUnsavedEditors()).toBe(true);
+    });
+
+    it("a form that starts submitting after opening is saving, until it ends", () => {
+      const { rerender } = renderForm({ isSubmitting: false });
+      rerender({ isSubmitting: true });
+      expect(hasSavingEditors()).toBe(true);
+      rerender({ isSubmitting: false });
+      expect(hasSavingEditors()).toBe(false);
+    });
+
+    it("finds unsaved changes in the lower of two forms", () => {
+      renderForm({ dirty: true });
+      renderForm({ dirty: false });
+      expect(hasUnsavedEditors()).toBe(true);
+    });
+
+    it("closeAllEditors closes every form without the warning and tells each parent once", () => {
+      const lower = renderForm({ dirty: true });
+      const upper = renderForm({ dirty: true });
+
+      act(() => closeAllEditors());
+
+      for (const form of [lower, upper]) {
+        expect(form.result.current.open).toBe(false);
+        expect(form.result.current.discardDialogProps.open).toBe(false);
+        expect(form.onDialogOpenChange.mock.calls).toEqual([[false]]);
+      }
+      expect(hasUnsavedEditors()).toBe(false);
+    });
+
+    it("closeAllEditors tells a parent that holds `dialogOpen` once", () => {
+      const t = renderInActivity({ controlled: true, isFormDirty: () => true });
+      t.openFromParent();
+      t.parentSpy.mockClear();
+
+      act(() => closeAllEditors());
+
+      expect(t.api.open).toBe(false);
+      expect(t.parentOpen).toBe(false);
+      expect(t.parentSpy.mock.calls).toEqual([[false]]);
+    });
+
+    it("closeAllEditors hides a warning already shown", () => {
+      const { result } = renderForm({ dirty: true });
+      act(() => result.current.handleOpenChange(false));
+      expect(result.current.discardDialogProps.open).toBe(true);
+
+      act(() => closeAllEditors());
+
+      expect(result.current.discardDialogProps.open).toBe(false);
+      expect(result.current.open).toBe(false);
+    });
+
+    it("a closed form no longer counts", () => {
+      const { result } = renderForm({ dirty: true, isSubmitting: true });
+      expect(hasUnsavedEditors()).toBe(true);
+      expect(hasSavingEditors()).toBe(true);
+
+      act(() => result.current.setOpen(false));
+
+      expect(hasUnsavedEditors()).toBe(false);
+      expect(hasSavingEditors()).toBe(false);
+    });
+
+    it("a form unmounted while open no longer counts", () => {
+      const { unmount } = renderForm({ dirty: true, isSubmitting: true });
+      expect(hasUnsavedEditors()).toBe(true);
+
+      unmount();
+
+      expect(hasUnsavedEditors()).toBe(false);
+      expect(hasSavingEditors()).toBe(false);
     });
   });
 });

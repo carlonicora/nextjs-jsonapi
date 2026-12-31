@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+type EditorEntry = {
+  isDirty: () => boolean;
+  isSubmitting: () => boolean;
+  /** Closes without the discard confirmation, hiding it if it is shown. */
+  close: () => void;
+};
+
 // Every OPEN editor dialog, in the order it opened — the last entry is the
 // topmost. Escape has to consult this because each open dialog attaches its own
 // `keydown` listener to `document`: listeners on the SAME node all run
@@ -9,7 +16,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // them, and that would close the wrong one — the parent registers first). So
 // without this stack a single Escape closes a nested create dialog AND the
 // editor that opened it.
-const openEditorStack: object[] = [];
+const openEditorStack: EditorEntry[] = [];
+
+/** True while any open editor dialog has unsaved changes. */
+export function hasUnsavedEditors(): boolean {
+  return openEditorStack.some((editor) => editor.isDirty());
+}
+
+/** True while any open editor dialog is submitting. */
+export function hasSavingEditors(): boolean {
+  return openEditorStack.some((editor) => editor.isSubmitting());
+}
+
+/** Closes every open editor dialog, topmost first, without asking to discard.
+ *  Nothing is checked here: the caller asks `hasSavingEditors` and
+ *  `hasUnsavedEditors` first. */
+export function closeAllEditors(): void {
+  [...openEditorStack].reverse().forEach((editor) => editor.close());
+}
 
 // Layers that open ABOVE an editor sheet and close on their own Escape: pickers
 // (popovers), selects, menus, nested dialogs, the discard confirmation, and the
@@ -76,6 +100,8 @@ export function useEditorDialog(isFormDirty: () => boolean, options?: UseEditorD
   showDiscardRef.current = showDiscardConfirm;
   const isSubmittingRef = useRef(options?.isSubmitting ?? false);
   isSubmittingRef.current = options?.isSubmitting ?? false;
+  const isFormDirtyRef = useRef(isFormDirty);
+  isFormDirtyRef.current = isFormDirty;
 
   // Set by the reset cleanup when the route was hidden with the sheet (or its
   // discard confirmation) open; consumed by the reset effect on reveal.
@@ -192,17 +218,25 @@ export function useEditorDialog(isFormDirty: () => boolean, options?: UseEditorD
     [isFormDirty],
   );
 
-  // Identity of this dialog within `openEditorStack`.
-  const dialogId = useRef<object>({});
+  // This dialog's entry in `openEditorStack`, and its identity there. One object
+  // for the hook's whole life, so it reads the latest values through refs.
+  const editorEntry = useRef<EditorEntry>({
+    isDirty: () => isFormDirtyRef.current(),
+    isSubmitting: () => isSubmittingRef.current,
+    close: () => {
+      setShowDiscardConfirm(false);
+      setOpen(false);
+    },
+  });
 
   // Join the stack while open. The cleanup also covers unmount-while-open, so a
   // dialog whose parent stops rendering it cannot strand Escape at the top.
   useEffect(() => {
     if (!open) return;
-    const id = dialogId.current;
-    openEditorStack.push(id);
+    const entry = editorEntry.current;
+    openEditorStack.push(entry);
     return () => {
-      const index = openEditorStack.lastIndexOf(id);
+      const index = openEditorStack.lastIndexOf(entry);
       if (index !== -1) openEditorStack.splice(index, 1);
     };
   }, [open]);
@@ -211,7 +245,7 @@ export function useEditorDialog(isFormDirty: () => boolean, options?: UseEditorD
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && open) {
-        if (openEditorStack[openEditorStack.length - 1] !== dialogId.current) return;
+        if (openEditorStack[openEditorStack.length - 1] !== editorEntry.current) return;
         if (hasOpenInnerLayer()) return;
         event.preventDefault();
         event.stopPropagation();

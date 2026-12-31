@@ -23,7 +23,7 @@ export function CommonEditorDiscardDialog({ open, onOpenChange, onDiscard }: Com
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent dimParentDialog>
         <AlertDialogHeader>
           <AlertDialogTitle>{t(`ui.dialogs.unsaved_changes_title`)}</AlertDialogTitle>
           <AlertDialogDescription>{t(`ui.dialogs.unsaved_changes_description`)}</AlertDialogDescription>

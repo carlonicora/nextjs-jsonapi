@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { Dialog, DialogContent, DialogTitle } from "../../../shadcnui";
 import { CommonEditorDiscardDialog } from "../CommonEditorDiscardDialog";
 
 // Mock next-intl
@@ -39,5 +40,22 @@ describe("CommonEditorDiscardDialog", () => {
   it("should not render when closed", () => {
     render(<CommonEditorDiscardDialog {...defaultProps} open={false} />);
     expect(screen.queryByText("ui.dialogs.unsaved_changes_title")).not.toBeInTheDocument();
+  });
+
+  it("dims the page once, also when it opens over another dialog", () => {
+    const overlays = () => document.querySelectorAll("[data-slot='alert-dialog-overlay']");
+    const { unmount } = render(<CommonEditorDiscardDialog {...defaultProps} />);
+    expect(overlays()).toHaveLength(1);
+    unmount();
+
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogTitle>Search</DialogTitle>
+          <CommonEditorDiscardDialog {...defaultProps} />
+        </DialogContent>
+      </Dialog>,
+    );
+    expect(overlays()).toHaveLength(1);
   });
 });
