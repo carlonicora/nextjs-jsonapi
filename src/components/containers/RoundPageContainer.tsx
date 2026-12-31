@@ -28,6 +28,7 @@ import {
   useCurrentUserContextOptional,
   useMobileNavigationItems,
 } from "@/contexts";
+import { useTabsDesign } from "@/contexts/TabsDesignContext";
 import { useUrlRewriter } from "@/hooks";
 import { cn, useIsMobile } from "@/index";
 import { useOptionalSidebar } from "@/shadcnui";
@@ -141,6 +142,8 @@ type RoundPageContainerProps = {
   scroll?: "document" | "fixed";
 };
 
+// The look without a design. With one, `TabsTrigger` uses the design's `railTrigger`.
+//
 // Rail trigger class: the rail is a LIST, not a column of buttons — the same
 // treatment as the handbook reader's section rail (HandbookPageNavigator /
 // HandbookPageToc): entries at `text-xs` on a `border-s-2` rule, and
@@ -321,6 +324,7 @@ export function RoundPageContainer({
 
   const rewriteUrl = useUrlRewriter();
   const userContext = useCurrentUserContextOptional();
+  const tabsDesign = useTabsDesign();
   // A tab with modules (or a key naming a module) is shown only when the user holds its action (Read by
   // default). Without a current-user provider nothing is dropped.
   const shownTabs = useMemo(() => {
@@ -504,8 +508,16 @@ export function RoundPageContainer({
             it then appears only after scrolling to the very end of the page. */}
         <div ref={cardRef} className="bg-background flex min-h-0 w-full flex-1 rounded-lg border p-0">
           {/* pb-16 under mobileFlow: room for the floating Help button, which
-              otherwise sits over the last lines of the page. */}
-          <div className={cn("flex w-full flex-col", mobileFlow && "min-h-0 overflow-y-auto pb-16")}>
+              otherwise sits over the last lines of the page.
+              min-w-0 with a tabs design: a wide row of tabs scrolls in its own box
+              instead of pushing the details panel off the page. */}
+          <div
+            className={cn(
+              "flex w-full flex-col",
+              mobileFlow && "min-h-0 overflow-y-auto pb-16",
+              tabsDesign && "min-w-0",
+            )}
+          >
             {(!fullWidth || forceHeader) && (
               <RoundPageContainerTitle
                 module={module}
@@ -563,9 +575,13 @@ export function RoundPageContainer({
                         actually have contrast. Apps with long section labels
                         happen to look correct under `w-fit` purely by accident
                         of label length. */}
-                    <TabsList className="flex h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0">
+                    <TabsList rail className="flex h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0">
                       {ungrouped.map((tab) => (
-                        <TabsTrigger key={tabValue(tab)} value={tabValue(tab)} className={railTriggerClass}>
+                        <TabsTrigger
+                          key={tabValue(tab)}
+                          value={tabValue(tab)}
+                          className={tabsDesign ? undefined : railTriggerClass}
+                        >
                           {tab.contentLabel ?? tab.label}
                         </TabsTrigger>
                       ))}
@@ -575,7 +591,11 @@ export function RoundPageContainer({
                             {group.label}
                           </MicroLabel>
                           {group.items.map((tab) => (
-                            <TabsTrigger key={tabValue(tab)} value={tabValue(tab)} className={railTriggerClass}>
+                            <TabsTrigger
+                              key={tabValue(tab)}
+                              value={tabValue(tab)}
+                              className={tabsDesign ? undefined : railTriggerClass}
+                            >
                               {tab.contentLabel ?? tab.label}
                             </TabsTrigger>
                           ))}
@@ -661,6 +681,8 @@ export function RoundPageContainer({
                   className={cn(
                     // min-w-0 on phones: a wide table scrolls in its own box instead of stretching the page.
                     `grow max-md:min-w-0`,
+                    // With a tabs design a wide row of tabs does the same, at every width.
+                    tabsDesign && `min-w-0`,
                     isMobile ? `p-2` : `p-4`,
                     activeFillHeight ? cn(`flex flex-col`, innerClip) : innerScrollY,
                     fullWidth && `p-0`,

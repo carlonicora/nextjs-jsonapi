@@ -41,7 +41,7 @@ export function InvoicesContainer() {
     <div className="space-y-4">
       {/* Status Filter Tabs */}
       <Tabs value={statusFilter} onValueChange={handleFilterChange}>
-        <TabsList>
+        <TabsList variant="segmented">
           <TabsTrigger value="all">{t("billing.ui.invoices.filter_all")}</TabsTrigger>
           <TabsTrigger value={InvoiceStatus.PAID}>{t("billing.ui.invoice_status.paid")}</TabsTrigger>
           <TabsTrigger value={InvoiceStatus.OPEN}>{t("billing.ui.invoice_status.open")}</TabsTrigger>

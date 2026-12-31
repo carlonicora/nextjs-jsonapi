@@ -1,6 +1,7 @@
 "use client";
 
 import { useCurrentUserContext } from "../../contexts";
+import { useTabsDesign } from "../../contexts/TabsDesignContext";
 import { UserInterface } from "../../features/user/data";
 import { Action, ModuleWithPermissions } from "../../permissions";
 import { ScrollArea, Tabs, TabsContent, TabsList, TabsTrigger } from "../../shadcnui";
@@ -69,6 +70,8 @@ export function TabsContainer({
   additionalComponent,
 }: TabsContainerProps) {
   const { hasPermissionToModules } = useCurrentUserContext<UserInterface>();
+  const tabsDesign = useTabsDesign();
+  const navigation = style === "navigation" && !tabsDesign;
 
   const validTabs = tabs.filter((tab) =>
     tab.modules && tab.action ? hasPermissionToModules({ modules: tab.modules, action: tab.action }) : true,
@@ -88,7 +91,7 @@ export function TabsContainer({
         <TabsList
           data-help="page.tabs"
           className={cn(
-            `${style ? `my-4 flex w-full justify-start rounded-none border-b bg-transparent pb-0` : ``}`,
+            `${navigation ? `my-4 flex w-full justify-start rounded-none border-b bg-transparent pb-0` : ``}`,
             tabsListClassName,
           )}
         >
@@ -97,7 +100,7 @@ export function TabsContainer({
               key={tab.label}
               value={tab.label}
               className={cn(
-                `${style ? `text-muted-foreground border-accent data-[state=active]:text-foreground hover:text-foreground cursor-pointer rounded-none bg-transparent pb-2 text-sm font-light hover:border-0 data-[state=active]:border-b data-[state=active]:font-medium data-[state=active]:shadow-none` : `text-primary text-xs`}`,
+                `${navigation ? `text-muted-foreground border-accent data-[state=active]:text-foreground hover:text-foreground cursor-pointer rounded-none bg-transparent pb-2 text-sm font-light hover:border-0 data-[state=active]:border-b data-[state=active]:font-medium data-[state=active]:shadow-none` : `text-primary text-xs`}`,
                 tabsTriggerClassName,
               )}
             >

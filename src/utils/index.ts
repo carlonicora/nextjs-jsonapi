@@ -17,6 +17,7 @@ export {
 } from "./date-formatter";
 export { exists } from "./exists";
 export { getTableComponents, getTableOptions, TableOptions } from "./table-options";
+export { lineTabsDesign, type TabsDesign } from "./tabs-design";
 
 // Schemas
 export { entityObjectSchema, userObjectSchema, type EntityObject, type UserObject } from "./schemas";

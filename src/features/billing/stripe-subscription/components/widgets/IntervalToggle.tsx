@@ -21,7 +21,7 @@ export function IntervalToggle({ value, onChange, hasMonthly, hasYearly }: Inter
 
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as BillingInterval)}>
-      <TabsList>
+      <TabsList variant="segmented">
         <TabsTrigger value="month">{t("billing.admin.prices.interval.month")}</TabsTrigger>
         <TabsTrigger value="year">{t("billing.admin.prices.interval.year")}</TabsTrigger>
       </TabsList>

@@ -127,7 +127,7 @@ export function TwoFactorChallenge() {
       </CardHeader>
       <CardContent>
         <Tabs defaultValue={hasTotp ? "totp" : hasPasskey ? "passkey" : "backup"}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList variant="segmented" className="grid w-full grid-cols-3">
             {hasTotp && (
               <TabsTrigger value="totp" data-testid="tab-totp">
                 {t("auth.two_factor.authenticator")}

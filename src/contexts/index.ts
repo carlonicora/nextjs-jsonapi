@@ -19,6 +19,7 @@ export * from "./MobileNavigationContext";
 export * from "./SessionContext";
 export * from "./SharedContext";
 export * from "./SocketContext";
+export * from "./TabsDesignContext";
 export * from "./ViewportContext";
 
 // Jotai atoms (merged from /atoms entry point)

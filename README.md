@@ -866,6 +866,33 @@ The package includes 44 pre-built shadcn/ui components:
 | `Link`        | next-intl compatible link wrapper    |
 | `MultiSelect` | Multi-select dropdown with badges    |
 
+### Tabs Design
+
+An app can pass its own tab design once, for every page. Without it, tabs keep the grey box.
+
+```tsx
+// app/[locale]/layout.tsx
+import { TabsDesignProvider } from "@carlonicora/nextjs-jsonapi/contexts";
+import { lineTabsDesign } from "@carlonicora/nextjs-jsonapi/core";
+
+export default function LocaleLayout({ children }) {
+  return <TabsDesignProvider design={lineTabsDesign}>{children}</TabsDesignProvider>;
+}
+```
+
+`lineTabsDesign` is the design the library ships: labels on a line. An app can also pass its own `TabsDesign`. All three fields are required, and each holds Tailwind classes:
+
+| Field         | What it styles                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `list`        | A horizontal row of tabs                                                                                                |
+| `trigger`     | Each horizontal tab, with its hover, active and keyboard focus states                                                   |
+| `railTrigger` | Each entry of the vertical section menu (`layout="rail"`), with its hover and active states. Its focus ring is built in |
+
+- A `TabsList` that chooses a value, a filter or a mode, instead of moving between contents, needs `variant="segmented"`. It stays a grey box with any design.
+- `trigger` must include a keyboard focus mark. If the row scrolls, draw it inside the tab, or the row cuts it off.
+- A list in `<Tabs orientation="vertical">` ignores the design.
+- The design wins over a caller's classes, prefix by prefix: only a `max-md:` class in the design replaces a caller's `max-md:` class.
+
 ### Usage Example
 
 ```typescript
