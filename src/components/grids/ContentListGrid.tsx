@@ -27,6 +27,8 @@ export type ContentListGridProps<T> = {
   fullWidth?: boolean;
   /** Replaces the default responsive grid classes entirely when set. */
   gridClassName?: string;
+  /** Shown instead of "No results" when the list is empty, as on ContentListTable. */
+  emptyState?: ReactNode;
 };
 
 export function ContentListGrid<T>(props: ContentListGridProps<T>) {
@@ -91,7 +93,8 @@ export function ContentListGrid<T>(props: ContentListGridProps<T>) {
           </div>
         ) : (
           <div className="text-muted-foreground p-8 text-center text-sm">
-            {t.has("ui.empty_states.no_results") ? t("ui.empty_states.no_results") : "No results."}
+            {props.emptyState ??
+              (t.has("ui.empty_states.no_results") ? t("ui.empty_states.no_results") : "No results.")}
           </div>
         )}
         {data.next && <div ref={sentinelRef} style={{ height: 1 }} />}

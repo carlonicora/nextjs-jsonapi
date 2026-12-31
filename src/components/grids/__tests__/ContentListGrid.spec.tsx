@@ -84,6 +84,20 @@ describe("ContentListGrid", () => {
     expect(screen.getByTestId("item-b")).toHaveTextContent("Second");
   });
 
+  it("renders the caller's empty state instead of the default copy", () => {
+    render(
+      <ContentListGrid<Item>
+        data={createMockDataRetriever({ data: [] })}
+        tableGeneratorType={mockModule}
+        ItemComponent={ItemComponent}
+        emptyState={<span data-testid="own-empty">Nothing saved yet</span>}
+      />,
+    );
+
+    expect(screen.getByTestId("own-empty")).toBeInTheDocument();
+    expect(screen.queryByText(/no.results/i)).not.toBeInTheDocument();
+  });
+
   it("renders the empty-state copy when there are no items", () => {
     const data = createMockDataRetriever({ data: [] });
     render(<ContentListGrid<Item> data={data} tableGeneratorType={mockModule} ItemComponent={ItemComponent} />);
