@@ -1,3 +1,9 @@
+## [6.76.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.75.0...v6.76.0) (2026-12-31)
+
+### 🚀 Features
+
+* an app can pass its own tab design once, with TabsDesignProvider, and every row of tabs and the section menu follow it; lineTabsDesign is a ready design with labels on a line, where a row too wide for the page scrolls sideways and keeps the focused tab in view; TabsList takes variant="segmented" for a control that chooses a value, which stays a grey box with any design, as the two-factor method, the invoice status filter and the monthly or yearly switch do; an app that passes no design looks as before ([8d9ca56](https://github.com/carlonicora/nextjs-jsonapi/commit/8d9ca569b0d9060e6b5b23edf50e2f40bcb6a714))
+
 ## [6.75.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.74.1...v6.75.0) (2026-12-31)
 
 ### 🚀 Features
