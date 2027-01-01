@@ -1,3 +1,9 @@
+## [6.78.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.78.0...v6.78.1) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* on a phone InputGroup is as tall as the input inside it, so the box of a date or money field is no longer shorter than the fields beside it; groups with a text area or a block addon keep their automatic height ([83bdb3f](https://github.com/carlonicora/nextjs-jsonapi/commit/83bdb3f8b370e8cb2a83ae820ca2314df3e95928))
+
 ## [6.78.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.77.2...v6.78.0) (2027-01-01)
 
 ### 🚀 Features
