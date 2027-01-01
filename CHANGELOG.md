@@ -1,3 +1,9 @@
+## [6.78.2](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.78.1...v6.78.2) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* on a phone the logo of a company and the picture of a user are above the fields of their forms, which take the whole width; on a wide screen they stay beside them ([77bb5bc](https://github.com/carlonicora/nextjs-jsonapi/commit/77bb5bce6a606f3e0fa5bdcf49caec4b783b2b31))
+
 ## [6.78.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.78.0...v6.78.1) (2027-01-01)
 
 ### 🐛 Bug Fixes
