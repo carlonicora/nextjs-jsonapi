@@ -1,3 +1,9 @@
+## [6.77.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.77.0...v6.77.1) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* a list loads once when the page is drawn again just as its data arrives; the side menu of a page and vertical tabs move with Up and Down, a disabled tab looks disabled, and the active tab of the navigation style is marked; the button that reactivates a user is one button, not one inside another; the rail prop is now on Tabs, no longer on TabsList ([eb7f474](https://github.com/carlonicora/nextjs-jsonapi/commit/eb7f47481d5e1706399fcb0e616ad9876b4ffd5e))
+
 ## [6.77.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.76.0...v6.77.0) (2027-01-01)
 
 ### 🚀 Features
