@@ -159,7 +159,10 @@ type RoundPageContainerProps = {
 // The previous version targeted `data-[state=active]`, which these Base UI tabs
 // never set — the active row was therefore still wearing the base
 // `data-active:bg-background` box, which is the button look this replaces.
-const railTriggerClass = cn(
+//
+// Exported, with `railListClass`, for a vertical list of tabs outside the page
+// shell (a form with sections): `<Tabs rail>` with these two classes.
+export const railTriggerClass = cn(
   "flex h-auto w-full items-center justify-start px-3 py-1 text-start text-xs leading-tight whitespace-normal",
   // `border-0` first: the base sets a 1px box on all four sides, and only a
   // later border-width utility of the same group removes it. `border-s-2` then
@@ -172,6 +175,9 @@ const railTriggerClass = cn(
   "data-active:text-primary dark:data-active:text-primary",
   "data-active:font-medium data-active:shadow-none",
 );
+
+/** The list around `railTriggerClass` entries: no box of its own. */
+export const railListClass = "flex h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0";
 
 /** Stable value for the URL `?section=` and active-tab matching. */
 const tabValue = (tab: Tab): string => tab.sectionKey ?? tab.key?.name ?? tab.label;
@@ -562,7 +568,7 @@ export function RoundPageContainer({
                         actually have contrast. Apps with long section labels
                         happen to look correct under `w-fit` purely by accident
                         of label length. */}
-                    <TabsList className="flex h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0">
+                    <TabsList className={railListClass}>
                       {ungrouped.map((tab) => (
                         <TabsTrigger
                           key={tabValue(tab)}

@@ -28,7 +28,7 @@ const tabFocusRingClass =
   "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring focus-visible:ring-[3px] focus-visible:outline-1";
 
 type TabsProps = TabsPrimitive.Root.Props & {
-  /** For `RoundPageContainer`'s side menu only: a vertical list whose page can hold other rows of tabs. */
+  /** A vertical list whose page can hold other rows of tabs: `RoundPageContainer`'s side menu, a form's sections. */
   rail?: boolean;
 };
 
