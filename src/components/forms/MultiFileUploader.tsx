@@ -92,7 +92,7 @@ const FilePreviewItem = ({ file, onRemoveClick }: { file: File; onRemoveClick: (
       return <FileTextIcon className="text-destructive h-10 w-10 sm:h-12 sm:w-12" />;
     }
     if (file.type.includes("wordprocessingml") || extension === "docx" || extension === "doc") {
-      return <FileTextIcon className="text-primary h-10 w-10 sm:h-12 sm:w-12" />;
+      return <FileTextIcon className="text-[color:var(--title-icon-color,var(--primary))] h-10 w-10 sm:h-12 sm:w-12" />;
     }
     if (file.type.includes("spreadsheetml") || extension === "xlsx" || extension === "xls") {
       return <FileSpreadsheetIcon className="text-secondary h-10 w-10 sm:h-12 sm:w-12" />;

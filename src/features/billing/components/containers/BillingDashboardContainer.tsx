@@ -365,7 +365,7 @@ export function BillingDashboardContainer({ renderCancelDialog }: { renderCancel
       {/* Header */}
       <div className="flex items-center gap-x-3">
         <Wallet className="h-8 w-8" />
-        <h1 className="text-primary text-3xl font-semibold">{t("billing.title")}</h1>
+        <h1 className="text-[color:var(--title-color,var(--primary))] text-3xl font-semibold">{t("billing.title")}</h1>
       </div>
 
       {/* Initial Loading State */}
@@ -382,7 +382,7 @@ export function BillingDashboardContainer({ renderCancelDialog }: { renderCancel
         <Card>
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-              <CreditCard className="h-8 w-8 text-primary" />
+              <CreditCard className="h-8 w-8 text-[color:var(--title-icon-color,var(--primary))]" />
             </div>
             <CardTitle>{t("billing.ui.dashboard.setup_title")}</CardTitle>
             <CardDescription>{t("billing.ui.dashboard.setup_description")}</CardDescription>

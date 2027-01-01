@@ -29,7 +29,7 @@ export function WaitlistHeroSection() {
               <ul className="space-y-3">
                 {config.benefits.map((benefit, index) => (
                   <li key={index} className="flex items-start gap-3">
-                    <CheckCircle className="text-primary mt-0.5 h-5 w-5 shrink-0" />
+                    <CheckCircle className="text-[color:var(--title-icon-color,var(--primary))] mt-0.5 h-5 w-5 shrink-0" />
                     <span>{text(benefit)}</span>
                   </li>
                 ))}

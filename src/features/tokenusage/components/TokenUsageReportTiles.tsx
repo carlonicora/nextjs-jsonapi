@@ -67,7 +67,7 @@ export function TokenUsageReportTiles({ summary, metric, balances }: Props) {
       <Card data-testid="tile-used">
         <CardContent className="grid gap-1">
           <span className="text-muted-foreground text-xs">{t("token_usage.report.used_in_period")}</span>
-          <span className="text-primary text-xl font-semibold tabular-nums">
+          <span className="text-[color:var(--title-color,var(--primary))] text-xl font-semibold tabular-nums">
             {formatValue(metricValue(current, metric), metric)}
           </span>
           <span className="flex items-center gap-1">

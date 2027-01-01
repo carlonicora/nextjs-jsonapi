@@ -54,7 +54,12 @@ export function ContentTitle({
           </div>
         )}
         {/* Element (name) - truncates with ellipsis when space is limited */}
-        <ElementTag className={cn("text-primary text-3xl font-semibold", prioritizeFunctions ? "truncate" : "w-full")}>
+        <ElementTag
+          className={cn(
+            "text-[color:var(--title-color,var(--primary))] text-3xl font-[number:var(--title-weight,600)]",
+            prioritizeFunctions ? "truncate" : "w-full",
+          )}
+        >
           {element}
         </ElementTag>
       </div>

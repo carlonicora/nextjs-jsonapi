@@ -113,7 +113,7 @@ export function PaymentMethodForm({
 
   if (!setupIntent && error) {
     return (
-      <Alert variant="destructive" className="bg-red-50 border-red-200">
+      <Alert variant="destructive" className="bg-red-50 border-red-200 dark:border-red-900 dark:bg-red-950/30">
         <AlertDescription>{error}</AlertDescription>
       </Alert>
     );
@@ -121,8 +121,8 @@ export function PaymentMethodForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-y-4">
-      {/* Card Element */}
-      <div className="rounded-md border border-gray-300 p-3">
+      {/* Card Element: Stripe draws it in an iframe with the fixed colours below, so the box stays white in dark mode. */}
+      <div className="rounded-md border border-gray-300 bg-white p-3">
         <CardElement
           options={{
             style: {
@@ -130,7 +130,7 @@ export function PaymentMethodForm({
                 fontSize: "16px",
                 color: "#424770",
                 "::placeholder": {
-                  color: "#aab7c4",
+                  color: "#6b7280",
                 },
               },
               invalid: {
@@ -157,7 +157,7 @@ export function PaymentMethodForm({
 
       {/* Error Alert */}
       {error && (
-        <Alert variant="destructive" className="bg-red-50 border-red-200">
+        <Alert variant="destructive" className="bg-red-50 border-red-200 dark:border-red-900 dark:bg-red-950/30">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}

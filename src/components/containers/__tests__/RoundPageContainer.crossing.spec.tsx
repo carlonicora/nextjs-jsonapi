@@ -249,6 +249,7 @@ describe("RoundPageContainer details panel on phones", () => {
     draw(true, { details: "aside", detailsTitle: "Chat" });
     fireEvent.click(toggle());
     expect(screen.getByRole("dialog", { name: "Chat" })).toBe(panel());
+    expect(screen.getByRole("heading", { level: 2, name: "Chat" })).toBeInTheDocument();
   });
 
   it("makes the page behind it unreachable while open on phones", () => {

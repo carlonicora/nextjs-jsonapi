@@ -166,7 +166,9 @@ export function WizardStepReview({
         <div
           className={`${isTrialUpgrade ? "bg-warning/15 border-warning/30" : "bg-primary/10 border-primary/30"} space-y-2 rounded-lg border p-4`}
         >
-          <h4 className={`font-medium ${isTrialUpgrade ? "text-warning" : "text-primary"}`}>
+          <h4
+            className={`font-medium ${isTrialUpgrade ? "text-warning" : "text-[color:var(--title-color,var(--primary))]"}`}
+          >
             {isTrialUpgrade
               ? t("billing.ui.wizard.review.trial_upgrade")
               : t("billing.ui.wizard.review.proration_summary")}
@@ -181,7 +183,7 @@ export function WizardStepReview({
                 : t("billing.ui.wizard.review.proration_description")}
           </p>
           <div className="flex justify-between text-sm">
-            <span className={`${isTrialUpgrade ? "text-warning" : "text-muted-foreground"}`}>
+            <span className={`${isTrialUpgrade ? "text-warning" : "text-foreground"}`}>
               {isTrialUpgrade
                 ? t("billing.ui.wizard.review.charge_now")
                 : isProrationCredit
@@ -191,7 +193,7 @@ export function WizardStepReview({
             <span className={`font-medium ${isTrialUpgrade ? "text-warning" : "text-foreground"}`}>
               {discountedImmediateCharge !== null ? (
                 <>
-                  <span className="line-through text-muted-foreground me-2">
+                  <span className="line-through text-foreground me-2">
                     {formatCurrency(prorationAmount(prorationPreview.immediateCharge), prorationPreview.currency, fmt)}
                   </span>
                   <span className="text-success">

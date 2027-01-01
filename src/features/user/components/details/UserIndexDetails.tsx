@@ -17,7 +17,7 @@ export function UserIndexDetails() {
           <div className="flex w-full justify-start gap-x-4">
             {user.avatar && <UserAvatar user={user} className="h-40 w-40" />}
             <div className="flex flex-col justify-start gap-y-2">
-              <div className="text-primary text-2xl font-semibold">{user.name}</div>
+              <h2 className="text-[color:var(--title-color,var(--primary))] text-2xl font-semibold">{user.name}</h2>
               <div className="text-muted-foreground text-xs">{user.bio ?? ""}</div>
             </div>
           </div>

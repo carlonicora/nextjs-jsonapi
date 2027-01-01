@@ -231,7 +231,7 @@ function NotificationModalContent({ isOpen, setIsOpen, showPushPrompt = false }:
         {unreadNotifications && (
           <span
             data-testid="sidebar-notification-unread-count"
-            className="bg-destructive text-destructive-foreground pointer-events-none ms-auto flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-[5px] text-[11px] leading-none font-semibold tabular-nums group-data-[collapsible=icon]:hidden"
+            className="bg-destructive text-destructive-foreground pointer-events-none ms-auto flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-[5px] text-[length:max(11px,var(--text-xs))] leading-none font-semibold tabular-nums group-data-[collapsible=icon]:hidden"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>

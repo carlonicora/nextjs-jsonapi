@@ -4,7 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import { cellDate, cellId } from "../../../components";
+import { BlockNoteEditorContainer, cellDate, cellId } from "../../../components";
 import { Modules } from "../../../core";
 import { registerTableGenerator, TableContent, usePageUrlGenerator, UseTableStructureHook } from "../../../hooks";
 import { Link } from "../../../shadcnui";
@@ -43,6 +43,7 @@ export const useHowToTableStructure: UseTableStructureHook<HowToInterface, HowTo
         const howTo: HowToInterface = row.original.jsonApiData;
         return <Link href={generateUrl({ page: Modules.HowTo, id: howTo.id })}>{howTo.name}</Link>;
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),
@@ -50,7 +51,20 @@ export const useHowToTableStructure: UseTableStructureHook<HowToInterface, HowTo
       id: "description",
       accessorKey: "description",
       header: t(`howto.fields.description.label`),
-      cell: ({ row }: { row: TableContent<HowToInterface> }) => <>{row.getValue("description")}</>,
+      cell: ({ row }: { row: TableContent<HowToInterface> }) => {
+        const howTo: HowToInterface = row.original.jsonApiData;
+        // Help-content guides store a plain-text summary; the editor only takes blocks.
+        if (typeof howTo.description === "string") return <span>{howTo.description}</span>;
+        return (
+          <BlockNoteEditorContainer
+            id={`howto-description-${howTo.id}`}
+            type="howto"
+            initialContent={howTo.description}
+            size="sm"
+          />
+        );
+      },
+      meta: { className: "list-cell-wrap list-cell-clamp" },
       enableSorting: false,
       enableHiding: false,
     }),

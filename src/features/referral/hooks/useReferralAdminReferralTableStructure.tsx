@@ -53,6 +53,7 @@ export const useReferralAdminReferralTableStructure: UseTableStructureHook<
           </div>
         );
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -68,6 +69,7 @@ export const useReferralAdminReferralTableStructure: UseTableStructureHook<
           </div>
         );
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),

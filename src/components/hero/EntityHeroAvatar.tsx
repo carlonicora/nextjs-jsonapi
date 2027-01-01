@@ -57,7 +57,7 @@ export function EntityHeroAvatar({
   }
   return (
     <div className={cn("bg-muted flex shrink-0 items-center justify-center rounded-full", className)}>
-      <Icon className="text-primary h-10 w-10" />
+      <Icon className="text-[color:var(--title-icon-color,var(--primary))] h-10 w-10" />
     </div>
   );
 }

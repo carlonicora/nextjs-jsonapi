@@ -61,7 +61,7 @@ export function Header({
           <SidebarTrigger aria-label={t("ui.labels.toggle_sidebar")} id="sidebar-trigger" />
         )}
         {leftContent}
-        <div className="flex w-full flex-row items-center justify-start max-md:min-w-0">
+        <div className="flex w-full min-w-0 flex-row items-center justify-start">
           <BreadcrumbNavigation items={breadcrumbs} rootLabel={rootLabel ?? undefined} showRoot={!isRootHidden} />
         </div>
         {isMobile

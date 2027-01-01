@@ -122,7 +122,9 @@ export function TwoFactorChallenge() {
   return (
     <>
       <CardHeader data-testid="page-2fa-challenge">
-        <CardTitle className="text-primary">{t("auth.two_factor.verification_required")}</CardTitle>
+        <CardTitle className="text-[color:var(--title-color,var(--primary))]">
+          {t("auth.two_factor.verification_required")}
+        </CardTitle>
         <CardDescription>{t("auth.two_factor.enter_verification_code")}</CardDescription>
       </CardHeader>
       <CardContent>

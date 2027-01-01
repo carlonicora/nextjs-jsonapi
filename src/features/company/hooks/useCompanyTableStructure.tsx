@@ -61,6 +61,7 @@ export const useCompanyTableStructure: UseTableStructureHook<CompanyInterface, C
           </Link>
         );
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),

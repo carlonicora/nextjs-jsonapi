@@ -49,6 +49,7 @@ export const useBlogCategoryTableStructure: UseTableStructureHook<BlogCategoryIn
           />
         );
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),

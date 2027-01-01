@@ -97,7 +97,10 @@ function LeadTile({ id, label, value, detail }: { id: string; label: string; val
     <Card data-testid={`referrals-tile-${id}`}>
       <CardContent className="grid gap-1">
         <MicroLabel>{label}</MicroLabel>
-        <span data-testid={`referrals-tile-${id}-value`} className="text-primary text-xl font-semibold tabular-nums">
+        <span
+          data-testid={`referrals-tile-${id}-value`}
+          className="text-[color:var(--title-color,var(--primary))] text-xl font-semibold tabular-nums"
+        >
           {value}
         </span>
         <span className="text-muted-foreground text-xs">{detail}</span>

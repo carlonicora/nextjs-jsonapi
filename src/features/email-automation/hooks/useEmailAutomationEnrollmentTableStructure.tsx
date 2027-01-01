@@ -58,6 +58,7 @@ export const useEmailAutomationEnrollmentTableStructure: UseTableStructureHook<
         const enrollment: EmailAutomationEnrollmentInterface = row.original.jsonApiData;
         return enrollment.name ? <span className="text-sm">{enrollment.name}</span> : empty;
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),
@@ -87,7 +88,7 @@ export const useEmailAutomationEnrollmentTableStructure: UseTableStructureHook<
         const enrollment: EmailAutomationEnrollmentInterface = row.original.jsonApiData;
         return enrollment.currentStepSubject ? <span className="text-sm">{enrollment.currentStepSubject}</span> : empty;
       },
-      meta: { phone: "label" },
+      meta: { phone: "label", className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),

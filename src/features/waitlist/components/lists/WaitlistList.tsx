@@ -111,11 +111,16 @@ export function WaitlistList({ fullWidth }: WaitlistListProps = {}) {
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid grid-cols-5 divide-x divide-border rounded-md border" data-testid="waitlist-totals">
+      <dl
+        className="grid grid-cols-2 sm:grid-cols-5 sm:divide-x divide-border rounded-md border"
+        data-testid="waitlist-totals"
+      >
         {totals.map((total) => (
           <div key={total.key} className="flex flex-col-reverse items-center gap-1 p-3">
             <dt className="text-muted-foreground text-xs">{total.label}</dt>
-            <dd className="text-primary text-xl font-semibold tabular-nums">{total.value ?? "-"}</dd>
+            <dd className="text-[color:var(--title-color,var(--primary))] text-xl font-semibold tabular-nums">
+              {total.value ?? "-"}
+            </dd>
           </div>
         ))}
       </dl>

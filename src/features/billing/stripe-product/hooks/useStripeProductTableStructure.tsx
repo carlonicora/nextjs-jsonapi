@@ -35,6 +35,7 @@ export const useStripeProductTableStructure: UseTableStructureHook<StripeProduct
         const product: StripeProductInterface = row.original.jsonApiData;
         return <Link href={generateUrl({ page: Modules.StripeProduct, id: product.id })}>{product.name}</Link>;
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),

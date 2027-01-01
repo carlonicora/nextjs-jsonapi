@@ -61,6 +61,7 @@ export const useStripePriceTableStructure: UseTableStructureHook<StripePriceInte
           </Link>
         );
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),

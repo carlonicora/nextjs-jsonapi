@@ -61,6 +61,7 @@ export const useEmailBlastTableStructure: UseTableStructureHook<EmailBlastInterf
         const blast: EmailBlastInterface = row.original.jsonApiData;
         return <Link href={generateUrl({ page: Modules.EmailBlast, id: blast.id })}>{blast.subject}</Link>;
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),

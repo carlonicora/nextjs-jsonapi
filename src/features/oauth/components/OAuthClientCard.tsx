@@ -49,7 +49,7 @@ export function OAuthClientCard({ client, onClick, onEdit, onDelete }: OAuthClie
 
   return (
     <Card
-      className={`cursor-pointer transition-colors hover:bg-accent/50 ${!client.isActive ? "opacity-60" : ""}`}
+      className={`cursor-pointer transition-colors hover:bg-accent/50 ${!client.isActive ? "bg-muted/50" : ""}`}
       onClick={onClick}
       data-testid="oauth-client-card"
       data-client-id={client.clientId}
@@ -61,15 +61,17 @@ export function OAuthClientCard({ client, onClick, onEdit, onDelete }: OAuthClie
             <CardTitle className="text-lg">{client.name}</CardTitle>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant={client.isActive ? "default" : "secondary"}>
+            <Badge variant={client.isActive ? "softGreen" : "softGray"}>
               {client.isActive ? t("oauth.ui.card.active") : t("oauth.ui.card.inactive")}
             </Badge>
             {(onEdit || onDelete) && (
               <DropdownMenu>
-                <DropdownMenuTrigger onClick={(e) => e.stopPropagation()} data-testid="oauth-client-card-menu">
-                  <Button render={<div />} nativeButton={false} variant="ghost" size="icon" className="h-8 w-8">
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
+                <DropdownMenuTrigger
+                  onClick={(e) => e.stopPropagation()}
+                  data-testid="oauth-client-card-menu"
+                  render={<Button variant="ghost" size="icon" className="h-8 w-8" />}
+                >
+                  <MoreVertical className="h-4 w-4" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   {onEdit && (

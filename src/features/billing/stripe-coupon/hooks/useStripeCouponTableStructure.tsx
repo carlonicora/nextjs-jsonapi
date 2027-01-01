@@ -37,6 +37,7 @@ export const useStripeCouponTableStructure: UseTableStructureHook<StripeCouponIn
         const coupon: StripeCouponInterface = row.original.jsonApiData;
         return <Link href={generateUrl({ page: STRIPE_COUPON_DETAIL_PAGE_URL, id: coupon.id })}>{coupon.name}</Link>;
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),

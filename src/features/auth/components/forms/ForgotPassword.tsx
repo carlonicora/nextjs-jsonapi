@@ -56,7 +56,7 @@ export function ForgotPassword() {
   return (
     <>
       <CardHeader data-testid="page-forgot-password-container">
-        <CardTitle className="text-primary flex flex-col items-center pb-10 text-4xl">
+        <CardTitle className="text-[color:var(--title-color,var(--primary))] flex flex-col items-center pb-10 text-4xl">
           <Image src="/logo.webp" alt="Logo" width={100} height={100} priority />
           {t("auth.buttons.forgot_password")}
         </CardTitle>

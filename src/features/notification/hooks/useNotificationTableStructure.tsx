@@ -111,7 +111,7 @@ export const useNotificationTableStructure: UseTableStructureHook<NotificationIn
           </p>
         );
       },
-      meta: { phone: "title" },
+      meta: { phone: "title", className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),

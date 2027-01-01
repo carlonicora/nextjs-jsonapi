@@ -76,7 +76,7 @@ export const createMentionInlineContentSpec = (
 
     if (pendingMentionLabel && props.id.startsWith(PENDING_MENTION_PREFIX))
       return (
-        <span data-pending-mention="true" className="text-primary">
+        <span data-pending-mention="true" className="text-[color:var(--title-color,var(--primary))]">
           @{displayName}
           <span className="text-muted-foreground text-xs"> · {pendingMentionLabel}</span>
         </span>

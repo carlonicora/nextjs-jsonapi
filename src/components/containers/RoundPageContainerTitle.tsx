@@ -11,10 +11,10 @@ import { ReactNode, Ref } from "react";
 /**
  * Shared height floor for the card's top row. Applied BOTH here and to the
  * `details` panel header in RoundPageContainer, so the two line up across the
- * card's top edge. Expressed in px on purpose: the app scales its root
- * font-size (14px), so a rem value would drift between the two rows.
+ * card's top edge. An app whose root font-size can grow sets
+ * `--header-row-min-h`, so the floor follows the text; without it, 53px.
  */
-export const HEADER_ROW_MIN_H = "min-h-[53px]";
+export const HEADER_ROW_MIN_H = "min-h-[var(--header-row-min-h,53px)]";
 
 type RoundPageContainerTitleProps = {
   module?: ModuleWithPermissions;
@@ -90,7 +90,10 @@ export function RoundPageContainerTitle({
           <div className="text-muted-foreground flex items-center gap-x-2 font-light max-md:min-w-0 max-md:text-base md:text-lg md:whitespace-nowrap">
             {title.titleActions}
             {module && module.icon ? (
-              <module.icon className="text-primary h-5 w-5 shrink-0 md:h-6 md:w-6" />
+              <module.icon
+                data-testid="page-title-icon"
+                className="text-[color:var(--title-icon-color,var(--primary))] h-5 w-5 shrink-0 md:h-6 md:w-6"
+              />
             ) : (
               title.icon
             )}
@@ -103,14 +106,19 @@ export function RoundPageContainerTitle({
                 className={
                   isMobile
                     ? "text-muted-foreground truncate text-base font-light"
-                    : cn("text-primary text-xl font-semibold", !title.elementSuffix && "w-full")
+                    : cn(
+                        "text-[color:var(--title-color,var(--primary))] text-xl font-[number:var(--title-weight,600)]",
+                        !title.elementSuffix && "w-full",
+                      )
                 }
               >
                 {isMobile ? (
                   <>
                     {title.type}
                     <span aria-hidden> · </span>
-                    <span className="text-primary font-semibold">{title.element}</span>
+                    <span className="text-[color:var(--title-color,var(--primary))] font-[number:var(--title-weight,600)]">
+                      {title.element}
+                    </span>
                   </>
                 ) : (
                   title.element

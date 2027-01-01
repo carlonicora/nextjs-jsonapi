@@ -114,7 +114,9 @@ function LeadTile({
     <Card data-testid={testId}>
       <CardContent className="grid gap-1">
         <span className="text-muted-foreground text-xs">{label}</span>
-        <span className="text-primary text-xl font-semibold tabular-nums">{value}</span>
+        <span className="text-[color:var(--title-color,var(--primary))] text-xl font-semibold tabular-nums">
+          {value}
+        </span>
         <span className="flex items-center gap-1">
           <Delta testId={`${testId}-delta`} delta={delta} decimal={decimal} />
           <span className="text-muted-foreground text-xs">{previousLabel}</span>

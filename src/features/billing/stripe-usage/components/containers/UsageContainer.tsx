@@ -88,7 +88,9 @@ export function UsageContainer() {
       {/* Header */}
       <div className="flex items-center gap-x-3">
         <Activity className="h-8 w-8" />
-        <h1 className="text-primary text-3xl font-semibold">{t("billing.ui.usage.title")}</h1>
+        <h1 className="text-[color:var(--title-color,var(--primary))] text-3xl font-semibold">
+          {t("billing.ui.usage.title")}
+        </h1>
       </div>
 
       {/* Empty State */}

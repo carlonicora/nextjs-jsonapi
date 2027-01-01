@@ -104,17 +104,10 @@ export function PaymentMethodCard({ paymentMethod, onUpdate }: PaymentMethodCard
             <span className="text-sm font-medium capitalize">{brand}</span>
           </div>
           <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button
-                render={<div />}
-                nativeButton={false}
-                variant="ghost"
-                size="sm"
-                disabled={loading}
-                className="h-8 w-8 p-0"
-              >
-                <MoreVertical className="h-4 w-4" />
-              </Button>
+            <DropdownMenuTrigger
+              render={<Button variant="ghost" size="sm" disabled={loading} className="h-8 w-8 p-0" />}
+            >
+              <MoreVertical className="h-4 w-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {!isDefault && (
@@ -155,7 +148,11 @@ export function PaymentMethodCard({ paymentMethod, onUpdate }: PaymentMethodCard
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={loading}>{t("ui.buttons.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleRemove} disabled={loading} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogAction
+              onClick={handleRemove}
+              disabled={loading}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
               {loading ? t("billing.ui.payment_methods.removing") : t("ui.buttons.remove")}
             </AlertDialogAction>
           </AlertDialogFooter>

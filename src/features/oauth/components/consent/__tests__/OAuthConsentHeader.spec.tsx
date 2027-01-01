@@ -10,7 +10,11 @@ describe("OAuthConsentHeader", () => {
 
     expect(container.querySelector("h1")).toBeNull();
     const title = screen.getByText("oauth.consent.title");
-    expect(title.className).toContain("text-primary text-3xl font-semibold");
+    expect(title).toHaveClass(
+      "text-3xl",
+      "text-[color:var(--title-color,var(--primary))]",
+      "font-[number:var(--title-weight,600)]",
+    );
   });
 
   it("keeps the title centred with no extra bottom margin", () => {

@@ -114,7 +114,7 @@ export function ReactMarkdownContainer({
               td: ({ children }) => (
                 <td className={`border px-4 py-2 ${size === "small" ? "px-2 py-1 text-xs" : ""}`}>{children}</td>
               ),
-              tr: ({ children }) => <tr className="even:bg-gray-50">{children}</tr>,
+              tr: ({ children }) => <tr className="even:bg-gray-50 dark:even:bg-gray-800">{children}</tr>,
               ul: ({ children }) => <ul className={`list-disc ${size === "small" ? "ps-3" : "ps-4"}`}>{children}</ul>,
               ol: ({ children }) => (
                 <ol className={`list-decimal ${size === "small" ? "ps-3" : "ps-4"}`}>{children}</ol>
@@ -197,7 +197,7 @@ export function ReactMarkdownContainer({
         </div>
 
         {collapsible && !isExpanded && showExpandButton && (
-          <div className="pointer-events-none absolute end-0 bottom-0 start-0 h-12 bg-gradient-to-t from-white to-transparent" />
+          <div className="pointer-events-none absolute end-0 bottom-0 start-0 h-12 from-background bg-gradient-to-t to-transparent" />
         )}
       </div>
 
@@ -205,7 +205,7 @@ export function ReactMarkdownContainer({
         <div className="mt-2 flex justify-end">
           <button
             onClick={handleToggle}
-            className="text-primary flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-gray-100"
+            className="text-primary flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
             aria-label={isExpanded ? t("show_less") : t("show_more")}
           >
             <span>{isExpanded ? t("show_less") : t("show_more")}</span>

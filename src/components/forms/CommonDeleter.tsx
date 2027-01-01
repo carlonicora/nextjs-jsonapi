@@ -92,26 +92,27 @@ export function CommonDeleter({
         // <button> via `render` — wrapping it as a child would nest a <button>
         // inside AlertDialogTrigger's <button> (invalid HTML / hydration error).
         <AlertDialogTrigger render={trigger} />
+      ) : trigger ? (
+        <AlertDialogTrigger>{trigger}</AlertDialogTrigger>
       ) : (
-        <AlertDialogTrigger className={phoneLabel && !trigger ? "max-md:w-full" : undefined}>
-          {trigger || (
+        <AlertDialogTrigger
+          render={
             <Button
-              render={<div />}
-              nativeButton={false}
               size="sm"
               variant={isLabelled ? "outline" : "ghost"}
               className={cn(
                 "text-muted-foreground hover:text-destructive",
-                phoneLabel && "max-md:text-destructive max-md:border-border max-md:w-full max-md:text-[15px]",
+                phoneLabel &&
+                  "max-md:text-destructive max-md:border-border max-md:w-full max-md:text-[length:max(15px,var(--text-sm))]",
               )}
               data-testid={testId}
-            >
-              <Trash2Icon />
-              {isLabelled &&
-                (phoneLabel ? <span className="max-md:hidden">{t(`ui.buttons.delete`)}</span> : t(`ui.buttons.delete`))}
-              {phoneLabel && <span className="md:hidden">{phoneLabel}</span>}
-            </Button>
-          )}
+            />
+          }
+        >
+          <Trash2Icon />
+          {isLabelled &&
+            (phoneLabel ? <span className="max-md:hidden">{t(`ui.buttons.delete`)}</span> : t(`ui.buttons.delete`))}
+          {phoneLabel && <span className="md:hidden">{phoneLabel}</span>}
         </AlertDialogTrigger>
       )}
       <AlertDialogContent className={`flex max-h-[70vh] max-w-3xl flex-col overflow-y-auto`}>

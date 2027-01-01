@@ -6,7 +6,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useI18nLocale } from "../../../../i18n";
-import { Button, Separator, Tooltip, TooltipContent, TooltipTrigger } from "../../../../shadcnui";
+import { buttonVariants, Separator, Tooltip, TooltipContent, TooltipTrigger } from "../../../../shadcnui";
 import { useCurrentUserContext } from "../../../user/contexts";
 
 interface TokenStatusIndicatorProps {
@@ -123,23 +123,31 @@ export function TokenStatusIndicator({
           <span className="text-muted-foreground">{t("billing.tokens.available", { defaultValue: "Available" })}:</span>
           <span className={cn("font-medium", getStatusColor())}>{percentage.toFixed(0)}%</span>
         </div>
-        <Link href="/settings/billing?action=subscribe" className="w-full flex justify-end my-4">
-          <Button variant="outline" size="sm">
+        <div className="w-full flex justify-end my-4">
+          <Link
+            href="/settings/billing?action=subscribe"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
             {t("billing.tokens.upgrade_plan", { defaultValue: "Upgrade plan" })}
-          </Button>
-        </Link>
+          </Link>
+        </div>
         <Separator />
         <div className="flex items-center justify-between gap-4 pt-1 mt-1">
           <span className="text-muted-foreground">
             {t("billing.tokens.available_extra", { defaultValue: "Extra Pages" })}:
           </span>
-          <span className="font-medium text-blue-500">{asWholeCredits(availableExtraCredits, locale)}</span>
+          <span className="font-medium text-blue-700 dark:text-blue-400">
+            {asWholeCredits(availableExtraCredits, locale)}
+          </span>
         </div>
-        <Link href="/settings/billing?action=subscribe" className="w-full flex justify-end my-4">
-          <Button variant="outline" size="sm">
+        <div className="w-full flex justify-end my-4">
+          <Link
+            href="/settings/billing?action=subscribe"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
             {t("billing.tokens.purchase_extra", { defaultValue: "Purchase additional analysis" })}
-          </Button>
-        </Link>
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -152,8 +160,8 @@ export function TokenStatusIndicator({
       </span>
       {showExtraPages && availableExtraCredits > 0 && (
         <span className="inline-flex items-center gap-0.5">
-          <PlusCircle className={cn(smallIconSize, "text-blue-500")} />
-          <span className={cn(textSize, "text-blue-500 font-medium leading-none")}>
+          <PlusCircle className={cn(smallIconSize, "text-blue-700 dark:text-blue-400")} />
+          <span className={cn(textSize, "text-blue-700 dark:text-blue-400 font-medium leading-none")}>
             {asWholeCredits(availableExtraCredits, locale)}
           </span>
         </span>
@@ -186,7 +194,12 @@ export function TokenStatusIndicator({
       >
         {badge}
       </TooltipTrigger>
-      <TooltipContent side="top" className="max-w-xs">
+      {/* The default surface is inverted, where grey and status colours are unreadable. The last
+          child is the arrow: it takes the same surface, with a border on its two outer edges. */}
+      <TooltipContent
+        side="top"
+        className="bg-popover text-popover-foreground [&>:last-child]:bg-popover [&>:last-child]:fill-popover max-w-xs border [&>:last-child]:data-[side=bottom]:border-t [&>:last-child]:data-[side=bottom]:border-l [&>:last-child]:data-[side=top]:border-r [&>:last-child]:data-[side=top]:border-b"
+      >
         {tooltipContent}
       </TooltipContent>
     </Tooltip>

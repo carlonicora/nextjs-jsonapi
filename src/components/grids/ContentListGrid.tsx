@@ -61,7 +61,12 @@ export function ContentListGrid<T>(props: ContentListGridProps<T>) {
                 )}
               >
                 {props.tableGeneratorType.icon && (
-                  <props.tableGeneratorType.icon className={cn("text-primary", fullWidth ? "h-6 w-6" : "h-4 w-4")} />
+                  <props.tableGeneratorType.icon
+                    className={cn(
+                      "text-[color:var(--title-icon-color,var(--primary))]",
+                      fullWidth ? "h-6 w-6" : "h-4 w-4",
+                    )}
+                  />
                 )}
                 {props.title}
               </div>

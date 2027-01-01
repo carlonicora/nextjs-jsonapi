@@ -496,7 +496,9 @@ export const ContentListTable = memo(function ContentListTable(props: ContentLis
     >
       {props.titleActions}
       {props.tableGeneratorType.icon && (
-        <props.tableGeneratorType.icon className={cn(`text-primary`, titleIsLarge ? `h-6 w-6` : `h-4 w-4`)} />
+        <props.tableGeneratorType.icon
+          className={cn(`text-[color:var(--title-icon-color,var(--primary))]`, titleIsLarge ? `h-6 w-6` : `h-4 w-4`)}
+        />
       )}
       <span id={titleId}>{props.title}</span>
     </div>

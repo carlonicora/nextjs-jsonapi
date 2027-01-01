@@ -42,6 +42,7 @@ export const useRoleTableStructure: UseTableStructureHook<RoleInterface, RoleFie
         const role = row.original.jsonApiData as RoleInterface;
         return <Link href={generateUrl({ page: Modules.Role, id: role.id })}>{row.getValue("name")}</Link>;
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),
@@ -49,7 +50,8 @@ export const useRoleTableStructure: UseTableStructureHook<RoleInterface, RoleFie
       id: "description",
       accessorKey: "description",
       header: t(`role.fields.description.label`),
-      cell: ({ row }: { row: Row<TableContent<RoleInterface>> }) => <>{row.getValue("description")}</>,
+      cell: ({ row }: { row: Row<TableContent<RoleInterface>> }) => <span>{row.getValue("description")}</span>,
+      meta: { className: "list-cell-wrap list-cell-clamp" },
       enableSorting: true,
       enableHiding: false,
     }),

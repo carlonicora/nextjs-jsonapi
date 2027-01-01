@@ -82,15 +82,15 @@ export function ResetPassword() {
         setComponentType(AuthComponent.Login);
         setParams(undefined);
       }, 2000);
-    } catch (_e) {
-      errorToast({ title: t(`common.errors.error`), error });
+    } catch (e) {
+      errorToast({ title: t(`common.errors.error`), error: e });
     }
   };
 
   return (
     <>
       <CardHeader>
-        <CardTitle className="text-primary flex flex-col items-center pb-10 text-4xl">
+        <CardTitle className="text-[color:var(--title-color,var(--primary))] flex flex-col items-center pb-10 text-4xl">
           <Image src="/logo.webp" alt="Logo" width={100} height={100} priority />
           {t(`auth.password_reset`)}
         </CardTitle>

@@ -9,7 +9,7 @@ type EmailStepNodeType = Node<{ data: EmailStepNodeData }>;
 
 /**
  * 200px card (SceneNode recipe): subject bold, "sent N" muted. An orphan (not
- * reachable from the trigger, so it never sends) is the dashed, faded variant
+ * reachable from the trigger, so it never sends) is the dashed, tinted variant
  * with a caption. Plain elements only: Base UI menus/popovers do not work
  * inside React Flow nodes; clicks and context menus are handled by the canvas.
  */
@@ -18,7 +18,7 @@ export function EmailStepNode({ data }: NodeProps<EmailStepNodeType>) {
   const t = useTranslations();
 
   const shellClass = d.orphan
-    ? "border border-dashed border-foreground/30 bg-muted/40 opacity-60"
+    ? "border border-dashed border-foreground/30 bg-muted/40"
     : "border bg-background border-foreground/25 text-foreground";
 
   return (

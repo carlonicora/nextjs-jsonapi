@@ -748,7 +748,7 @@ export function RoundPageContainer({
                                 key={tabValue(tab)}
                                 value={tabValue(tab)}
                                 className={cn(
-                                  `max-md:min-w-0`,
+                                  `min-w-0`,
                                   tab.fillHeight ? `flex flex-1 min-h-0 w-full flex-col` : `pb-20`,
                                 )}
                               >
@@ -758,7 +758,7 @@ export function RoundPageContainer({
                           </div>
                         </Tabs>
                         {children && (
-                          <div className={cn(`flex max-md:[&>*]:min-w-0`, isMobile ? `px-2` : `px-4`)}>{children}</div>
+                          <div className={cn(`flex [&>*]:min-w-0`, isMobile ? `px-2` : `px-4`)}>{children}</div>
                         )}
                       </>
                     ) : (
@@ -814,9 +814,12 @@ export function RoundPageContainer({
                 // the page title bar, since `box-sizing: border-box` absorbs it.
                 <div className="shrink-0 border-b max-md:border-b-0">
                   <div className={cn("flex items-center p-4 max-md:ps-6 max-md:pe-[52px]", HEADER_ROW_MIN_H)}>
-                    <span id={detailsTitleId} className="text-primary truncate text-sm font-semibold">
+                    <h2
+                      id={detailsTitleId}
+                      className="text-[color:var(--title-color,var(--primary))] truncate text-sm font-semibold"
+                    >
                       {detailsTitle ?? t("ui.labels.details")}
-                    </span>
+                    </h2>
                   </div>
                 </div>
               )}

@@ -46,6 +46,7 @@ export const useBlogPostTableStructure: UseTableStructureHook<BlogPostInterface,
           </Link>
         );
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -75,6 +76,7 @@ export const useBlogPostTableStructure: UseTableStructureHook<BlogPostInterface,
         if (names.length === 0) return <span className="text-muted-foreground text-xs">—</span>;
         return <span className="text-xs">{names.join(", ")}</span>;
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),

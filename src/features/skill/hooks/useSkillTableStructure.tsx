@@ -64,6 +64,7 @@ export const useSkillTableStructure: UseTableStructureHook<SkillInterface, Skill
           />
         );
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),
@@ -74,6 +75,7 @@ export const useSkillTableStructure: UseTableStructureHook<SkillInterface, Skill
       cell: ({ row }: { row: TableContent<SkillInterface> }) => (
         <span className="text-sm">{row.original.jsonApiData.description}</span>
       ),
+      meta: { className: "list-cell-wrap list-cell-clamp" },
       enableSorting: false,
       enableHiding: false,
     }),

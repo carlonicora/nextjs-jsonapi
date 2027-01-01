@@ -45,7 +45,9 @@ export function OAuthScopeList({ scopes }: OAuthScopeListProps) {
             <li key={scope.scope} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
               <div className="flex-shrink-0 mt-0.5">
                 <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                  {IconComponent && <IconComponent className="h-4 w-4 text-primary" />}
+                  {IconComponent && (
+                    <IconComponent className="h-4 w-4 text-[color:var(--title-icon-color,var(--primary))]" />
+                  )}
                 </div>
               </div>
               <div className="flex-1">

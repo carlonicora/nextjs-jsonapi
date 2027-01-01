@@ -16,7 +16,7 @@ export function BillingAlertBanner({ subscription, onUpdatePayment, onAddPayment
   // Payment failed alert (past_due)
   if (subscription.status === SubscriptionStatus.PAST_DUE) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-x-3">
+      <div className="bg-red-50 border border-red-200 dark:border-red-900 dark:bg-red-950/30 rounded-lg p-4 flex items-start gap-x-3">
         <AlertCircle className="text-destructive mt-0.5 h-5 w-5" />
         <div className="flex-1">
           <h3 className="text-destructive text-sm font-medium">{t("billing.ui.alert.payment_failed_title")}</h3>
@@ -39,7 +39,7 @@ export function BillingAlertBanner({ subscription, onUpdatePayment, onAddPayment
 
     if (daysRemaining <= 7) {
       return (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-x-3">
+        <div className="bg-yellow-50 border border-yellow-200 dark:border-yellow-900 dark:bg-yellow-950/30 rounded-lg p-4 flex items-start gap-x-3">
           <AlertCircle className="text-warning mt-0.5 h-5 w-5" />
           <div className="flex-1">
             <h3 className="text-warning text-sm font-medium">{t("billing.ui.alert.trial_ending_title")}</h3>

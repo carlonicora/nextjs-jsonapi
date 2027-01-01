@@ -41,7 +41,7 @@ export function PageSection({ children, title, options, open, small, onToggle }:
     >
       {title && (
         <div
-          className={`${isOpen ? "mb-4" : "mb-0"} flex w-full justify-between border-b ${small ? `border-muted` : `border-primary`} pb-1`}
+          className={`${isOpen ? "mb-4" : "mb-0"} flex w-full justify-between border-b ${small ? `border-muted` : `border-[color:var(--title-line-color,var(--primary))]`} pb-1`}
         >
           <div className="flex w-full cursor-pointer items-center justify-start gap-x-2" onClick={toggleOpen}>
             {isOpen ? (
@@ -49,7 +49,9 @@ export function PageSection({ children, title, options, open, small, onToggle }:
             ) : (
               <ChevronRightIcon className="text-primary h-4 w-4 rtl:rotate-180" />
             )}
-            <h2 className={`flex w-full ${small === true ? `text-sm` : `text-lg`} text-primary font-semibold`}>
+            <h2
+              className={`flex w-full ${small === true ? `text-sm` : `text-lg`} text-[color:var(--title-color,var(--primary))] font-semibold`}
+            >
               {title}
             </h2>
           </div>

@@ -11,6 +11,7 @@ import { errorToast, FormInput, FormPassword } from "../../../../components";
 import { isDiscordAuthEnabled, isGoogleAuthEnabled, isInternalAuthEnabled } from "../../../../login";
 import {
   Button,
+  buttonVariants,
   CardContent,
   CardDescription,
   CardFooter,
@@ -86,7 +87,7 @@ export function Login() {
   return (
     <>
       <CardHeader data-testid="page-login-container">
-        <CardTitle className="text-primary flex flex-col items-center pb-10 text-4xl">
+        <CardTitle className="text-[color:var(--title-color,var(--primary))] flex flex-col items-center pb-10 text-4xl">
           <Image src="/logo.webp" alt="Logo" width={100} height={100} priority />
           {t("auth.buttons.login")}
         </CardTitle>
@@ -122,10 +123,13 @@ export function Login() {
           <CardFooter className="flex w-full flex-col gap-y-4 mt-4">
             {isGoogleAuthEnabled() && <GoogleSignInButton referralCode={referralCode} />}
             {isDiscordAuthEnabled() && (
-              <Link href={buildDiscordOAuthUrl()} className="flex w-full justify-end">
-                <Button className="w-full" variant={`outline`} data-testid="page-login-button-initial-login">
-                  {t(`auth.buttons.login_with_discord`)}
-                </Button>
+              // A styled Link, not <Button render={<Link />}>: same reasoning as HelpHeader.
+              <Link
+                href={buildDiscordOAuthUrl()}
+                className={buttonVariants({ variant: "outline", className: "w-full" })}
+                data-testid="page-login-button-initial-login"
+              >
+                {t(`auth.buttons.login_with_discord`)}
               </Link>
             )}
             <div className="flex w-full flex-row justify-between">

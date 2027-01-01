@@ -97,7 +97,7 @@ export function BlogCoverImageField({
           dropzoneOptions={dropzone}
           className="w-full"
         >
-          <FileInput className="text-muted-foreground/50 rounded-lg outline-1 outline-dashed">
+          <FileInput className="text-muted-foreground rounded-lg outline-1 outline-dashed">
             <div className="flex w-full flex-col items-center justify-center p-4">
               {src ? (
                 <Image

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ push: vi.fn(), errorToast: vi.fn() }));
@@ -54,9 +54,19 @@ describe("CommonDeleter phone label", () => {
     const button = screen.getByTestId("delete");
     for (const phoneClass of PHONE_CLASSES) expect(button).not.toHaveClass(phoneClass);
     expect(button).toHaveClass("text-muted-foreground", "hover:text-destructive");
-    expect(button.closest("[data-slot='alert-dialog-trigger']")).not.toHaveAttribute("class");
+    // The trigger is the button itself, so there is no second button around it.
+    expect(button).toHaveAttribute("data-slot", "alert-dialog-trigger");
+    expect(button.tagName).toBe("BUTTON");
+    expect(screen.getAllByRole("button")).toEqual([button]);
     expect(button.querySelector("span")).toBeNull();
     expect(button).toHaveTextContent(/^ui\.buttons\.delete$/);
+  });
+
+  it("GIVEN the default trigger THEN a click opens the dialog", () => {
+    render(<CommonDeleter type="proformas" deleteFunction={deleteFunction} testId="delete" />);
+
+    fireEvent.click(screen.getByTestId("delete"));
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   });
 
   it("GIVEN a custom trigger THEN phoneLabel is ignored", () => {

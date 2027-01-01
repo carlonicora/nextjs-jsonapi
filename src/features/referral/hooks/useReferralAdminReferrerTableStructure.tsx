@@ -148,7 +148,7 @@ export const useReferralAdminReferrerTableStructure: UseTableStructureHook<
           </div>
         );
       },
-      meta: { phone: "title" },
+      meta: { phone: "title", className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),

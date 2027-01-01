@@ -42,7 +42,7 @@ export function SubscriptionConfirmation({ price, isLoading, onConfirm, onCancel
           <div className="space-y-1">
             {features.map((feature, index) => (
               <div key={index} className="flex items-center gap-2 text-sm ">
-                <Check className="h-4 w-4 text-primary" />
+                <Check className="h-4 w-4 text-[color:var(--title-icon-color,var(--primary))]" />
                 <span>{feature}</span>
               </div>
             ))}

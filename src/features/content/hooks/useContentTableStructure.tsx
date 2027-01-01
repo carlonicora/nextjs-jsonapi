@@ -48,7 +48,7 @@ export const useContentTableStructure = <U extends string = ContentFields>(
 
         return (
           <Tooltip>
-            <TooltipTrigger className="flex items-center justify-start space-x-2">
+            <TooltipTrigger className="flex items-center justify-start space-x-2 text-start">
               <>
                 {contentModule && getIconByModule({ module: contentModule, className: "h-4 w-4" })}
                 <Link href={link}>{content.name}</Link>
@@ -58,6 +58,7 @@ export const useContentTableStructure = <U extends string = ContentFields>(
           </Tooltip>
         );
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),

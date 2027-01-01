@@ -60,6 +60,7 @@ export const useEmailAutomationTableStructure: UseTableStructureHook<
         const automation: EmailAutomationInterface = row.original.jsonApiData;
         return <Link href={generateUrl({ page: Modules.EmailAutomation, id: automation.id })}>{automation.name}</Link>;
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),

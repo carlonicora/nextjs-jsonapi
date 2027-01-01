@@ -80,7 +80,9 @@ export function SubscriptionsContainer({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-x-3">
           <CreditCard className="h-8 w-8" />
-          <h1 className="text-primary text-3xl font-semibold">{t("billing.ui.subscriptions.title")}</h1>
+          <h1 className="text-[color:var(--title-color,var(--primary))] text-3xl font-semibold">
+            {t("billing.ui.subscriptions.title")}
+          </h1>
         </div>
         {subscriptions.length > 0 && (
           <Button onClick={() => onOpenWizard?.()}>

@@ -25,7 +25,6 @@ import { ScrollArea } from "../../../../shadcnui";
 import { isRemoteImageSrc } from "../../../../utils";
 import { FeatureInterface } from "../../../feature";
 import { FeatureService } from "../../../feature/data/feature.service";
-import { S3Interface } from "../../../s3";
 import { S3Service } from "../../../s3/data/s3.service";
 import { UserInterface } from "../../../user";
 import { useCurrentUserContext } from "../../../user/contexts";
@@ -159,21 +158,7 @@ function CompanyEditorInternal({
       onSubmit={async (values) => {
         // Upload logo to S3 if present
         if (values.logo && contentType && file) {
-          const s3: S3Interface = await S3Service.getPreSignedUrl({
-            key: values.logo,
-            contentType: contentType,
-            isPublic: true,
-          });
-
-          const response = await fetch(s3.url, {
-            method: "PUT",
-            headers: s3.headers,
-            body: file,
-          });
-
-          if (!response.ok) {
-            throw new Error(`S3 upload failed: ${response.status}`);
-          }
+          await S3Service.upload({ file, key: values.logo, contentType, isPublic: true });
         }
 
         const payload: CompanyInput = {
@@ -214,7 +199,7 @@ function CompanyEditorInternal({
       <div className="flex w-full items-start justify-between gap-x-4">
         <div className="flex w-96 flex-col justify-start gap-y-4">
           <FileUploader value={files} onValueChange={setFiles} dropzoneOptions={dropzone} className="w-full p-4">
-            <FileInput className="text-muted-foreground/50 rounded-lg outline-1 outline-dashed">
+            <FileInput className="text-muted-foreground rounded-lg outline-1 outline-dashed">
               <div className="flex w-full flex-col items-center justify-center pt-3 pb-4">
                 <div className="flex w-full flex-col items-center justify-center pt-3 pb-4">
                   {file || company?.logo ? (

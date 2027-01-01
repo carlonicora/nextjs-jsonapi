@@ -10,7 +10,7 @@ export function WaitlistSuccessState() {
   return (
     <div className="flex flex-col items-center justify-center space-y-4 py-8 text-center">
       <div className="bg-primary/10 rounded-full p-4">
-        <CheckCircle className="text-primary h-12 w-12" />
+        <CheckCircle className="text-[color:var(--title-icon-color,var(--primary))] h-12 w-12" />
       </div>
       <SectionHeader level={2}>{t("waitlist.success.title")}</SectionHeader>
       <p className="text-muted-foreground max-w-md">{t("waitlist.success.description")}</p>

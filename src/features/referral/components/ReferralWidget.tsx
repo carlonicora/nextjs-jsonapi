@@ -293,7 +293,7 @@ export function ReferralWidget({
       {!isDialog && (
         <div className="flex items-start gap-3">
           <div className="bg-primary/10 rounded-full p-2">
-            <Users className="text-primary h-5 w-5" />
+            <Users className="text-[color:var(--title-icon-color,var(--primary))] h-5 w-5" />
           </div>
           <div className="flex flex-col gap-1">
             <SectionHeader>{text.title}</SectionHeader>

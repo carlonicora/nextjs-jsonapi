@@ -83,6 +83,7 @@ export const useAdminCompanyPaymentTableStructure: UseTableStructureHook<AdminPa
       cell: ({ row }: { row: Row<TableContent<AdminPaymentRow>> }) => (
         <span data-testid="admin-company-payment-for">{forLabel(row.original.jsonApiData)}</span>
       ),
+      meta: { className: "list-cell-wrap" },
       enableHiding: false,
     }),
     [AdminPaymentFields.status]: () => ({

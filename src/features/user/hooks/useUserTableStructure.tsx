@@ -57,6 +57,7 @@ export const useUserTableStructure: UseTableStructureHook<UserInterface, UserFie
           </Link>
         );
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: true,
       enableHiding: false,
     }),
@@ -82,6 +83,7 @@ export const useUserTableStructure: UseTableStructureHook<UserInterface, UserFie
 
         return <Link href={generateUrl({ page: Modules.Company, id: company.id })}>{company.name}</Link>;
       },
+      meta: { className: "list-cell-wrap" },
       enableSorting: false,
       enableHiding: false,
     }),

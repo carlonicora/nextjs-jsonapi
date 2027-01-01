@@ -44,7 +44,9 @@ export function PaymentMethodsContainer() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-x-3">
           <CreditCard className="h-8 w-8" />
-          <h1 className="text-primary text-3xl font-semibold">{t("billing.ui.payment_methods.title")}</h1>
+          <h1 className="text-[color:var(--title-color,var(--primary))] text-3xl font-semibold">
+            {t("billing.ui.payment_methods.title")}
+          </h1>
         </div>
         <Button onClick={() => setShowAddPaymentMethod(true)}>{t("billing.ui.payment_methods.add")}</Button>
       </div>

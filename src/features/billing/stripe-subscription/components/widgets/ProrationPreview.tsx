@@ -13,12 +13,14 @@ export function ProrationPreview({ preview }: ProrationPreviewProps) {
   const fmt = useBillingFormatOptions();
   return (
     <div className="bg-primary/10 border-primary/30 rounded-lg border p-4">
-      <h4 className="text-primary mb-3 font-semibold">{t("billing.ui.proration.title")}</h4>
+      <h4 className="text-[color:var(--title-color,var(--primary))] mb-3 font-semibold">
+        {t("billing.ui.proration.title")}
+      </h4>
 
       <div className="space-y-2">
         {preview.lineItems.map((item, index) => (
           <div key={index} className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{item.description}</span>
+            <span className="text-foreground">{item.description}</span>
             <span className={`font-medium ${item.amount < 0 ? "text-success" : "text-foreground"}`}>
               {formatCurrency(item.amount, preview.currency, fmt)}
             </span>
@@ -33,7 +35,7 @@ export function ProrationPreview({ preview }: ProrationPreviewProps) {
         </div>
 
         {preview.lineItems.length > 0 && preview.lineItems[0].period && (
-          <div className="text-muted-foreground mt-2 text-xs">
+          <div className="text-foreground mt-2 text-xs">
             {t("billing.ui.proration.next_invoice", {
               amount: formatCurrency(preview.amountDue, preview.currency, fmt),
             })}

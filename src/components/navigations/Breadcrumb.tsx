@@ -38,8 +38,9 @@ function BreadcrumbDesktop({
   const [open, setOpen] = useState<boolean>(false);
 
   return (
-    <UIBreadcrumb>
-      <BreadcrumbList>
+    // One line, whatever the text size: the header has a fixed height. Names that do not fit end in dots.
+    <UIBreadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap whitespace-nowrap [&_a]:truncate [&>[data-slot=breadcrumb-item]]:min-w-0 [&>[data-slot=breadcrumb-separator]]:shrink-0">
         {showRoot && (
           <>
             <BreadcrumbItem>
@@ -57,13 +58,16 @@ function BreadcrumbDesktop({
                   {items[0].name}
                 </Link>
               ) : (
-                <>{items[0].name}</>
+                <span className="truncate">{items[0].name}</span>
               )}
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <DropdownMenu open={open} onOpenChange={setOpen}>
-                <DropdownMenuTrigger className="flex items-center gap-1" aria-label={t("ui.labels.toggle_menu")}>
+                <DropdownMenuTrigger
+                  className="flex shrink-0 items-center gap-1"
+                  aria-label={t("ui.labels.toggle_menu")}
+                >
                   <BreadcrumbEllipsis className="h-4 w-4" label={t("ui.labels.more")} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
@@ -86,7 +90,7 @@ function BreadcrumbDesktop({
                       {item.name}
                     </Link>
                   ) : (
-                    <>{item.name}</>
+                    <span className="truncate">{item.name}</span>
                   )}
                 </BreadcrumbItem>
                 {index < items.slice(-ITEMS_TO_DISPLAY + 2).length - 1 && <BreadcrumbSeparator />}
@@ -103,7 +107,7 @@ function BreadcrumbDesktop({
                       {item.name}
                     </Link>
                   ) : (
-                    <>{item.name}</>
+                    <span className="truncate">{item.name}</span>
                   )}
                 </BreadcrumbItem>
                 {index < items.length - 1 && <BreadcrumbSeparator />}
