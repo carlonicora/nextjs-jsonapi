@@ -1,3 +1,9 @@
+## [6.78.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.77.2...v6.78.0) (2027-01-01)
+
+### 🚀 Features
+
+* PickerField and PickerBox draw the field of a picker, for an app to use in its own pickers; a long name stays on one line and ends in dots, and on a phone the field is as tall as an input; the user and how-to pickers use it, and no longer take the sort of the list behind them; the user picker shows two initials, so a name of three or more words stays inside the circle; a generated picker uses PickerField, has its own sort key, marks the form as changed and mirrors in a right-to-left language ([50ac0f3](https://github.com/carlonicora/nextjs-jsonapi/commit/50ac0f341602cc61d79a397498706cc43f46fde6))
+
 ## [6.77.2](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.77.1...v6.77.2) (2027-01-01)
 
 ### 🐛 Bug Fixes
