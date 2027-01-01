@@ -1,3 +1,9 @@
+## [6.77.2](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.77.1...v6.77.2) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* EndpointCreator encodes the value of every query parameter, so a search for "Rossi & Figli" reaches the API whole, and so does a text with #, + or %; commas and colons stay readable, and keys, ids and paths are not encoded; callers of addAdditionalParam now pass the raw text, because a value they encode themselves is encoded twice; an app that also uses @carlonicora/nja-integrations must update both packages at once ([3637938](https://github.com/carlonicora/nextjs-jsonapi/commit/36379380d190f9d0d49f044ba043f14bcaafd25c))
+
 ## [6.77.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.77.0...v6.77.1) (2027-01-01)
 
 ### 🐛 Bug Fixes
