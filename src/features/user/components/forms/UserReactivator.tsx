@@ -41,11 +41,9 @@ function UserReactivatorInterface({ user, propagateChanges }: UserReactivatorPro
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger>
-        <Button size="sm">
-          <UserCheckIcon className="me-3 h-3.5 w-3.5" />
-          {t(`user.buttons.reactivate`)}
-        </Button>
+      <DialogTrigger render={<Button size="sm" />}>
+        <UserCheckIcon className="me-3 h-3.5 w-3.5" />
+        {t(`user.buttons.reactivate`)}
       </DialogTrigger>
       <DialogContent className={`flex max-h-[70vh] max-w-3xl flex-col overflow-y-auto`}>
         <DialogHeader>

@@ -100,7 +100,7 @@ export function TabsContainer({
               key={tab.label}
               value={tab.label}
               className={cn(
-                `${navigation ? `text-muted-foreground border-accent data-[state=active]:text-foreground hover:text-foreground cursor-pointer rounded-none bg-transparent pb-2 text-sm font-light hover:border-0 data-[state=active]:border-b data-[state=active]:font-medium data-[state=active]:shadow-none` : `text-primary text-xs`}`,
+                `${navigation ? `text-muted-foreground border-accent data-active:text-foreground hover:text-foreground cursor-pointer rounded-none bg-transparent pb-2 text-sm font-light hover:border-0 data-active:border-b data-active:font-medium data-active:shadow-none` : `text-primary text-xs`}`,
                 tabsTriggerClassName,
               )}
             >

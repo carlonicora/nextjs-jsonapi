@@ -121,7 +121,16 @@ export function useDataListRetriever<T>(params: {
   const [meta, setMeta] = useState<Record<string, any> | undefined>(undefined);
   const [nextPage, setNextPage] = useState<string | undefined>(undefined);
   const [previousPage, setPreviousPage] = useState<string | undefined>(undefined);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoaded, setIsLoadedState] = useState(false);
+  /**
+   * `isLoaded` as of now, not as of the last render. The effects of a render that was on screen when the load ended
+   * run after it with the old state, and would load the list a second time.
+   */
+  const isLoadedNowRef = useRef(false);
+  const setIsLoaded = useCallback((loaded: boolean) => {
+    isLoadedNowRef.current = loaded;
+    setIsLoadedState(loaded);
+  }, []);
   const [error, setError] = useState<unknown>(undefined);
   const [ready, setReady] = useState<boolean>(params.ready ?? true);
   /** Raised when a fetch or a reload ends with a reload owed: an effect starts it after the commit. */
@@ -416,7 +425,7 @@ export function useDataListRetriever<T>(params: {
   // and ready effect fired simultaneously on initial render
   useEffect(() => {
     // Only fetch if ready and haven't loaded yet
-    if (ready && sortReady && filtersReady && !isLoaded) {
+    if (ready && sortReady && filtersReady && !isLoadedNowRef.current) {
       fetchData({ isRefresh: true });
     }
   }, [ready, sortReady, filtersReady, fetchData]);

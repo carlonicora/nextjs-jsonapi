@@ -538,21 +538,8 @@ export function RoundPageContainer({
                 <Tabs
                   value={resolvedTab}
                   onValueChange={handleTabChange}
-                  // Horizontal orientation (NOT vertical): shadcn Tabs style their
-                  // list/triggers off the ancestor `group/tabs` data-orientation, so a
-                  // vertical rail leaks `flex-col` etc. into any nested horizontal
-                  // sub-tabs in the content (stacking them into a broken column). The
-                  // flush-left rail is produced purely by the explicit flex classes on
-                  // the <aside>/<TabsList> below, so orientation is free to be
-                  // horizontal here. `data-[orientation=horizontal]:flex-row` overrides
-                  // the shadcn root's default `data-[orientation=horizontal]:flex-col`
-                  // to keep the rail and content side by side.
-                  orientation="horizontal"
-                  className={cn(
-                    `flex min-w-0 grow data-[orientation=horizontal]:flex-row`,
-                    isFixed && !mobileFlow && `h-full`,
-                    innerClip,
-                  )}
+                  rail
+                  className={cn(`flex min-w-0 grow`, isFixed && !mobileFlow && `h-full`, innerClip)}
                 >
                   {/* Flush-left section rail — md and up */}
                   <aside
@@ -575,7 +562,7 @@ export function RoundPageContainer({
                         actually have contrast. Apps with long section labels
                         happen to look correct under `w-fit` purely by accident
                         of label length. */}
-                    <TabsList rail className="flex h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0">
+                    <TabsList className="flex h-auto w-full flex-col items-stretch gap-0.5 bg-transparent p-0">
                       {ungrouped.map((tab) => (
                         <TabsTrigger
                           key={tabValue(tab)}

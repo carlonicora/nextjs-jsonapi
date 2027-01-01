@@ -12,6 +12,7 @@ import { useTabsDesign } from "../../contexts/TabsDesignContext";
 const TabsActiveValueContext = createContext<unknown>(undefined);
 
 const TabsOrientationContext = createContext<TabsPrimitive.Root.Props["orientation"]>("horizontal");
+const TabsRailContext = createContext(false);
 
 // Which look a list has, so each tab follows the list it is in:
 // the grey box, the app's design, or the design's vertical menu.
@@ -19,41 +20,50 @@ type TabsLook = "box" | "design" | "rail";
 const TabsLookContext = createContext<TabsLook>("box");
 
 // What every tab needs, whatever it looks like: alignment, disabled state, icons.
-// Base UI marks a disabled tab with `data-disabled`, never with `disabled`, so only
-// the `data-disabled:` class stops a disabled tab from reacting to the pointer.
+// Base UI marks a disabled tab with `data-disabled`, never with `disabled`.
 const tabLayoutClass =
-  "relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
+  "relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5";
 // Drawn outside the tab, so only a list that does not scroll can use it.
 const tabFocusRingClass =
   "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring focus-visible:ring-[3px] focus-visible:outline-1";
 
+type TabsProps = TabsPrimitive.Root.Props & {
+  /** For `RoundPageContainer`'s side menu only: a vertical list whose page can hold other rows of tabs. */
+  rail?: boolean;
+};
+
 function Tabs({
   className,
-  orientation = "horizontal",
+  rail = false,
+  orientation = rail ? "vertical" : "horizontal",
   value,
   defaultValue,
   onValueChange,
   ...props
-}: TabsPrimitive.Root.Props) {
+}: TabsProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState<unknown>(defaultValue);
   const activeValue = value !== undefined ? value : uncontrolledValue;
 
   return (
     <TabsOrientationContext.Provider value={orientation}>
-      <TabsActiveValueContext.Provider value={activeValue}>
-        <TabsPrimitive.Root
-          data-slot="tabs"
-          data-orientation={orientation}
-          className={cn("gap-2 group/tabs flex data-[orientation=horizontal]:flex-col", className)}
-          value={value}
-          defaultValue={defaultValue}
-          onValueChange={(newValue, eventDetails) => {
-            setUncontrolledValue(newValue);
-            onValueChange?.(newValue, eventDetails);
-          }}
-          {...props}
-        />
-      </TabsActiveValueContext.Provider>
+      <TabsRailContext.Provider value={rail}>
+        <TabsActiveValueContext.Provider value={activeValue}>
+          <TabsPrimitive.Root
+            data-slot="tabs"
+            orientation={orientation}
+            // The styles of a row of tabs follow every `group/tabs` around it. The side menu
+            // has the page inside it, so without the class the rows in the page stay rows.
+            className={cn("gap-2 flex data-[orientation=horizontal]:flex-col", !rail && "group/tabs", className)}
+            value={value}
+            defaultValue={defaultValue}
+            onValueChange={(newValue, eventDetails) => {
+              setUncontrolledValue(newValue);
+              onValueChange?.(newValue, eventDetails);
+            }}
+            {...props}
+          />
+        </TabsActiveValueContext.Provider>
+      </TabsRailContext.Provider>
     </TabsOrientationContext.Provider>
   );
 }
@@ -74,21 +84,17 @@ const tabsListVariants = cva(
   },
 );
 
-type TabsListProps = TabsPrimitive.List.Props &
-  (
-    | { variant?: VariantProps<typeof tabsListVariants>["variant"]; rail?: false }
-    /** `rail` is for `RoundPageContainer`'s vertical menu only. */
-    | { variant?: "default"; rail: true }
-  );
+type TabsListProps = TabsPrimitive.List.Props & { variant?: VariantProps<typeof tabsListVariants>["variant"] };
 
 // `relative`: Base UI scrolls the focused tab into view by its offset from the list,
 // and the browser measures that offset from the nearest positioned element.
 const tabsListLayoutClass = "group/tabs-list relative inline-flex items-center justify-center";
 
-function TabsList({ className, variant = "default", rail, ...props }: TabsListProps) {
+function TabsList({ className, variant = "default", ...props }: TabsListProps) {
   const design = useTabsDesign();
   const orientation = useContext(TabsOrientationContext);
-  const designApplies = !!design && variant === "default" && orientation !== "vertical";
+  const rail = useContext(TabsRailContext);
+  const designApplies = !!design && variant === "default" && (rail || orientation !== "vertical");
   const look: TabsLook = !designApplies ? "box" : rail ? "rail" : "design";
 
   return (
@@ -118,7 +124,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     lookClass = cn(tabLayoutClass, tabFocusRingClass, className, design.railTrigger);
   } else {
     lookClass = cn(
-      "gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-xs font-medium group-data-vertical/tabs:py-[calc(--spacing(1.25))] [&_svg:not([class*='size-'])]:size-3.5 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring text-foreground/60 hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-xs font-medium group-data-vertical/tabs:py-[calc(--spacing(1.25))] [&_svg:not([class*='size-'])]:size-3.5 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring text-foreground/60 hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start focus-visible:ring-[3px] focus-visible:outline-1 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
       "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
       "data-active:bg-background dark:data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 data-active:text-foreground",
       "after:bg-foreground after:absolute after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
