@@ -62,8 +62,8 @@ function publicPostsListEndpoint(params: {
 }): string {
   const endpoint = new EndpointCreator({ endpoint: publicPostsEndpoint() });
   endpoint.addAdditionalParam("language", params.language);
-  if (params.categorySlug) endpoint.addAdditionalParam("category", encodeURIComponent(params.categorySlug));
-  if (params.search) endpoint.addAdditionalParam("search", encodeURIComponent(params.search));
+  if (params.categorySlug) endpoint.addAdditionalParam("category", params.categorySlug);
+  if (params.search) endpoint.addAdditionalParam("search", params.search);
   endpoint.addAdditionalParam("page[size]", String(params.size));
   if (params.offset) endpoint.addAdditionalParam("page[offset]", String(params.offset));
   return endpoint.generate();

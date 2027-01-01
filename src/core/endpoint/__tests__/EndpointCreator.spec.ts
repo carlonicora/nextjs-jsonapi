@@ -160,4 +160,41 @@ describe("EndpointCreator", () => {
       expect(creator.generate()).toBe("users/1/posts");
     });
   });
+
+  describe("encoding of the query values", () => {
+    it.each([
+      ["Rossi & Figli", "Rossi%20%26%20Figli"],
+      ["C#", "C%23"],
+      ["a+b", "a%2Bb"],
+      ["100%", "100%25"],
+      ["50%25", "50%2525"],
+      ["10:30", "10:30"],
+      ["draft,sent", "draft,sent"],
+    ])("sends %s whole", (text, sent) => {
+      const address = new EndpointCreator({ endpoint: "orders" })
+        .addAdditionalParam("search", text)
+        .addAdditionalParam("fetchAll", "true")
+        .generate();
+
+      expect(address).toBe(`orders?search=${sent}&fetchAll=true`);
+      expect(new URLSearchParams(address.split("?")[1]).get("search")).toBe(text);
+    });
+
+    it("joins an array with commas and encodes its items", () => {
+      const address = new EndpointCreator({ endpoint: "orders" }).addAdditionalParam("tags", ["a&b", "c"]).generate();
+      expect(address).toBe("orders?tags=a%26b,c");
+      expect(new URLSearchParams(address.split("?")[1]).get("tags")).toBe("a&b,c");
+    });
+
+    it("encodes the values given to the constructor, and leaves keys, id and childId as they are", () => {
+      const address = new EndpointCreator({
+        endpoint: "orders",
+        id: "a%2Fb",
+        childEndpoint: "lines",
+        childId: "c%2Fd",
+        additionalParams: [{ key: "filter[name]", value: "a&b" }],
+      }).generate();
+      expect(address).toBe("orders/a%2Fb/lines/c%2Fd?filter[name]=a%26b");
+    });
+  });
 });

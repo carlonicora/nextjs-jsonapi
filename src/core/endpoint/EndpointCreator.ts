@@ -9,6 +9,10 @@ export type EndpointQuery = {
   additionalParams?: { key: string; value: string | string[] }[];
 };
 
+function encodeQueryValue(value: string | string[]): string {
+  return encodeURIComponent(String(value)).replace(/%2C/g, ",").replace(/%3A/g, ":");
+}
+
 export class EndpointCreator {
   private _endpoint: EndpointQuery;
 
@@ -52,6 +56,7 @@ export class EndpointCreator {
     this._endpoint.additionalParams = value;
   }
 
+  /** `value` is the raw text: `generate()` encodes it. */
   addAdditionalParam(key: string, value: string | string[]): EndpointCreator {
     if (!this._endpoint.additionalParams) this._endpoint.additionalParams = [];
     this._endpoint.additionalParams.push({ key, value });
@@ -83,7 +88,9 @@ export class EndpointCreator {
   generate(): string {
     let additionalParams = "";
     if (this._endpoint.additionalParams) {
-      additionalParams = this._endpoint.additionalParams.map((param) => `${param.key}=${param.value}`).join("&");
+      additionalParams = this._endpoint.additionalParams
+        .map((param) => `${param.key}=${encodeQueryValue(param.value)}`)
+        .join("&");
     }
 
     let response = ``;
