@@ -196,8 +196,8 @@ function CompanyEditorInternal({
       dialogOpen={dialogOpen}
       onDialogOpenChange={handleDialogOpenChange}
     >
-      <div className="flex w-full items-start justify-between gap-x-4">
-        <div className="flex w-96 flex-col justify-start gap-y-4">
+      <div className="flex w-full flex-col items-start justify-between gap-4 md:flex-row">
+        <div className="flex w-full flex-col justify-start gap-y-4 md:w-96">
           <FileUploader value={files} onValueChange={setFiles} dropzoneOptions={dropzone} className="w-full p-4">
             <FileInput className="text-muted-foreground rounded-lg outline-1 outline-dashed">
               <div className="flex w-full flex-col items-center justify-center pt-3 pb-4">
@@ -213,7 +213,7 @@ function CompanyEditorInternal({
                   ) : (
                     <>
                       <UploadIcon className="my-4 h-8 w-8" />
-                      <p className="mb-1 flex w-full text-center text-sm">{t(`company.click_drag_logo`)}</p>
+                      <p className="mb-1 w-full text-center text-sm">{t(`company.click_drag_logo`)}</p>
                     </>
                   )}
                 </div>
@@ -221,7 +221,7 @@ function CompanyEditorInternal({
             </FileInput>
           </FileUploader>
         </div>
-        <div className="flex w-full flex-col justify-start gap-y-4">
+        <div className="flex w-full min-w-0 flex-col justify-start gap-y-4">
           <FormInput
             form={form}
             id="name"
@@ -241,7 +241,7 @@ function CompanyEditorInternal({
           />
         </div>
         {canAccessFeatures && (
-          <div className="flex w-96 flex-col justify-start gap-y-4">
+          <div className="flex w-full flex-col justify-start gap-y-4 md:w-96">
             <ScrollArea className="h-max">
               <FormFeatures form={form} name={t(`company.features_and_modules`)} features={features} />
             </ScrollArea>

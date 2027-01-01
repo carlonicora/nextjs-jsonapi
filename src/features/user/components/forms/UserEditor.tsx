@@ -242,7 +242,7 @@ function UserEditorInternal({
       onDialogOpenChange={handleDialogOpenChange}
     >
       <div className="flex w-full flex-col gap-y-4">
-        <div className="flex w-full gap-x-4">
+        <div className="flex w-full flex-col gap-4 md:flex-row">
           <div className="flex w-40 flex-col gap-y-4">
             <UserAvatarEditor
               user={user}
@@ -252,7 +252,7 @@ function UserEditorInternal({
               setResetImage={setResetImage}
             />
           </div>
-          <div className="flex w-full flex-col justify-start gap-y-4">
+          <div className="flex w-full min-w-0 flex-col justify-start gap-y-4">
             <FormInput
               form={form}
               id="name"
