@@ -6,18 +6,21 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Two guides with the SAME title: cmdk derives an item's value from its text when no
 // `value` is given, so without a unique value both rows highlight together.
-const guides = [
-  { id: "h1", name: "Come creare una pratica" },
-  { id: "h2", name: "Come creare una pratica" },
-  { id: "h3", name: "Gestire i contatti" },
-];
-
-const { searchSpy } = vi.hoisted(() => ({ searchSpy: vi.fn() }));
+const { searchSpy, sortKeys, guides } = vi.hoisted(() => ({
+  searchSpy: vi.fn(),
+  sortKeys: [] as (string | undefined)[],
+  guides: [
+    { id: "h1", name: "Come creare una pratica" },
+    { id: "h2", name: "Come creare una pratica" },
+    { id: "h3", name: "Gestire i contatti" },
+  ],
+}));
 
 vi.mock("../../../../hooks", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../../hooks")>()),
   // Stands in for the server-side search: `search(term)` narrows the list by title.
-  useDataListRetriever: () => {
+  useDataListRetriever: (params: { sortKey?: string }) => {
+    sortKeys.push(params.sortKey);
     const [data, setData] = useState<any[]>(guides);
     const search = useCallback(async (term: string) => {
       searchSpy(term);
@@ -37,8 +40,8 @@ beforeAll(() => {
 });
 
 let formRef: any;
-function Host() {
-  const form = useForm<{ howTo?: { id: string } }>();
+function Host({ value }: { value?: { id: string; name: string } }) {
+  const form = useForm<{ howTo?: { id: string } }>({ defaultValues: { howTo: value } });
   useEffect(() => {
     formRef = form;
   });
@@ -72,6 +75,24 @@ describe("HowToSelector", () => {
     expect(formRef.getValues("howTo")).toEqual({ id: "h2", name: "Come creare una pratica" });
   });
 
+  it("keeps the value and the placeholder on one line", () => {
+    const expectOneLine = (text: string) => {
+      const shown = screen.getByText(text);
+      expect(shown).toHaveClass("min-w-0", "flex-1", "truncate", "text-start");
+      expect(shown.parentElement).toHaveClass("border-input", "h-7", "max-md:h-10");
+      expect(shown.closest("[data-slot=popover-trigger]")).toHaveClass("min-w-0");
+    };
+
+    const empty = render(<Host />);
+    expectOneLine("pick");
+    expect(empty.container.querySelectorAll("svg.lucide-circle-x")).toHaveLength(0);
+    empty.unmount();
+
+    const chosen = render(<Host value={guides[2]} />);
+    expectOneLine("Gestire i contatti");
+    expect(chosen.container.querySelectorAll("svg.lucide-circle-x")).toHaveLength(1);
+  });
+
   it("still filters the list when the user types", async () => {
     const list = await openList();
     await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(3));
@@ -81,5 +102,11 @@ describe("HowToSelector", () => {
     await waitFor(() => expect(searchSpy).toHaveBeenCalledWith("contatti"));
     await waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(1));
     expect(within(list).getByRole("option", { name: "Gestire i contatti" })).toBeInTheDocument();
+  });
+
+  it("has its own sort key, so it does not take the sort of the list behind it", () => {
+    sortKeys.length = 0;
+    render(<Host />);
+    expect(new Set(sortKeys)).toEqual(new Set(["how-to-selector"]));
   });
 });

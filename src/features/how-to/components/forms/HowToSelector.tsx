@@ -1,19 +1,11 @@
 "use client";
 
-import { CircleX, RefreshCwIcon, SearchIcon, XIcon } from "lucide-react";
+import { RefreshCwIcon, SearchIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import {
-  Command,
-  CommandItem,
-  CommandList,
-  Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "../../../../shadcnui";
-import { FormFieldWrapper } from "../../../../components";
+import { Command, CommandItem, CommandList, Input, Popover, PopoverContent } from "../../../../shadcnui";
+import { FormFieldWrapper, PickerField } from "../../../../components";
 import { Modules } from "../../../../core";
 import { DataListRetriever, useDataListRetriever, useDebounce } from "../../../../hooks";
 import { HowToInterface } from "../../data/HowToInterface";
@@ -51,6 +43,8 @@ export default function HowToSelector({
     },
     retrieverParams: {},
     module: Modules.HowTo,
+    // Its own key: the default one is the list's, whose sort a picker does not take.
+    sortKey: "how-to-selector",
   });
 
   const search = useCallback(
@@ -95,27 +89,12 @@ export default function HowToSelector({
       <FormFieldWrapper form={form} name={id} label={label} isRequired={isRequired}>
         {(field: any) => (
           <Popover open={open} onOpenChange={setOpen} modal={true}>
-            <div className="flex w-full flex-row items-center justify-between">
-              <PopoverTrigger className="w-full">
-                <div className="flex w-full flex-row items-center justify-start rounded-md">
-                  {field.value ? (
-                    <div className="bg-input/20 dark:bg-input/30 border-input flex h-7 w-full flex-row items-center justify-start rounded-md border px-2 py-0.5 text-sm md:text-xs/relaxed">
-                      <span>{field.value?.name ?? ""}</span>
-                    </div>
-                  ) : (
-                    <div className="bg-input/20 dark:bg-input/30 border-input text-muted-foreground flex h-7 w-full flex-row items-center justify-start rounded-md border px-2 py-0.5 text-sm md:text-xs/relaxed">
-                      {placeholder ?? t(`generic.search.placeholder`, { type: t(`entities.howtos`, { count: 1 }) })}
-                    </div>
-                  )}
-                </div>
-              </PopoverTrigger>
-              {field.value && (
-                <CircleX
-                  className="text-muted hover:text-destructive ms-2 h-4 w-4 shrink-0 cursor-pointer"
-                  onClick={() => setHowTo()}
-                />
-              )}
-            </div>
+            <PickerField
+              hasValue={!!field.value}
+              value={field.value?.name ?? ""}
+              placeholder={placeholder ?? t(`generic.search.placeholder`, { type: t(`entities.howtos`, { count: 1 }) })}
+              onClear={() => setHowTo()}
+            />
             <PopoverContent align="start" className="w-(--anchor-width)">
               <Command shouldFilter={false}>
                 <div className="relative mb-2 w-full">

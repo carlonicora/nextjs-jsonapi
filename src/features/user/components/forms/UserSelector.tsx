@@ -1,23 +1,12 @@
 "use client";
 
-import { CircleX, RefreshCwIcon, SearchIcon, XIcon } from "lucide-react";
+import { RefreshCwIcon, SearchIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FormFieldWrapper } from "../../../../components/forms";
+import { FormFieldWrapper, PickerField } from "../../../../components/forms";
 import { Modules } from "../../../../core";
 import { DataListRetriever, useDataListRetriever, useDebounce } from "../../../../hooks";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Command,
-  CommandItem,
-  CommandList,
-  Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "../../../../shadcnui";
+import { Command, CommandItem, CommandList, Input, Popover, PopoverContent } from "../../../../shadcnui";
 import { UserInterface } from "../../data";
 import { UserService } from "../../data/user.service";
 import { UserAvatar } from "../widgets";
@@ -47,6 +36,8 @@ export function UserSelector({ id, form, label, placeholder, onChange, isRequire
     },
     retrieverParams: {},
     module: Modules.User,
+    // Its own key: the default one is the list's, whose sort a picker does not take.
+    sortKey: "user-selector",
   });
 
   const search = useCallback(
@@ -91,37 +82,19 @@ export function UserSelector({ id, form, label, placeholder, onChange, isRequire
       <FormFieldWrapper form={form} name={id} label={label} isRequired={isRequired}>
         {(field) => (
           <Popover open={open} onOpenChange={setOpen} modal={true}>
-            <div className="flex w-full flex-row items-center justify-between">
-              <PopoverTrigger className="w-full">
-                <div className="flex w-full flex-row items-center justify-start rounded-md">
-                  {field.value ? (
-                    <div className="bg-input/20 dark:bg-input/30 border-input flex h-7 w-full flex-row items-center justify-start rounded-md border px-2 py-0.5 text-sm md:text-xs/relaxed">
-                      <div className="*:ring-border *:ring-1">
-                        <Avatar className={`me-2 h-4 w-4`}>
-                          <AvatarImage src={field.value?.avatar} />
-                          <AvatarFallback>
-                            {field.value?.name
-                              ? field.value?.name.split(" ").map((name: string) => name.charAt(0).toUpperCase())
-                              : "X"}
-                          </AvatarFallback>
-                        </Avatar>
-                      </div>
-                      <span>{field.value?.name ?? ""}</span>
-                    </div>
-                  ) : (
-                    <div className="bg-input/20 dark:bg-input/30 border-input text-muted-foreground flex h-7 w-full flex-row items-center justify-start rounded-md border px-2 py-0.5 text-sm md:text-xs/relaxed">
-                      {placeholder ?? t(`ui.search.placeholder`, { type: t(`entities.users`, { count: 1 }) })}
-                    </div>
-                  )}
-                </div>
-              </PopoverTrigger>
-              {field.value && (
-                <CircleX
-                  className="text-muted hover:text-destructive ms-2 h-4 w-4 shrink-0 cursor-pointer"
-                  onClick={() => setUser()}
+            <PickerField
+              hasValue={!!field.value}
+              value={field.value?.name ?? ""}
+              placeholder={placeholder ?? t(`ui.search.placeholder`, { type: t(`entities.users`, { count: 1 }) })}
+              leading={
+                <UserAvatar
+                  user={{ ...field.value, name: field.value?.name || "X" }}
+                  className="me-2 h-4 w-4"
+                  showTooltip={false}
                 />
-              )}
-            </div>
+              }
+              onClear={() => setUser()}
+            />
             <PopoverContent align="start" className="w-(--anchor-width)">
               <Command shouldFilter={false}>
                 <div className="relative mb-2 w-full">
