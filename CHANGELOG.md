@@ -1,3 +1,9 @@
+## [6.79.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.78.2...v6.79.0) (2027-01-01)
+
+### 🚀 Features
+
+* the look of the vertical section menu can be used outside the page shell, for the sections of a form: railTriggerClass and railListClass are exported, to be used with <Tabs rail>; the menu itself looks as before ([ca6fed2](https://github.com/carlonicora/nextjs-jsonapi/commit/ca6fed2cda8c266472c665a116aead76b41eca5a))
+
 ## [6.78.2](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.78.1...v6.78.2) (2027-01-01)
 
 ### 🐛 Bug Fixes
