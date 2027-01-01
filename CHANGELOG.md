@@ -1,3 +1,9 @@
+## [6.77.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.76.0...v6.77.0) (2027-01-01)
+
+### 🚀 Features
+
+* an app can set the colour and weight of titles, title icons and the section line apart from its main colour, with the CSS variables --title-color, --title-icon-color, --title-weight and --title-line-color, and the height of the header row with --header-row-min-h; an app that sets none keeps its titles as before; text and notices in billing, the credits tooltip, markdown and text comparison are readable in light and dark mode, an OAuth app shows its status in green or grey and an inactive one is no longer faded; list columns with long text carry the classes list-cell-wrap and list-cell-clamp, for the app to style; a breadcrumb stays on one line and long names end in dots, and a recent page takes up to two lines; a how-to description written in the editor shows as rich text in the list; a failed password reset or invitation shows the error it got ([4c285e3](https://github.com/carlonicora/nextjs-jsonapi/commit/4c285e3a7331f8d3a6039e26fc617beac594e56d))
+
 ## [6.76.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.75.0...v6.76.0) (2026-12-31)
 
 ### 🚀 Features
