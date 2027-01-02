@@ -10,6 +10,8 @@ import { openMemoryDeviceStore } from "../../store/lifecycle";
 import type { OfflineConfig } from "../../types";
 import { offlineModules } from "../models/offline.modules";
 
+export { isOwnRoot, ownerOf, playedRootKind } from "../../__tests__/offline-fixtures";
+
 export class TestModel extends AbstractApiData {
   rehydrate(): this {
     return this;

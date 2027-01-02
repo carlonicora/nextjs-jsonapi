@@ -3,6 +3,7 @@ import { getOfflineConfig, getOfflineStore, OfflineUnavailableError, rootKinds }
 import { rootIdForResource, linkKindFor, linkKindsOf, linksOfKind } from "./generic-answers";
 import { splitApiUrl } from "./local-transport";
 import { matchPattern } from "./router";
+import { kindOfRoot, writeThroughRootOf } from "./root-access";
 import type { DeviceStore, StoredLink } from "./store/DeviceStore";
 import type { OfflineTypeConfig } from "./types";
 import { cacheArtworkImage, imageUrlOf } from "./sync/artwork-cache";
@@ -90,6 +91,7 @@ async function storeResource(
   images: ImageChange[],
 ): Promise<void> {
   const config = getOfflineConfig();
+  const skipsWriteThrough = rootKinds(config).some((kind) => kind.skipWriteThrough);
   if (!resource?.type || !resource?.id) return;
   if (!config.types.some((typeConfig) => typeConfig.module.name === resource.type)) return;
   // A record with unsent local changes keeps them: the next sync, once they are sent, brings
@@ -98,11 +100,15 @@ async function storeResource(
 
   const existing = await store.getRecord(resource.type, resource.id);
   if (existing && existing.base !== null) return;
-  const rootId = existing?.rootId ?? (await rootIdForResource(store, config, resource)) ?? pathRootId;
+  const rootId = existing
+    ? await writeThroughRootOf(store, config, existing)
+    : ((await rootIdForResource(store, config, resource)) ?? pathRootId);
   // A record that belongs to no root record on this device waits for the next sync.
   if (!rootId) return;
   // Only the root records the device keeps are written through (never a player's root record).
   if (!kept.has(rootId)) return;
+  // A new record of a root that is not written through waits for the next sync.
+  if (!existing && skipsWriteThrough && (await kindOfRoot(store, config, rootId))?.skipWriteThrough) return;
 
   // An answer can carry a sparse resource (fields limited): it is merged onto what is stored.
   const before = existing?.resource ?? {};
@@ -151,6 +157,9 @@ export async function writeThrough(request: WriteThroughRequest, response: ApiDa
       for (const typeConfig of config.types) {
         const params = matchPattern([typeConfig.module, ":id"], path);
         if (params) {
+          // Held only by roots that are not written through: the next sync removes it.
+          const existing = await store.getRecord(typeConfig.module.name, params.id);
+          if (existing && !(await writeThroughRootOf(store, config, existing))) return;
           await store.deleteRecord(typeConfig.module.name, params.id);
           return;
         }

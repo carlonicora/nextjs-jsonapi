@@ -1,5 +1,5 @@
 import { attachBrowserOnlineEvents, getOfflineState, setOfflineState } from "./state";
-import type { DeviceStore } from "./store/DeviceStore";
+import type { DeviceStore, StoredRecord } from "./store/DeviceStore";
 import {
   DEFAULT_DEVICE_WORKER_URL,
   DEFAULT_SQLITE_MODULE_URL,
@@ -165,7 +165,19 @@ export function refreshOfflineDeviceState(): void {
  * `extraRootKinds`. Library-internal (not exported from the entry).
  */
 export function rootKinds(config: OfflineConfig): OfflineRootKind[] {
-  return [{ module: config.rootModule, listSyncRoots: config.listSyncRoots }, ...(config.extraRootKinds ?? [])];
+  return [
+    {
+      module: config.rootModule,
+      listSyncRoots: config.listSyncRoots,
+      ...(config.claimsPrimaryRoot ? { claimsRoot: config.claimsPrimaryRoot } : {}),
+    },
+    ...(config.extraRootKinds ?? []),
+  ];
+}
+
+/** Whether a stored record is a root of `kind`: its module, and its `claimsRoot` when it has one. Library-internal. */
+export function kindClaims(kind: OfflineRootKind, record: StoredRecord): boolean {
+  return kind.module.name === record.type && (kind.claimsRoot?.(record) ?? true);
 }
 
 export function getOfflineConfig(): OfflineConfig {

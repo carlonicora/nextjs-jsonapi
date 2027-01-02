@@ -1,18 +1,30 @@
-import { getOfflineConfig, getOfflineStore, rootKinds } from "../config";
+import { getOfflineConfig, getOfflineStore, kindClaims, rootKinds } from "../config";
 import { setOfflineState } from "../state";
 import type { DeviceStore } from "../store/DeviceStore";
 import { isRootLocked } from "../store/lifecycle";
+import type { OfflineConfig, OfflineRootKind } from "../types";
 
 let _lastSyncRoots: string[] = [];
 let _lastExtraSyncRoots: string[] = [];
+let _lastSyncKinds: ReadonlyMap<string, OfflineRootKind> = new Map();
 
 /**
  * Remembers the root records the last online sync listed: `ids` of every kind, `extraIds` those
- * of the `extraRootKinds` among them.
+ * of the `extraRootKinds` among them, `kinds` the kind of each root record.
  */
-export function rememberSyncRoots(ids: string[], extraIds: string[] = []): void {
+export function rememberSyncRoots(
+  ids: string[],
+  extraIds: string[] = [],
+  kinds: ReadonlyMap<string, OfflineRootKind> = new Map(),
+): void {
   _lastSyncRoots = [...ids];
   _lastExtraSyncRoots = [...extraIds];
+  _lastSyncKinds = new Map(kinds);
+}
+
+/** The kind the last online sync listed a root record under. */
+export function lastSyncKindOf(rootId: string): OfflineRootKind | undefined {
+  return _lastSyncKinds.get(rootId);
 }
 
 /**
@@ -20,8 +32,7 @@ export function rememberSyncRoots(ids: string[], extraIds: string[] = []): void 
  * with waiting changes, and the last sync roots (a locked root record is never downloaded, so it
  * may have no stored record).
  */
-export async function knownRootIds(store: DeviceStore): Promise<string[]> {
-  const config = getOfflineConfig();
+export async function knownRootIds(store: DeviceStore, config: OfflineConfig = getOfflineConfig()): Promise<string[]> {
   const ids = new Set<string>(_lastSyncRoots);
   for (const kind of rootKinds(config)) {
     for (const record of await store.listRecords({ type: kind.module.name })) ids.add(record.id);
@@ -30,11 +41,13 @@ export async function knownRootIds(store: DeviceStore): Promise<string[]> {
   return [...ids].sort();
 }
 
-/** The known root records of the `extraRootKinds`: stored, or listed by the last sync. */
+/** The known root records of the `extraRootKinds`: stored and claimed by one, or listed by the last sync. */
 async function extraRootIds(store: DeviceStore): Promise<Set<string>> {
   const ids = new Set<string>(_lastExtraSyncRoots);
   for (const kind of getOfflineConfig().extraRootKinds ?? []) {
-    for (const record of await store.listRecords({ type: kind.module.name })) ids.add(record.id);
+    for (const record of await store.listRecords({ type: kind.module.name })) {
+      if (kindClaims(kind, record)) ids.add(record.id);
+    }
   }
   return ids;
 }

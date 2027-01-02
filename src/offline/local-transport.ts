@@ -9,6 +9,7 @@ import {
   needsConnectionAnswer,
   queuePath,
 } from "./generic-answers";
+import { isReadOnlyRecord, kindOfRoot, writableRootOf } from "./root-access";
 import { matchRoute } from "./router";
 import { setOfflineState } from "./state";
 import type { DeviceStore } from "./store/DeviceStore";
@@ -77,12 +78,16 @@ function toApiData(answer: OfflineAnswer): ApiData {
   };
 }
 
-/** The root record a custom write belongs to: a `<root>/:param` capture, a stored record named by a param, or the body. */
+/**
+ * The root record a custom write belongs to: a `<root>/:param` capture, a stored record named by a
+ * param, or the body. A queued write goes under a root that is not read-only.
+ */
 async function rootIdForCustomWrite(
   store: DeviceStore,
   pattern: OfflineRequest,
   params: Record<string, string>,
   rootSegmentParam: string | undefined,
+  queued: boolean,
 ): Promise<string | undefined> {
   const config = getOfflineConfig();
   if (rootSegmentParam && params[rootSegmentParam]) return params[rootSegmentParam];
@@ -90,10 +95,29 @@ async function rootIdForCustomWrite(
   for (const value of Object.values(params)) {
     for (const typeConfig of config.types) {
       const stored = await store.getRecord(typeConfig.module.name, value);
-      if (stored?.rootId) return stored.rootId;
+      if (stored?.rootId) return queued ? writableRootOf(store, config, stored) : stored.rootId;
     }
   }
-  return rootIdForResource(store, config, pattern.body?.data);
+  return rootIdForResource(store, config, pattern.body?.data, { includeReadOnly: !queued });
+}
+
+/** Whether a queued custom write touches a read-only root: the root it resolved to, or a record one of its params names. */
+async function touchesReadOnlyRoot(
+  store: DeviceStore,
+  rootId: string,
+  params: Record<string, string>,
+): Promise<boolean> {
+  const config = getOfflineConfig();
+  if (!rootKinds(config).some((kind) => kind.readOnly)) return false;
+  if ((await kindOfRoot(store, config, rootId))?.readOnly) return true;
+  for (const value of Object.values(params)) {
+    for (const typeConfig of config.types) {
+      const type = typeConfig.module.name;
+      if (!(await store.getRecord(type, value))) continue;
+      if (await isReadOnlyRecord(store, config, type, value)) return true;
+    }
+  }
+  return false;
 }
 
 async function refreshPendingCount(store: DeviceStore): Promise<void> {
@@ -141,7 +165,7 @@ export async function localTransport(request: LocalTransportRequest): Promise<Ap
       );
       const next = rootIndex >= 0 ? route.pattern[rootIndex + 1] : undefined;
       const rootParam = typeof next === "string" && next.startsWith(":") ? next.slice(1) : undefined;
-      return rootIdForCustomWrite(store, offlineRequest, match.params, rootParam);
+      return rootIdForCustomWrite(store, offlineRequest, match.params, rootParam, route.queue);
     };
 
     if (!custom || !custom.route.queue) {
@@ -161,6 +185,9 @@ export async function localTransport(request: LocalTransportRequest): Promise<Ap
     // updates the device copy and the original request is queued in the same transaction.
     const rootId = await customRootId(custom.route);
     if (!rootId) return toApiData(needsConnectionAnswer(`${method} ${path} belongs to no root record on this device`));
+    if (await touchesReadOnlyRoot(store, rootId, match.params)) {
+      return toApiData(needsConnectionAnswer("The root record is read-only offline"));
+    }
     if (isRootWriteLocked(rootId)) return toApiData(needsConnectionAnswer("The root record is locked"));
 
     const answer = await store.transaction(async (transactionStore) => {

@@ -1,5 +1,6 @@
 import { CURRENT_USER_STORAGE_KEY } from "../features/user/data/user.storage";
 import { getOfflineConfig, rootKinds } from "./config";
+import { isReadOnlyRecord, kindClaiming, kindOfRoot, writableRootOf } from "./root-access";
 import { getOfflineState } from "./state";
 import type { DeviceStore, StoredLink, StoredRecord } from "./store/DeviceStore";
 import type {
@@ -67,7 +68,6 @@ function linkedIds(links: StoredLink[], id: string): ResourceIdentifier[] {
   );
 }
 
-/** Every stored resource linked to one of `ids`, in either direction, without duplicates or the records themselves. */
 /** The `{ type, id }` every relationship of a JSON:API resource points to. */
 function relationshipTargets(resource: any): { type: string; id: string }[] {
   const targets: { type: string; id: string }[] = [];
@@ -492,12 +492,19 @@ async function getOne(ctx: LocalAnswerContext, type: string): Promise<OfflineAns
 
 async function rootList(
   ctx: LocalAnswerContext,
+  config: OfflineConfig,
   kind: OfflineRootKind,
   typeConfig: OfflineTypeConfig,
 ): Promise<OfflineAnswer> {
   const rootType = kind.module.name;
   const rootId = ctx.params.rootId;
-  if (!(await ctx.store.getRecord(rootType, rootId))) return notOnDeviceAnswer(rootType, rootId);
+  const root = await ctx.store.getRecord(rootType, rootId);
+  if (!root) return notOnDeviceAnswer(rootType, rootId);
+  // A read-only root answers through the app's own routes; a root no kind claims has no known reader.
+  const claimedBy = kindClaiming(config, root);
+  if (!claimedBy || claimedBy.readOnly) {
+    return needsConnectionAnswer(`The ${typeConfig.module.name} of ${rootType} ${rootId} need a connection`);
+  }
   const records = await ctx.store.listRecords({ type: typeConfig.module.name, rootId });
   return listAnswer(ctx, records, listOptionsOf(typeConfig));
 }
@@ -555,12 +562,14 @@ async function relatedList(
 
 /**
  * The root record a record belongs to: itself (the type of any root kind), a relationship to a
- * root of any kind, or a related stored record.
+ * root of any kind, or a related stored record (under a root that is not read-only, unless
+ * `includeReadOnly`).
  */
 export async function rootIdForResource(
   store: DeviceStore,
   config: OfflineConfig,
   resource: any,
+  { includeReadOnly = false }: { includeReadOnly?: boolean } = {},
 ): Promise<string | undefined> {
   const rootTypes = new Set(rootKinds(config).map((kind) => kind.module.name));
   if (rootTypes.has(resource?.type) && resource.id) return resource.id;
@@ -571,7 +580,9 @@ export async function rootIdForResource(
 
   for (const identifier of identifiers) {
     const stored = await store.getRecord(identifier.type, identifier.id);
-    if (stored?.rootId) return stored.rootId;
+    if (!stored) continue;
+    const rootId = includeReadOnly ? stored.rootId : await writableRootOf(store, config, stored);
+    if (rootId) return rootId;
   }
   return undefined;
 }
@@ -662,6 +673,9 @@ async function create(ctx: LocalAnswerContext, config: OfflineConfig, type: stri
   const resource = resourceFromDocument(ctx.request.body, { type, id });
   const rootId = await rootIdForResource(ctx.store, config, resource);
   if (!rootId) return needsConnectionAnswer(`A new ${type} that belongs to no root record needs a connection`);
+  if (rootKinds(config).some((kind) => kind.readOnly) && (await kindOfRoot(ctx.store, config, rootId))?.readOnly) {
+    return needsConnectionAnswer("The root record is read-only offline");
+  }
   if (isRootWriteLocked(rootId)) return needsConnectionAnswer("The root record is locked");
 
   const record: StoredRecord = { type, id, rootId, resource, updatedAt: null, base: null, localOnly: true };
@@ -691,11 +705,27 @@ async function create(ctx: LocalAnswerContext, config: OfflineConfig, type: stri
   return singleAnswer(ctx.store, record, 201);
 }
 
+/** The root record a local edit or deletion of a stored record is queued under, or the answer that refuses it. */
+async function editableRootOf(
+  ctx: LocalAnswerContext,
+  config: OfflineConfig,
+  existing: StoredRecord,
+): Promise<{ rootId: string } | { refused: OfflineAnswer }> {
+  const { type, id } = existing;
+  const rootId = (await isReadOnlyRecord(ctx.store, config, type, id))
+    ? undefined
+    : await writableRootOf(ctx.store, config, existing);
+  if (!rootId) return { refused: needsConnectionAnswer(`${type} ${id} is read-only offline`) };
+  if (isRootWriteLocked(rootId)) return { refused: needsConnectionAnswer("The root record is locked") };
+  return { rootId };
+}
+
 async function update(ctx: LocalAnswerContext, config: OfflineConfig, type: string): Promise<OfflineAnswer> {
   const id = ctx.params.id;
   const existing = await ctx.store.getRecord(type, id);
   if (!existing) return notOnDeviceAnswer(type, id);
-  if (isRootWriteLocked(existing.rootId)) return needsConnectionAnswer("The root record is locked");
+  const target = await editableRootOf(ctx, config, existing);
+  if ("refused" in target) return target.refused;
 
   const data = ctx.request.body?.data ?? {};
   const before = existing.resource ?? { type, id };
@@ -710,7 +740,7 @@ async function update(ctx: LocalAnswerContext, config: OfflineConfig, type: stri
     await store.putRecord(record);
     await linkRelationships(store, typeConfig, { type, id }, before.relationships ?? {}, data.relationships ?? {});
     await store.enqueue({
-      rootId: existing.rootId,
+      rootId: target.rootId,
       method: ctx.request.method,
       path: queuePath(ctx),
       body: ctx.request.body,
@@ -730,7 +760,8 @@ async function remove(ctx: LocalAnswerContext, config: OfflineConfig, type: stri
   const id = ctx.params.id;
   const existing = await ctx.store.getRecord(type, id);
   if (!existing) return notOnDeviceAnswer(type, id);
-  if (isRootWriteLocked(existing.rootId)) return needsConnectionAnswer("The root record is locked");
+  const target = await editableRootOf(ctx, config, existing);
+  if ("refused" in target) return target.refused;
 
   const base = existing.localOnly ? null : (existing.base ?? existing.resource);
 
@@ -739,7 +770,7 @@ async function remove(ctx: LocalAnswerContext, config: OfflineConfig, type: stri
     for (const link of links) await store.deleteLink({ fromId: link.fromId, toId: link.toId, kind: link.kind });
     await store.deleteRecord(type, id);
     await store.enqueue({
-      rootId: existing.rootId,
+      rootId: target.rootId,
       method: "DELETE",
       path: queuePath(ctx),
       recordType: type,
@@ -791,7 +822,7 @@ export function buildGenericRoutes(config: OfflineConfig): OfflineRoute[] {
     const type = typeConfig.module.name;
     route("GET", [typeConfig.module, ":id"], (ctx) => getOne(ctx, type));
     for (const kind of rootKinds(config)) {
-      route("GET", [kind.module, ":rootId", typeConfig.module], (ctx) => rootList(ctx, kind, typeConfig));
+      route("GET", [kind.module, ":rootId", typeConfig.module], (ctx) => rootList(ctx, config, kind, typeConfig));
     }
     route(
       "POST",

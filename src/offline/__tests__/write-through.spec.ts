@@ -6,7 +6,9 @@ import {
   bookTypes,
   Books,
   fakeCacheStorage,
+  isOwnRoot,
   npc,
+  playedRootKind,
   setUpSync,
   syncTestConfig,
   tearDownSync,
@@ -159,5 +161,57 @@ describe("writeThrough", () => {
     );
 
     expect(await store.getRecord("pages", "p5")).toMatchObject({ rootId: "b1" });
+  });
+
+  describe("a root kind that skips write-through", () => {
+    const put = (rootId: string, resource: any) =>
+      store.putRecord({ type: resource.type, id: resource.id, rootId, resource, updatedAt: null });
+    const root = (id: string, owner: string) => ({
+      type: "roots",
+      id,
+      attributes: { name: id },
+      relationships: { owner: { data: { type: "users", id: owner } } },
+    });
+    const nameOf = async (id: string) => (await store.getRecord("npcs", id))?.resource.attributes.name;
+
+    beforeEach(async () => {
+      tearDownSync();
+      store = await setUpSync({
+        claimsPrimaryRoot: isOwnRoot,
+        extraRootKinds: [playedRootKind({ skipWriteThrough: true })],
+      });
+      await put("C", root("C", "u1"));
+      await put("P", root("P", "gm"));
+      await put("P", npc("p1", "Stored", "P"));
+      await put("P", npc("both", "Stored", "P"));
+      await put("C", npc("both", "Stored", "P"));
+    });
+
+    it("an online write is not copied for a root that skips it", async () => {
+      await writeThrough({ method: "PATCH", url: "http://api.test/npcs/p1" }, ok({ data: npc("p1", "Online", "P") }));
+      await writeThrough({ method: "POST", url: "http://api.test/npcs" }, ok({ data: npc("p2", "New", "P") }));
+      await writeThrough(
+        { method: "POST", url: "http://api.test/roots/P/npcs" },
+        ok({ data: { type: "npcs", id: "p3", attributes: { name: "No relationship" } } }),
+      );
+      await writeThrough({ method: "DELETE", url: "http://api.test/npcs/p1" }, ok(undefined));
+
+      expect(await nameOf("p1")).toBe("Stored");
+      expect(await store.getRecord("npcs", "p2")).toBeUndefined();
+      expect(await store.getRecord("npcs", "p3")).toBeUndefined();
+    });
+
+    it("it is copied for the other root that holds the record", async () => {
+      expect((await store.getRecord("npcs", "both"))?.rootId).toBe("P");
+
+      await writeThrough(
+        { method: "PATCH", url: "http://api.test/npcs/both" },
+        ok({ data: npc("both", "Online", "P") }),
+      );
+      expect(await nameOf("both")).toBe("Online");
+
+      await writeThrough({ method: "DELETE", url: "http://api.test/npcs/both" }, ok(undefined));
+      expect(await store.getRecord("npcs", "both")).toBeUndefined();
+    });
   });
 });

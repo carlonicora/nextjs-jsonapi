@@ -2,9 +2,9 @@ import { AbstractApiData } from "../../core/abstracts/AbstractApiData";
 import type { JsonApiHydratedDataInterface } from "../../core/interfaces/JsonApiHydratedDataInterface";
 import { configureOffline, resetOfflineConfig, setDeviceStoreOpener } from "../config";
 import { resetOfflineState } from "../state";
-import type { DeviceStore } from "../store/DeviceStore";
+import type { DeviceStore, StoredRecord } from "../store/DeviceStore";
 import { openMemoryDeviceStore } from "../store/lifecycle";
-import type { OfflineConfig, OfflineRoute } from "../types";
+import type { OfflineConfig, OfflineRootKind, OfflineRoute } from "../types";
 
 export class TestModel extends AbstractApiData {
   private _name = "";
@@ -40,6 +40,21 @@ export const npc = (id: string, name: string, rootId: string) => ({
   id,
   attributes: { name, description: `${name} text` },
   relationships: { root: { data: { type: "roots", id: rootId } } },
+});
+
+/** The user who owns a stored root record, or undefined when it names none. */
+export const ownerOf = (record: Pick<StoredRecord, "resource">): string | undefined =>
+  record.resource?.relationships?.owner?.data?.id;
+
+/** `claimsPrimaryRoot` beside `playedRootKind`: the roots the signed-in user (u1) owns. */
+export const isOwnRoot = (record: StoredRecord): boolean => ownerOf(record) === "u1";
+
+/** A second kind on `Roots`: the roots somebody else owns. A root with no owner belongs to neither. */
+export const playedRootKind = (options: Partial<OfflineRootKind> = {}): OfflineRootKind => ({
+  module: Roots,
+  listSyncRoots: async () => ["P"],
+  claimsRoot: (record) => ownerOf(record) !== undefined && !isOwnRoot(record),
+  ...options,
 });
 
 export function offlineConfig(routes: OfflineRoute[] = []): OfflineConfig {

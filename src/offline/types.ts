@@ -31,9 +31,9 @@ export type OfflineLinkedListFetch = {
   endpoint: (rootId: string, target: { type: string; id: string }) => string;
 };
 
-/** One more kind of root record beside `rootModule` (e.g. a notebook). Optional. */
+/** One more kind of root record beside `rootModule` (e.g. a notebook). Optional. Two kinds may share a module (`claimsRoot`). */
 export type OfflineRootKind = {
-  /** The module of the root records of this kind. Sync reads `{module}/:rootId/sync`. */
+  /** The module of the root records of this kind. Sync reads `{module}/:rootId/sync` (or `syncEndpoint`). */
   module: ApiRequestDataTypeInterface;
   /** The ids of the roots of this kind to keep on the device. Throw to keep the device copy unchanged. */
   listSyncRoots: () => Promise<string[]>;
@@ -48,6 +48,29 @@ export type OfflineRootKind = {
   }[];
   /** The module whose model reads this kind's sync answer. Default: the library's `RootSync` module (`root-syncs`). */
   syncModule?: ApiRequestDataTypeInterface;
+  /** Child endpoint read instead of `sync`. */
+  syncEndpoint?: string;
+  /** Where the root record is fetched, instead of `{module}/:id`. */
+  rootEndpoint?: (rootId: string) => string;
+  /**
+   * Every entry is fetched at every sync; a stored record of this root not received back is removed,
+   * and a link to one is not stored.
+   */
+  alwaysReread?: boolean;
+  /** A local write on a record this root downloads directly, or addressed under it, needs a connection. */
+  readOnly?: boolean;
+  /** Online writes are not copied onto the device for these roots. */
+  skipWriteThrough?: boolean;
+  /** A 403/404 on a list fails the sync and writes nothing; on the root record it removes the root. */
+  strictLists?: boolean;
+  /**
+   * Included records of these types are stored under the root. One that a root of a kind without
+   * this option holds keeps its content. Meant with `alwaysReread`, which also removes the ones no
+   * answer includes any more. A type may be one the device does not sync (not in `types`).
+   */
+  keepIncludedTypes?: ApiRequestDataTypeInterface[];
+  /** Which stored records of `module` are roots of this kind. Default: all of them. */
+  claimsRoot?: (record: StoredRecord) => boolean;
 };
 
 type LocalWriteBase = { store: DeviceStore; module: ApiRequestDataTypeInterface; id: string }; // store = the write's transaction
@@ -117,6 +140,8 @@ export type OfflineConfig = {
   routes: OfflineRoute[];
   /** Ids of the root records to keep on the device. */
   listSyncRoots: () => Promise<string[]>;
+  /** Which stored records of `rootModule` are roots of the primary kind (`claimsRoot`). Default: all of them. */
+  claimsPrimaryRoot?: (record: StoredRecord) => boolean;
   /** More kinds of root records beside `rootModule`, each synced and kept on its own (optional). */
   extraRootKinds?: OfflineRootKind[];
   shellPath: (locale: string) => string;

@@ -31,6 +31,8 @@ the client, with:
   turns it on (see "Turning offline mode on per device" below). Without it,
   offline mode is always on, as before.
 - `extraRootKinds` (optional): more kinds of root records, see below.
+- `claimsPrimaryRoot` (optional): which stored records of `rootModule` are roots of
+  the primary kind, when an extra kind shares that module. Default: all of them.
 - `afterLocalWrite` (optional, per `OfflineTypeConfig`): a hook on local writes,
   see below.
 
@@ -43,9 +45,43 @@ root record, read in one request without `updatedSince`, replacing that type's
 `fetch` under this kind only). The sync reads `{module}/:rootId/sync` for each
 root, fetches the root record before its other types, and removes only roots no
 kind lists; a kind whose `listSyncRoots` throws keeps its device copy unchanged.
-`syncProgress.total` counts every root, `rootCount` only the `rootModule` ones.
-A new record belongs to a root of any kind (its own type, or a relationship to
-one), and the generic `GET {module}/:rootId/{type}` is answered for every kind.
+`syncProgress.total` counts every root, `rootCount` only the `rootModule` ones: the
+roots the primary kind lists, plus the stored roots of an extra kind that shares
+the module. A new record belongs to a root of any kind (its own type, or a
+relationship to one), and the generic `GET {module}/:rootId/{type}` is answered for
+every kind, except under a read-only root or a root no kind claims.
+
+An `OfflineRootKind` also takes these options. A kind that sets none of them behaves
+as described above.
+
+- `syncEndpoint`: the child endpoint read instead of `sync`.
+- `rootEndpoint(rootId)`: where the root record is fetched, instead of `{module}/:id`.
+- `alwaysReread`: every entry is fetched at every sync. A stored record of the root
+  that was not received back is removed, and a link to one is not stored. A record
+  with a waiting change stays.
+- `strictLists`: a 403 or 404 on any read but the root record fails the sync and
+  writes nothing. On the root record it removes the root.
+- `keepIncludedTypes`: included records of these types are stored under the root,
+  for types the user cannot list. A type may be one that is not in `types`. A record
+  that a root of a kind without this option holds keeps its content. Use it with
+  `alwaysReread`, which also removes the ones no answer includes any more; without
+  it they stay, because an unchanged record that is not read again may need them.
+- `readOnly`: a local write on a record the root downloads directly, or under the
+  root, answers 503 `needs-connection`. A record the root holds only as included
+  stays editable through another root that holds it.
+- `skipWriteThrough`: online writes are not copied onto the device for these roots;
+  the next sync brings the result.
+- `claimsRoot(record)`: which stored records of `module` are roots of this kind.
+  Needed when two kinds share a module.
+
+When two kinds share a module, a root both list belongs to the first kind (the
+primary one, then `extraRootKinds` in order). A stored root that changed kind is
+removed and downloaded again by the new one, or kept as it is while it has unsent
+changes. A stored root no kind claims is kept while a list fails, is read again when
+a list names it, and is removed when every list answers and none names it.
+
+A sync ends quietly, removing nothing more, when its user signs out, another user
+signs in, or offline mode is turned off on the device.
 
 `afterLocalWrite(ctx)` on a type runs after each generic `POST`/`PUT`/`PATCH`/
 `DELETE` the device answers for that type, inside the same transaction as the
@@ -79,7 +115,7 @@ false and `getOfflineStore()` refuses.
 The offline state also carries `enabled`, `syncProgress` (`{ done, total }`
 root records while a full sync runs, else null), `lastSyncedAt` (epoch ms of the last
 full sync, stored as `nja-offline-last-sync:<userId>`) and `rootCount` (how
-many root records that sync kept).
+many `rootModule` root records that sync kept).
 
 ## 2. The service worker
 

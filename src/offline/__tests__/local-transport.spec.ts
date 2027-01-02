@@ -3,9 +3,21 @@ import { configureJsonApi } from "../../unified/JsonApiRequest";
 import { localTransport } from "../local-transport";
 import { getOfflineState, setOfflineState } from "../state";
 import type { DeviceStore } from "../store/DeviceStore";
-import { NeedsConnectionError, type OfflineRoute } from "../types";
+import { NeedsConnectionError, type OfflineConfig, type OfflineRoute } from "../types";
 import { setDeviceStoreOpener } from "../config";
-import { bookConfig, Books, Roots, Npcs, setUpOffline, tearDownOffline } from "./offline-fixtures";
+import {
+  bookConfig,
+  Books,
+  Factions,
+  isOwnRoot,
+  npc,
+  offlineConfig,
+  playedRootKind,
+  Roots,
+  Npcs,
+  setUpOffline,
+  tearDownOffline,
+} from "./offline-fixtures";
 
 const API = "http://api.test/";
 
@@ -160,5 +172,100 @@ describe("localTransport", () => {
     expect(response.status).toBe(200);
     const [entry] = await store.queue();
     expect(entry).toMatchObject({ rootId: "b7", method: "POST", path: "books/b7/reorder" });
+  });
+
+  describe("read-only root kinds", () => {
+    const playedConfig = (routes: OfflineRoute[]): OfflineConfig => ({
+      ...offlineConfig(routes),
+      claimsPrimaryRoot: isOwnRoot,
+      extraRootKinds: [playedRootKind({ readOnly: true, keepIncludedTypes: [Factions] })],
+    });
+    const done = () => vi.fn(async () => ({ status: 200, body: { data: { type: "npcs", id: "x" } } }));
+    const put = (rootId: string, resource: any) =>
+      store.putRecord({ type: resource.type, id: resource.id, rootId, resource, updatedAt: null });
+    const root = (id: string, owner: string) => ({
+      type: "roots",
+      id,
+      attributes: { name: id },
+      relationships: { owner: { data: { type: "users", id: owner } } },
+    });
+    const post = (path: string, body: any = {}) => localTransport({ method: "POST", url: `${API}${path}`, body });
+
+    async function start(routes: OfflineRoute[]): Promise<void> {
+      store = await setUpOffline(routes, playedConfig);
+      await put("C", root("C", "u1"));
+      await put("P", root("P", "gm"));
+      await put("P", npc("p1", "Shared", "P"));
+      await put("P", { type: "factions", id: "shared", attributes: {} });
+      await put("C", { type: "factions", id: "shared", attributes: {} });
+      await put("P", { type: "factions", id: "played", attributes: {} });
+    }
+
+    it("a queued custom write under a read-only root needs a connection", async () => {
+      const write = done();
+      await start([
+        { method: "POST", pattern: [Roots, ":id", "end"], answer: write, queue: true },
+        { method: "POST", pattern: [Npcs, ":id", Npcs, ":otherId"], answer: write, queue: true },
+        { method: "POST", pattern: ["tools", "import"], answer: write, queue: true },
+      ]);
+
+      const refused = [
+        await post("roots/P/end"),
+        await post("npcs/p1/npcs/n1"),
+        // Any param, not only the first one.
+        await post("npcs/n1/npcs/p1"),
+        await post("tools/import", { data: npc("new", "New", "P") }),
+      ];
+
+      for (const response of refused) {
+        expect(response.status).toBe(503);
+        expect(response.data.errors[0].code).toBe("needs-connection");
+      }
+      expect(write).not.toHaveBeenCalled();
+      expect(await store.queue()).toEqual([]);
+
+      expect((await post("npcs/n1/npcs/n2")).status).toBe(200);
+      expect((await store.queue()).map((entry) => entry.rootId)).toEqual(["C"]);
+    });
+
+    it("a queued custom write on a record a read-only root holds only as included goes under the editable root", async () => {
+      const write = done();
+      await start([{ method: "POST", pattern: [Factions, ":id", "merge"], answer: write, queue: true }]);
+
+      expect((await post("factions/shared/merge")).status).toBe(200);
+      expect((await post("factions/played/merge")).status).toBe(503);
+
+      expect(write).toHaveBeenCalledTimes(1);
+      expect((await store.queue()).map((entry) => `${entry.rootId} ${entry.path}`)).toEqual([
+        "C factions/shared/merge",
+      ]);
+    });
+
+    it("a custom write that is not queued still answers", async () => {
+      const roll = done();
+      await start([{ method: "POST", pattern: [Roots, ":id", "rolls"], answer: roll, queue: false }]);
+
+      expect((await post("roots/P/rolls")).status).toBe(200);
+
+      expect(roll).toHaveBeenCalledTimes(1);
+      expect(await store.queue()).toEqual([]);
+    });
+
+    it("a custom write that is not queued is refused when its read-only root is locked", async () => {
+      const roll = done();
+      await start([
+        { method: "POST", pattern: [Roots, ":id", "rolls"], answer: roll, queue: false },
+        { method: "POST", pattern: [Npcs, ":id", "rolls"], answer: roll, queue: false },
+        { method: "POST", pattern: ["rolls"], answer: roll, queue: false },
+      ]);
+      setOfflineState({ lockedRootIds: ["P"] });
+
+      const body = { data: { type: "rolls", relationships: { roller: { data: { type: "npcs", id: "p1" } } } } };
+      for (const response of [await post("roots/P/rolls"), await post("npcs/p1/rolls"), await post("rolls", body)]) {
+        expect(response.status).toBe(503);
+        expect(response.data.errors[0].code).toBe("needs-connection");
+      }
+      expect(roll).not.toHaveBeenCalled();
+    });
   });
 });

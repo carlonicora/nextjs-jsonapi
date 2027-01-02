@@ -4,7 +4,16 @@ import { matchRoute } from "../router";
 import { setOfflineState } from "../state";
 import type { DeviceStore } from "../store/DeviceStore";
 import type { OfflineAnswer, OfflineConfig, OfflineLocalWriteContext, OfflineMethod } from "../types";
-import { bookConfig, npc, offlineConfig, page, seededStore } from "./offline-fixtures";
+import {
+  bookConfig,
+  Factions,
+  isOwnRoot,
+  npc,
+  offlineConfig,
+  page,
+  playedRootKind,
+  seededStore,
+} from "./offline-fixtures";
 
 const API = "http://api.test/";
 
@@ -679,6 +688,143 @@ describe("generic answers", () => {
       expect((await store.getRecord("npcs", "n1"))?.resource).toEqual(npc("n1", "Alda", "C"));
       expect(await store.getRecord("npcs", "n2")).toBeDefined();
       expect(await store.queue()).toEqual([]);
+    });
+  });
+
+  describe("read-only root kinds", () => {
+    /** Roots owned by u1 are the primary kind; roots of somebody else a read-only kind that keeps included factions. */
+    const playedConfig = (): OfflineConfig => ({
+      ...offlineConfig(),
+      claimsPrimaryRoot: isOwnRoot,
+      extraRootKinds: [playedRootKind({ readOnly: true, keepIncludedTypes: [Factions] })],
+    });
+    const faction = (id: string, name = id) => ({ type: "factions", id, attributes: { name } });
+    const put = (rootId: string, resource: any) =>
+      store.putRecord({ type: resource.type, id: resource.id, rootId, resource, updatedAt: null });
+    const putRoot = (id: string, owner: string) =>
+      put(id, {
+        type: "roots",
+        id,
+        attributes: { name: id },
+        relationships: { owner: { data: { type: "users", id: owner } } },
+      });
+    const expectNeedsConnection = (result: OfflineAnswer) => {
+      expect(result.status).toBe(503);
+      expect(result.body.errors[0].code).toBe("needs-connection");
+    };
+
+    beforeEach(async () => {
+      await putRoot("C", "u1");
+      await putRoot("P", "gm");
+      await put("P", npc("p1", "Shared", "P"));
+    });
+
+    it("PUT, PATCH and DELETE of a record a read-only root downloads need a connection and queue nothing", async () => {
+      const body = { data: { type: "npcs", id: "p1", attributes: { name: "X" } } };
+
+      expectNeedsConnection(await answer(store, "PUT", "npcs/p1", body, playedConfig()));
+      expectNeedsConnection(await answer(store, "PATCH", "npcs/p1", body, playedConfig()));
+      expectNeedsConnection(await answer(store, "DELETE", "npcs/p1", undefined, playedConfig()));
+      expectNeedsConnection(
+        await answer(store, "PATCH", "roots/P", { data: { type: "roots", id: "P" } }, playedConfig()),
+      );
+
+      expect((await store.getRecord("npcs", "p1"))?.resource).toEqual(npc("p1", "Shared", "P"));
+      expect(await store.queue()).toEqual([]);
+    });
+
+    it("POST of a record under a read-only root needs a connection and queues nothing", async () => {
+      expectNeedsConnection(await answer(store, "POST", "npcs", { data: npc("p9", "New", "P") }, playedConfig()));
+
+      expect(await store.getRecord("npcs", "p9")).toBeUndefined();
+      expect(await store.queue()).toEqual([]);
+    });
+
+    it("a record a read-only root holds only as included stays editable and is queued under the editable root", async () => {
+      await put("P", faction("shared"));
+      await put("C", faction("shared"));
+      expect((await store.getRecord("factions", "shared"))?.rootId).toBe("P");
+
+      const patched = await answer(
+        store,
+        "PATCH",
+        "factions/shared",
+        { data: faction("shared", "Edited") },
+        playedConfig(),
+      );
+      // A new record related only to it belongs to the editable root too.
+      const created = await answer(
+        store,
+        "POST",
+        "npcs",
+        { data: { type: "npcs", id: "n9", relationships: { faction: { data: { type: "factions", id: "shared" } } } } },
+        playedConfig(),
+      );
+      const removed = await answer(store, "DELETE", "factions/shared", undefined, playedConfig());
+
+      expect([patched.status, created.status, removed.status]).toEqual([200, 201, 204]);
+      expect((await store.queue()).map((entry) => `${entry.method} ${entry.rootId}`)).toEqual([
+        "PATCH C",
+        "POST C",
+        "DELETE C",
+      ]);
+    });
+
+    it("the lock of the editable root counts, not the one of the read-only root that holds it first", async () => {
+      await put("P", faction("shared"));
+      await put("C", faction("shared"));
+      const body = { data: faction("shared", "Edited") };
+
+      setOfflineState({ lockedRootIds: ["C"] });
+      expectNeedsConnection(await answer(store, "PATCH", "factions/shared", body, playedConfig()));
+      setOfflineState({ lockedRootIds: ["P"] });
+      expect((await answer(store, "PATCH", "factions/shared", body, playedConfig())).status).toBe(200);
+    });
+
+    it("a record held only as included by read-only roots needs a connection", async () => {
+      await put("P", faction("played"));
+
+      expectNeedsConnection(
+        await answer(store, "PATCH", "factions/played", { data: faction("played", "X") }, playedConfig()),
+      );
+      expectNeedsConnection(
+        await answer(
+          store,
+          "POST",
+          "npcs",
+          {
+            data: { type: "npcs", id: "n9", relationships: { faction: { data: { type: "factions", id: "played" } } } },
+          },
+          playedConfig(),
+        ),
+      );
+      expect(await store.queue()).toEqual([]);
+    });
+
+    it("a write under a root no kind claims is queued as today", async () => {
+      await put("U", { type: "roots", id: "U", attributes: { name: "No owner" } });
+      await put("U", npc("u1", "Alda", "U"));
+
+      const patched = await answer(
+        store,
+        "PATCH",
+        "npcs/u1",
+        { data: { type: "npcs", id: "u1", attributes: { name: "X" } } },
+        playedConfig(),
+      );
+      const created = await answer(store, "POST", "npcs", { data: npc("u2", "New", "U") }, playedConfig());
+
+      expect([patched.status, created.status]).toEqual([200, 201]);
+      expect((await store.queue()).map((entry) => entry.rootId)).toEqual(["U", "U"]);
+    });
+
+    it("the generic list under a read-only root needs a connection", async () => {
+      await put("U", { type: "roots", id: "U", attributes: { name: "No owner" } });
+
+      expectNeedsConnection(await answer(store, "GET", "roots/P/npcs?fetchAll=true", undefined, playedConfig()));
+      expectNeedsConnection(await answer(store, "GET", "roots/U/npcs?fetchAll=true", undefined, playedConfig()));
+      const owned = await answer(store, "GET", "roots/C/npcs?fetchAll=true", undefined, playedConfig());
+      expect(owned.body.data.map((resource: any) => resource.id).sort()).toEqual(["n1", "n2"]);
     });
   });
 });

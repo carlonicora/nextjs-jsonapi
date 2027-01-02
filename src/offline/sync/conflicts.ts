@@ -1,5 +1,6 @@
 import { EndpointCreator } from "../../core/endpoint/EndpointCreator";
 import { getOfflineConfig, getOfflineStore } from "../config";
+import { writableRootOf } from "../root-access";
 import { getOfflineState } from "../state";
 import type { Conflict, DeviceStore, QueueEntry } from "../store/DeviceStore";
 import type { OfflineChangeResolution } from "./models/OfflineChangeSetInterface";
@@ -54,7 +55,8 @@ async function rootIdOf(store: DeviceStore, conflict: Conflict, entry: QueueEntr
   if (entry) return entry.rootId;
   if (conflict.recordType && conflict.recordId) {
     const record = await store.getRecord(conflict.recordType, conflict.recordId);
-    if (record) return record.rootId;
+    const rootId = record && (await writableRootOf(store, getOfflineConfig(), record));
+    if (rootId) return rootId;
   }
   throw new Error(`[offline] conflict ${conflict.id} belongs to no root record on this device`);
 }

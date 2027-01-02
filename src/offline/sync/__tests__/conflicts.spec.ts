@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setOfflineState } from "../../state";
 import type { ConflictKind, DeviceStore } from "../../store/DeviceStore";
-import { npc, setUpSync, tearDownSync } from "./sync-fixtures";
+import { artwork, Artworks, isOwnRoot, npc, playedRootKind, setUpSync, tearDownSync } from "./sync-fixtures";
 
 vi.mock("../../../unified/JsonApiRequest", () => ({
   JsonApiGet: vi.fn(),
@@ -181,5 +181,47 @@ describe("resolveConflict", () => {
     expect(entry.seq).toBe(seq);
     expect(entry.status).toBe("pending");
     expect(await store.conflicts()).toEqual([]);
+  });
+
+  it("a conflict whose queue entry is gone is queued under the editable root", async () => {
+    tearDownSync();
+    store = await setUpSync({
+      claimsPrimaryRoot: isOwnRoot,
+      extraRootKinds: [playedRootKind({ readOnly: true, keepIncludedTypes: [Artworks] })],
+    });
+    setOfflineState({ online: false });
+    for (const [id, owner] of [
+      ["C", "u1"],
+      ["P", "gm"],
+    ]) {
+      const resource = { type: "roots", id, relationships: { owner: { data: { type: "users", id: owner } } } };
+      await store.putRecord({ type: "roots", id, rootId: id, resource, updatedAt: null });
+    }
+    const put = (id: string, rootId: string) =>
+      store.putRecord({ type: "artworks", id, rootId, resource: artwork(id, "http://api.test/a"), updatedAt: null });
+    // The read-only root holds both first; only a1 is also held by an editable root.
+    await put("a1", "P");
+    await put("a1", "C");
+    await put("a2", "P");
+    const conflictWithoutEntry = (id: string) =>
+      store.addConflict({
+        queueSeq: 999,
+        kind: "fields",
+        recordType: "artworks",
+        recordId: id,
+        mine: { data: artwork(id, "http://api.test/mine") },
+        theirs: artwork(id, "http://api.test/theirs"),
+        base: null,
+        fields: ["imageUrl"],
+      });
+
+    await resolveConflict(await conflictWithoutEntry("a1"), { kind: "mine" });
+
+    expect(await store.queue()).toHaveLength(1);
+    expect((await store.queue())[0]).toMatchObject({ rootId: "C", method: "PATCH", path: "artworks/a1" });
+    await expect(resolveConflict(await conflictWithoutEntry("a2"), { kind: "mine" })).rejects.toThrow(
+      "belongs to no root record",
+    );
+    expect(await store.queue()).toHaveLength(1);
   });
 });
