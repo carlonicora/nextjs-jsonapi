@@ -2,6 +2,7 @@ import { EndpointCreator } from "../../core/endpoint/EndpointCreator";
 import { Modules } from "../../core/registry/ModuleRegistry";
 import { buildUrl, JsonApiPost } from "../../unified/JsonApiRequest";
 import { getOfflineConfig, getOfflineStore, isOfflineConfigured } from "../config";
+import { splitApiUrl } from "../local-transport";
 import { allowWhileReconnecting, getOfflineState, setOfflineState } from "../state";
 import type { DeviceStore, QueueEntry } from "../store/DeviceStore";
 import { isRootLocked } from "../store/lifecycle";
@@ -225,6 +226,29 @@ async function drain(): Promise<DrainResult> {
     }
     setOfflineState({ draining: false });
     await refreshOfflineCounts(store);
+  }
+}
+
+/**
+ * Before an online write of a record that still has waiting changes: sends those first, so the
+ * writes reach the server in the order the user made them. Without it the newer write overtakes the
+ * waiting one, which then clashes with the user's own edit. Other writes are not held back.
+ */
+export async function sendWaitingChangesFirst(request: { method: string; url: string; body?: any }): Promise<void> {
+  try {
+    if (!getOfflineConfig().getUserId()) return;
+    const store = await getOfflineStore();
+    const typeNames = syncedTypeNames();
+    const unsent = (await store.queue()).filter((entry) => entry.status === "pending" || entry.status === "sending");
+    const waiting = waitingRecordKeys(unsent, typeNames);
+    const written = recordKeysOfEntry(
+      { path: splitApiUrl(request.url).path, method: request.method, body: request.body } as QueueEntry,
+      typeNames,
+    );
+    if (written.some((key) => waiting.has(key))) await drainQueue();
+  } catch (error) {
+    // The write itself goes on, as before.
+    console.warn("[offline] the waiting changes could not be sent first", error);
   }
 }
 

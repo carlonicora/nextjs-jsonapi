@@ -820,6 +820,7 @@ describe("syncAll", () => {
     expect(getOfflineState().lastSyncedAt).toBe(1761990000000);
     expect(getOfflineState().rootCount).toBe(2);
     expect(localStorage.getItem("nja-offline-last-sync:u1")).toBe("1761990000000");
+    expect(localStorage.getItem("nja-offline-root-count:u1")).toBe("2");
     now.mockRestore();
     localStorage.clear();
   });
@@ -1729,6 +1730,8 @@ describe("root kind options", () => {
       await syncAll();
 
       expect(getOfflineState().rootCount).toBe(2);
+      // Kept for the next page load.
+      expect(localStorage.getItem("nja-offline-root-count:u1")).toBe("2");
     });
 
     it("a root locked at its first sync is not counted", async () => {

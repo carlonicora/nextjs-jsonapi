@@ -24,6 +24,7 @@ const _enabledCache = new Map<string, boolean>();
 
 const ENABLED_KEY_PREFIX = "nja-offline-enabled:";
 const LAST_SYNC_KEY_PREFIX = "nja-offline-last-sync:";
+const ROOT_COUNT_KEY_PREFIX = "nja-offline-root-count:";
 
 function readStorage(key: string): string | null {
   try {
@@ -141,14 +142,26 @@ export function readOfflineLastSync(userId: string): number | null {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
-/** Stores, or with null removes, when `userId`'s last full sync finished. */
+/** Stores when `userId`'s last full sync finished; null removes it and the root count it left. */
 export function writeOfflineLastSync(userId: string, at: number | null): void {
   writeStorage(LAST_SYNC_KEY_PREFIX + userId, at === null ? null : String(at));
+  if (at === null) writeStorage(ROOT_COUNT_KEY_PREFIX + userId, null);
+}
+
+/** How many root records `userId`'s last full sync kept on this device, or null when unknown. */
+export function readOfflineRootCount(userId: string): number | null {
+  const stored = readStorage(ROOT_COUNT_KEY_PREFIX + userId);
+  return stored !== null && /^\d+$/.test(stored) ? Number(stored) : null;
+}
+
+/** Stores how many root records `userId`'s last full sync kept on this device. */
+export function writeOfflineRootCount(userId: string, count: number): void {
+  writeStorage(ROOT_COUNT_KEY_PREFIX + userId, String(count));
 }
 
 /**
- * Reads the device switch and the last sync time of the signed-in user into the offline state
- * (`enabled`, `lastSyncedAt`). Does nothing before `configureOffline`.
+ * Reads the device switch, the last sync time and the root count of the signed-in user into the
+ * offline state (`enabled`, `lastSyncedAt`, `rootCount`). Does nothing before `configureOffline`.
  */
 export function refreshOfflineDeviceState(): void {
   if (!_config) return;
@@ -157,6 +170,7 @@ export function refreshOfflineDeviceState(): void {
   setOfflineState({
     enabled: isOfflineEnabledOnDevice(userId),
     lastSyncedAt: userId ? readOfflineLastSync(userId) : null,
+    rootCount: userId ? readOfflineRootCount(userId) : null,
   });
 }
 

@@ -730,7 +730,8 @@ async function update(ctx: LocalAnswerContext, config: OfflineConfig, type: stri
   const data = ctx.request.body?.data ?? {};
   const before = existing.resource ?? { type, id };
   const resource = mergeResource(before, { type, id }, data);
-  // A record created on this device has no server version to merge against.
+  // Kept while the record has unsent changes: the version before the first of them. A record created
+  // on this device has no server version to merge against.
   const base = existing.localOnly ? null : (existing.base ?? before);
 
   const typeConfig = typeConfigOf(config, type);
@@ -746,7 +747,9 @@ async function update(ctx: LocalAnswerContext, config: OfflineConfig, type: stri
       body: ctx.request.body,
       recordType: type,
       recordId: id,
-      base,
+      // What THIS edit started from, the user's earlier unsent edits included: those are sent first,
+      // so the server holds them when this one is merged, and they are no one else's change.
+      base: existing.localOnly ? null : before,
     });
     if (typeConfig?.afterLocalWrite) {
       await typeConfig.afterLocalWrite({ store, module: typeConfig.module, id, method, resource, previous: before });
@@ -763,7 +766,8 @@ async function remove(ctx: LocalAnswerContext, config: OfflineConfig, type: stri
   const target = await editableRootOf(ctx, config, existing);
   if ("refused" in target) return target.refused;
 
-  const base = existing.localOnly ? null : (existing.base ?? existing.resource);
+  // What the user deleted, their own unsent edits included (see `update`).
+  const base = existing.localOnly ? null : existing.resource;
 
   await ctx.store.transaction(async (store) => {
     const links = [...(await store.linksFrom(id)), ...(await store.linksTo(id))];

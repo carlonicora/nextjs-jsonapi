@@ -109,13 +109,18 @@ false and `getOfflineStore()` refuses.
   while the device copy has changes to send. Otherwise it stops the runtime,
   deletes this device's database and images cache, clears the switch and answers
   `{ turnedOff: true }`.
-- `refreshOfflineDeviceState()` reads the switch and the last sync time back into
+- `refreshOfflineDeviceState()` reads the switch, the last sync time and the root count back into
   the state (`configureOffline` and `startOfflineRuntime` call it).
+
+Each queued edit carries as its base the record as that edit found it, the user's earlier unsent
+edits included, so the server never takes those for someone else's change. Online, a write of a
+record that still has waiting changes sends them first.
 
 The offline state also carries `enabled`, `syncProgress` (`{ done, total }`
 root records while a full sync runs, else null), `lastSyncedAt` (epoch ms of the last
 full sync, stored as `nja-offline-last-sync:<userId>`) and `rootCount` (how
-many `rootModule` root records that sync kept).
+many `rootModule` root records that sync kept, stored as `nja-offline-root-count:<userId>`; null
+while unknown, so show no number then, never 0).
 
 ## 2. The service worker
 

@@ -13,6 +13,11 @@ import type { OpenedDatabase } from "./worker-client";
  *
  * Each store operation runs with exclusive use of the database across all pages (`exclusive`), so
  * a transaction of one page never interleaves with another page's statements.
+ *
+ * A page can go away at any moment without a word (reloaded, closed, crashed). So every page also
+ * holds a Web Lock of its own for as long as it lives, which the browser frees when it goes: the
+ * holder waits on it to end that page's lease at once. When the holder itself goes, its successor
+ * says so, and the statements the old one never answered fail at once.
  */
 export type SharedDatabase = OpenedDatabase & {
   /** Runs `fn` with exclusive use of the database across every page. */
@@ -21,7 +26,8 @@ export type SharedDatabase = OpenedDatabase & {
 
 type Message =
   | { kind: "holder" }
-  | { kind: "lease"; id: string }
+  // No `page`: a tab still running a version from before the page locks. Only the timeout ends its lease.
+  | { kind: "lease"; id: string; page?: string }
   | { kind: "granted"; id: string }
   | { kind: "release"; id: string }
   | { kind: "exec"; id: string; lease: string; sql: string; bind?: unknown[] }
@@ -29,7 +35,7 @@ type Message =
   | { kind: "result"; id: string; ok: false; error: string }
   | { kind: "shutdown" };
 
-/** How long the holder keeps a lease for a page that never releases it (the page closed). */
+/** How long the holder keeps a lease for a page that is alive but never releases it. */
 const LEASE_TIMEOUT_MS = 30_000;
 /** How long a page waits for an answer before giving up on a statement. */
 const EXEC_TIMEOUT_MS = 30_000;
@@ -37,7 +43,12 @@ const EXEC_TIMEOUT_MS = 30_000;
 const OPEN_RETRY_MS = 10_000;
 
 const lockName = (userId: string) => `nja-offline-db:${userId}`;
+/** The lock a page holds for as long as it lives. */
+const pageLockName = (page: string) => `nja-offline-page:${page}`;
 const channelName = (userId: string) => `nja-offline-db:${userId}`;
+
+const HOLDER_GONE = "The page holding the device copy went away.";
+const TURN_OVER = "This page's turn on the device copy is over.";
 
 const newId = (): string => globalThis.crypto.randomUUID();
 
@@ -91,6 +102,8 @@ export async function openSharedDatabase(
   const channel = new BroadcastChannel(channelName(userId));
   const post = (message: Message) => channel.postMessage(message);
   const mutex = createMutex();
+  const locks = navigator.locks;
+  const page = newId();
 
   let local: OpenedDatabase | undefined;
   let created = false;
@@ -99,7 +112,7 @@ export async function openSharedDatabase(
   const lockAbort = new AbortController();
 
   // Holder side: leases granted to other pages, released by them (or after a timeout).
-  const leases = new Map<string, () => void>();
+  const leases = new Map<string, (released: boolean) => void>();
   // Page side: leases asked for and not yet granted, and statements waiting for an answer.
   const waitingLeases = new Map<
     string,
@@ -113,11 +126,49 @@ export async function openSharedDatabase(
   // page: only the page that asked acts on it, so a third page never releases another page's lease.
   const askedLeases = new Set<string>();
   let currentLease: string | undefined;
+  // Whether that lease has sent nothing but reads.
+  let onlyRead = true;
+  // The granted lease this page is running, settled when it is over.
+  let running: Promise<void> = Promise.resolve();
 
   const isHolder = () => local !== undefined;
 
-  /** Runs a lease granted by the holder: `run` sends its statements under that lease. */
-  const runGranted = async (id: string) => {
+  // Held before this page asks for anything, so a holder never takes it for one that is gone.
+  let leavePage: () => void = () => undefined;
+  await new Promise<void>((held) => {
+    locks
+      .request(pageLockName(page), () => {
+        held();
+        return new Promise<void>((resolve) => (leavePage = resolve));
+      })
+      .catch(() => held());
+  });
+
+  /** Runs `onGone` when `otherPage` goes away; the answer stops the wait. */
+  const whenPageGone = (otherPage: string, onGone: () => void): (() => void) => {
+    const wait = new AbortController();
+    locks
+      .request(pageLockName(otherPage), { signal: wait.signal }, async () => onGone())
+      .catch((error) => {
+        if ((error as { name?: string })?.name !== "AbortError")
+          console.warn("[offline] watching another page failed", error);
+      });
+    return () => wait.abort();
+  };
+
+  /** Statements the previous holder never answered: it is gone, so they fail now. */
+  const failUnanswered = () => {
+    for (const waiting of [...waitingResults.values()]) waiting.reject(new Error(HOLDER_GONE));
+    waitingResults.clear();
+  };
+
+  /** Runs a lease granted by the holder, once the one this page was running is over. */
+  const runGranted = (id: string) => {
+    running = running.then(() => runLease(id));
+  };
+
+  /** `run` sends its statements under the lease. */
+  const runLease = async (id: string) => {
     if (!askedLeases.has(id)) return;
     const waiting = waitingLeases.get(id);
     if (!waiting) {
@@ -128,10 +179,16 @@ export async function openSharedDatabase(
     }
     waitingLeases.delete(id);
     currentLease = id;
+    onlyRead = true;
     try {
       waiting.resolve(await waiting.run());
     } catch (error) {
-      waiting.reject(error as Error);
+      const message = (error as Error)?.message;
+      // Cut short because the holder went away: a turn that had only read is run once more. One that
+      // had written fails, as its last statement may or may not have been kept.
+      if (onlyRead && !closed && (message === HOLDER_GONE || message === TURN_OVER)) {
+        exclusive(waiting.run).then(waiting.resolve, waiting.reject);
+      } else waiting.reject(error as Error);
     } finally {
       currentLease = undefined;
       askedLeases.delete(id);
@@ -145,32 +202,47 @@ export async function openSharedDatabase(
     switch (message.kind) {
       case "holder":
         // A new holder: the lease requests the old one never answered are asked again.
-        if (!isHolder()) for (const id of waitingLeases.keys()) post({ kind: "lease", id });
+        if (isHolder()) return;
+        failUnanswered();
+        for (const id of waitingLeases.keys()) post({ kind: "lease", id, page });
         return;
       case "lease":
         if (!isHolder() || leases.has(message.id)) return;
         void mutex(
           () =>
             new Promise<void>((done) => {
-              const timer = setTimeout(() => finish(), LEASE_TIMEOUT_MS);
-              const finish = () => {
+              let stopWatching: () => void = () => undefined;
+              const finish = (released: boolean) => {
+                if (!leases.delete(message.id)) return;
                 clearTimeout(timer);
-                leases.delete(message.id);
-                done();
+                stopWatching();
+                if (released || !local) return done();
+                // The page left in the middle: what it had begun is undone before the next turn. It
+                // may have begun nothing, and then the database refuses the statement.
+                void local
+                  .exec("ROLLBACK")
+                  .catch(() => undefined)
+                  .then(() => done());
               };
+              const timer = setTimeout(() => finish(false), LEASE_TIMEOUT_MS);
               leases.set(message.id, finish);
               post({ kind: "granted", id: message.id });
+              if (message.page) stopWatching = whenPageGone(message.page, () => finish(false));
             }),
         );
         return;
       case "granted":
-        if (!isHolder()) void runGranted(message.id);
+        if (!isHolder()) runGranted(message.id);
         return;
       case "release":
-        leases.get(message.id)?.();
+        leases.get(message.id)?.(true);
         return;
       case "exec":
-        if (!isHolder() || !leases.has(message.lease)) return;
+        if (!isHolder()) return;
+        if (!leases.has(message.lease)) {
+          post({ kind: "result", id: message.id, ok: false, error: TURN_OVER });
+          return;
+        }
         local!
           .exec(message.sql, message.bind)
           .then((rows) => post({ kind: "result", id: message.id, ok: true, rows }))
@@ -195,6 +267,9 @@ export async function openSharedDatabase(
   const becomeHolder = async () => {
     local = await openWithRetry(openLocal);
     created = local.created;
+    // A turn the previous holder had granted to this page ends first: its statements are refused.
+    void mutex(() => running);
+    failUnanswered();
     // Leases this page asked for and nobody granted: they run here now.
     for (const [id, waiting] of waitingLeases) {
       waitingLeases.delete(id);
@@ -215,7 +290,7 @@ export async function openSharedDatabase(
   // and queues for the lock, to take over when the holder leaves.
   let opened: Promise<void> | undefined;
   const isFree = await new Promise<boolean>((answer) => {
-    navigator.locks
+    locks
       .request(lockName(userId), { ifAvailable: true }, async (lock) => {
         if (!lock) {
           answer(false);
@@ -238,10 +313,11 @@ export async function openSharedDatabase(
     } catch (error) {
       closed = true;
       channel.close();
+      leavePage();
       throw error;
     }
   } else {
-    navigator.locks.request(lockName(userId), { signal: lockAbort.signal }, holdLock).catch((error) => {
+    locks.request(lockName(userId), { signal: lockAbort.signal }, holdLock).catch((error) => {
       if ((error as { name?: string })?.name !== "AbortError")
         console.warn("[offline] taking over the device copy failed", error);
     });
@@ -282,11 +358,17 @@ export async function openSharedDatabase(
         resolve: resolve as (v: unknown) => void,
         reject,
       });
-      post({ kind: "lease", id });
+      post({ kind: "lease", id, page });
     });
   };
 
-  const exec: ExecFn = (sql, bind) => (isHolder() ? local!.exec(sql, bind) : remoteExec(sql, bind));
+  const exec: ExecFn = (sql, bind) => {
+    if (currentLease && !/^\s*SELECT\b/i.test(sql)) onlyRead = false;
+    if (!isHolder()) return remoteExec(sql, bind);
+    // A turn granted by the previous holder: its transaction went with that page.
+    if (currentLease) return Promise.reject(new Error(TURN_OVER));
+    return local!.exec(sql, bind);
+  };
 
   async function close(): Promise<void> {
     if (closed) return;
@@ -298,12 +380,13 @@ export async function openSharedDatabase(
     waitingLeases.clear();
     waitingResults.clear();
     askedLeases.clear();
-    for (const finish of [...leases.values()]) finish();
+    for (const finish of [...leases.values()]) finish(false);
     try {
       if (local) await local.close();
     } finally {
       local = undefined;
       releaseLock?.();
+      leavePage();
       channel.close();
     }
   }

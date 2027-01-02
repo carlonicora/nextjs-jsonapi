@@ -7,7 +7,7 @@ import type { OfflineChangeResolution } from "./models/OfflineChangeSetInterface
 import { refreshOfflineCounts } from "./counts";
 import { drainQueue } from "./drain-queue";
 
-export { useConflicts } from "./counts";
+export { useConflicts } from "../state-hooks";
 
 export type ConflictChoice =
   | { kind: "mine" }

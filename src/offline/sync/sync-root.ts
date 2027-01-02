@@ -11,6 +11,7 @@ import {
   kindClaims,
   rootKinds,
   writeOfflineLastSync,
+  writeOfflineRootCount,
 } from "../config";
 import { claimantAmong, kindOfRoot } from "../root-access";
 import { canReachApi, setOfflineState } from "../state";
@@ -635,8 +636,13 @@ async function syncEveryRoot(config: OfflineConfig, userId: string, isUserGone: 
     // its module, the stored roots of that kind are added once the unlisted ones are removed.
     const finishedAt = Date.now();
     writeOfflineLastSync(userId, finishedAt);
+    const publishRootCount = (rootCount: number) => {
+      writeOfflineRootCount(userId, rootCount);
+      setOfflineState({ rootCount });
+    };
     const sharesRootModule = extraKinds.some((kind) => kind.module.name === primaryKind.module.name);
-    setOfflineState({ lastSyncedAt: finishedAt, ...(sharesRootModule ? {} : { rootCount: primaryRoots.length }) });
+    setOfflineState({ lastSyncedAt: finishedAt });
+    if (!sharesRootModule) publishRootCount(primaryRoots.length);
 
     const store = await getOfflineStore();
     try {
@@ -652,7 +658,8 @@ async function syncEveryRoot(config: OfflineConfig, userId: string, isUserGone: 
           const claimant = claimantAmong(kinds, record);
           return claimant !== undefined && claimant !== primaryKind && !listed.has(record.id);
         });
-        setOfflineState({ rootCount: primaryRoots.length + others.length });
+        // Asked again: the user may have signed out while the records were read.
+        if (!isUserGone()) publishRootCount(primaryRoots.length + others.length);
       }
     }
     if (isUserGone()) return;

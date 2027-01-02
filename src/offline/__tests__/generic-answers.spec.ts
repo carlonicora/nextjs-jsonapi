@@ -376,7 +376,7 @@ describe("generic answers", () => {
   });
 
   it.each(["PATCH", "PUT"] as const)(
-    "%s npcs/:id applies the body, sets base once and queues the body untouched",
+    "%s npcs/:id applies the body, keeps the record's first base and queues each body with what it started from",
     async (method) => {
       const body = { data: { type: "npcs", id: "n1", attributes: { name: "Alda the Bold" } } };
 
@@ -399,7 +399,8 @@ describe("generic answers", () => {
         recordId: "n1",
         base: npc("n1", "Alda", "C"),
       });
-      expect(entries[1].base).toEqual(npc("n1", "Alda", "C"));
+      // The second edit started from the first one: it is not merged against the version before both.
+      expect(entries[1].base.attributes).toEqual({ name: "Alda the Bold", description: "Alda text" });
     },
   );
 
@@ -417,6 +418,15 @@ describe("generic answers", () => {
       recordId: "n1",
       base: npc("n1", "Alda", "C"),
     });
+  });
+
+  it("DELETE after an unsent edit is queued with the record as the edit left it", async () => {
+    await answer(store, "PATCH", "npcs/n1", { data: { type: "npcs", id: "n1", attributes: { name: "Alda II" } } });
+    await answer(store, "DELETE", "npcs/n1");
+
+    const entries = await store.queue();
+    expect(entries[1].method).toBe("DELETE");
+    expect(entries[1].base.attributes.name).toBe("Alda II");
   });
 
   describe("link kinds", () => {

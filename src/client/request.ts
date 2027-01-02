@@ -43,6 +43,13 @@ export async function directFetch(params: DirectFetchParams): Promise<ApiData> {
     return answerLocally(params);
   }
 
+  // Changes of the same record made offline and not sent yet go first. The connection can drop meanwhile.
+  if (offline && params.method.toUpperCase() !== "GET" && getOfflineState().online && getOfflineState().pending > 0) {
+    const { sendWaitingChangesFirst } = await import("../offline/sync/drain-queue");
+    await sendWaitingChangesFirst({ method: params.method, url: params.url, body: params.body });
+    if (!getOfflineState().online) return answerLocally(params);
+  }
+
   const response = await fetchWithRenewal(params);
 
   if (offline && response.networkError) {

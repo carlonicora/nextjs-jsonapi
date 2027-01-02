@@ -104,6 +104,7 @@ describe("offline logout", () => {
     vi.stubGlobal("caches", { keys: vi.fn(async () => []), delete: vi.fn() });
     localStorage.setItem("nja-offline-enabled:u1", "1");
     localStorage.setItem("nja-offline-last-sync:u1", "1761990000000");
+    localStorage.setItem("nja-offline-root-count:u1", "2");
     configureOffline(config("u1", true));
     setOfflineState({ rootCount: 2, syncProgress: { done: 1, total: 2 } });
     expect(getOfflineState().lastSyncedAt).toBe(1761990000000);
@@ -112,6 +113,7 @@ describe("offline logout", () => {
 
     expect(localStorage.getItem("nja-offline-enabled:u1")).toBeNull();
     expect(localStorage.getItem("nja-offline-last-sync:u1")).toBeNull();
+    expect(localStorage.getItem("nja-offline-root-count:u1")).toBeNull();
     expect(getOfflineState()).toEqual(
       expect.objectContaining({ enabled: false, syncProgress: null, lastSyncedAt: null, rootCount: null }),
     );

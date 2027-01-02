@@ -5,6 +5,7 @@ import {
   getOfflineStore,
   isOfflineConfigured,
   isOfflineEnabledOnDevice,
+  refreshOfflineDeviceState,
   resetOfflineConfig,
   setDeviceStoreOpener,
 } from "../config";
@@ -20,6 +21,7 @@ vi.mock("../sync/runtime", () => runtime);
 
 const ENABLED_KEY = "nja-offline-enabled:u1";
 const LAST_SYNC_KEY = "nja-offline-last-sync:u1";
+const ROOT_COUNT_KEY = "nja-offline-root-count:u1";
 
 function config(overrides: Partial<OfflineConfig> = {}): OfflineConfig {
   return {
@@ -54,6 +56,18 @@ describe("offline device switch", () => {
     resetOfflineState();
     localStorage.clear();
     vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["3", 3],
+    ["0", 0],
+    [null, null],
+    ["x", null],
+  ])("a stored root count of %s is known before the first sync of the page as %s", (stored, expected) => {
+    if (stored !== null) localStorage.setItem(ROOT_COUNT_KEY, stored);
+    configureOffline(config());
+    refreshOfflineDeviceState();
+    expect(getOfflineState().rootCount).toBe(expected);
   });
 
   it("without requireOptIn offline mode is on, as before", async () => {
@@ -145,6 +159,7 @@ describe("offline device switch", () => {
   it("turnOffOffline deletes the device copy and clears the switch and the state", async () => {
     localStorage.setItem(ENABLED_KEY, "1");
     localStorage.setItem(LAST_SYNC_KEY, "1761990000000");
+    localStorage.setItem(ROOT_COUNT_KEY, "3");
     configureOffline(config({ requireOptIn: true }));
     const opener = vi.fn(async () => storeWithQueue([]));
     setDeviceStoreOpener(opener);
@@ -157,6 +172,7 @@ describe("offline device switch", () => {
     expect(caches.delete).toHaveBeenCalledWith("app-images");
     expect(localStorage.getItem(ENABLED_KEY)).toBeNull();
     expect(localStorage.getItem(LAST_SYNC_KEY)).toBeNull();
+    expect(localStorage.getItem(ROOT_COUNT_KEY)).toBeNull();
     expect(getOfflineState()).toEqual(
       expect.objectContaining({ enabled: false, syncProgress: null, lastSyncedAt: null, rootCount: null }),
     );

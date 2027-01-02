@@ -1,13 +1,14 @@
-import { useSyncExternalStore } from "react";
+// Kept free of React, as state.ts: `directFetch` reaches this module through the drain. The hook is
+// `useConflicts` in state-hooks.ts.
 import { getOfflineConfig, getOfflineStore, isOfflineConfigured } from "../config";
 import { setOfflineState } from "../state";
 import type { Conflict, DeviceStore } from "../store/DeviceStore";
 
-const EMPTY: Conflict[] = [];
-let _conflicts: Conflict[] = EMPTY;
+export const NO_CONFLICTS: Conflict[] = [];
+let _conflicts: Conflict[] = NO_CONFLICTS;
 const _listeners = new Set<() => void>();
 
-function subscribe(listener: () => void): () => void {
+export function subscribeConflicts(listener: () => void): () => void {
   _listeners.add(listener);
   return () => {
     _listeners.delete(listener);
@@ -29,11 +30,6 @@ export async function refreshOfflineCounts(store?: DeviceStore): Promise<void> {
   });
 }
 
-/** The unresolved conflicts of the signed-in user's device. */
-export function useConflicts(): Conflict[] {
-  return useSyncExternalStore(
-    subscribe,
-    () => _conflicts,
-    () => EMPTY,
-  );
+export function getConflicts(): Conflict[] {
+  return _conflicts;
 }

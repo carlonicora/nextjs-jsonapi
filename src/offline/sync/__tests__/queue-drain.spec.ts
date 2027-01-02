@@ -12,6 +12,7 @@ vi.mock("../../../unified/JsonApiRequest", () => ({
   buildUrl: (endpoint: string) => `http://api.test/${endpoint}`,
 }));
 
+import { directFetch } from "../../../client/request";
 import { drainQueue } from "../drain-queue";
 
 const answer = (results: any[]) => ({
@@ -360,5 +361,60 @@ describe("drainQueue", () => {
     expect(result.stoppedForLogin).toBe(true);
     expect(JsonApiPost).not.toHaveBeenCalled();
     expect((await store.queue()).map((e) => e.status)).toEqual(["pending", "pending"]);
+  });
+
+  describe("an online write while changes still wait", () => {
+    const order: string[] = [];
+    const patch = (id: string, name: string) =>
+      directFetch({
+        method: "PATCH",
+        url: `http://api.test/npcs/${id}`,
+        body: { data: npc(id, name) },
+        language: "en",
+      });
+
+    beforeEach(async () => {
+      order.length = 0;
+      fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+        document.cookie = "token=fresh; path=/";
+        if (init?.method === "PATCH") order.push(`patch ${url.split("/").pop()}`);
+        return { ok: true, status: 200, statusText: "OK", json: async () => JSON.parse(String(init?.body ?? "{}")) };
+      });
+      const { first } = await seedTwoEdits();
+      setOfflineState({ online: true, pending: 2 });
+      JsonApiPost.mockImplementation(async () => {
+        order.push("waiting changes");
+        return answer([{ seq: first, status: "applied", response: { data: npc("n1", "Mine") } }]);
+      });
+    });
+
+    it("of the same record: the waiting changes are sent first, and the device keeps the newest version", async () => {
+      await patch("n1", "Newer");
+
+      expect(order).toEqual(["waiting changes", "patch n1"]);
+      const record = await store.getRecord("npcs", "n1");
+      expect(record?.resource.attributes.name).toBe("Newer");
+      expect(record?.base).toBeNull();
+    });
+
+    it("of another record: it is not held back", async () => {
+      await patch("n9", "Other");
+      expect(order).toEqual(["patch n9"]);
+    });
+
+    it("the connection drops while they are sent: the write is kept on the device behind them", async () => {
+      JsonApiPost.mockImplementation(async () => {
+        setOfflineState({ online: false });
+        return { ok: false, response: 503, data: undefined };
+      });
+
+      const response = await patch("n1", "Newer");
+
+      expect(response.ok).toBe(true);
+      expect(order).toEqual([]);
+      const edits = (await store.queue()).filter((entry) => entry.recordId === "n1");
+      expect(edits.map((entry) => entry.body.data.attributes.name)).toEqual(["Mine", "Newer"]);
+      expect(edits[1].base.attributes.name).toBe("Mine");
+    });
   });
 });
