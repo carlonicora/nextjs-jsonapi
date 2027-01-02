@@ -1,3 +1,9 @@
+## [6.80.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.79.0...v6.80.0) (2027-01-02)
+
+### 🚀 Features
+
+* **offline:** an app can keep a second kind of root record of the same module on the device, for example the campaigns a user plays in beside the ones they run; such a kind can be read-only, be read again in full at every sync, skip the copy of online writes, stop its sync when one list is refused, and keep chosen included records; a record the sync no longer receives leaves the device with the links that name it; a sync stops quietly when the user signs out or turns offline mode off, and no longer stores images after that; an image that fails to download is tried again at the next sync; apps that set none of the new options sync as before ([5b02fc0](https://github.com/carlonicora/nextjs-jsonapi/commit/5b02fc088818dc6db52d27fa743440c608d5ac27))
+
 ## [6.79.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.78.2...v6.79.0) (2027-01-01)
 
 ### 🚀 Features
