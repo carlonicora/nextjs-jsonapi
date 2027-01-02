@@ -1,3 +1,9 @@
+## [6.80.1](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.80.0...v6.80.1) (2027-01-02)
+
+### 🐛 Bug Fixes
+
+* **offline:** reloading or closing one of several open tabs no longer leaves the others waiting 30 seconds for the device copy, and what that tab had half written is undone; several offline edits of the same record no longer clash with each other when they are sent, and an online save of a record with waiting changes sends those first; the number of root records on the device is remembered across page loads, and rootCount stays null while it is unknown ([1b6602b](https://github.com/carlonicora/nextjs-jsonapi/commit/1b6602beca8aef955ebd974c267bcf225c201bf6))
+
 ## [6.80.0](https://github.com/carlonicora/nextjs-jsonapi/compare/v6.79.0...v6.80.0) (2027-01-02)
 
 ### 🚀 Features
